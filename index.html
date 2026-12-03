@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.4.0 -->
+<!-- chat-preview-ver: 0.4.1 -->
 <style>
 :root{--bg:#fff;--bg2:#f4f6f8;--bg3:#eaeef2;--text:#1b2430;--muted:#6b7684;--line:#e4e8ed;--teal:#3390EC;--teal-d:#1C7CD5;--teal-bg:#E7F3FD;--pink:#3390EC;--pink-bg:#E7F3FD;--green:#15803d;--green-bg:#dcfce7;--yel:#a16207;--yel-bg:#fef3c7;--red:#dc2626;--red-bg:#fee2e2;--r:16px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -57,8 +57,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cbtn.speaking{color:var(--red);border-color:#fca5a5}
 .cbtn.speaking .sq{width:12px;height:12px;background:var(--red);border-radius:2px;display:inline-block}
 .err{background:var(--red-bg);color:#7f1d1d;border:1px solid #fecaca;border-radius:14px;padding:10px 14px;font-size:14px}
-.err small{display:block;margin-top:4px;color:#991b1b;opacity:.8;word-break:break-word}
-.err .eb{margin-top:8px;display:flex;gap:8px}
+.err small{display:block;margin-top:4px;color:#991b1b;opacity:.8;word-break:break-word;white-space:pre-wrap}
+.err .eb{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
 .err .eb button{min-height:36px;padding:0 14px;border-radius:18px;background:#fff;border:1px solid #fca5a5;font-weight:700;font-size:13px;color:#991b1b}
 .dots{display:inline-flex;gap:5px;padding:6px 2px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--teal);opacity:.35;animation:bl 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
@@ -443,6 +443,7 @@ function normBase(raw) {
   return s;
 }
 function cleanKey(k) { return String(k || '').replace(/^\s*bearer\s+/i, '').replace(/[\s\u200B-\u200D\uFEFF]/g, ''); }
+function cleanId(id) { return String(id || '').replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '').trim(); }
 function keyBad(k) { return /[^\x21-\x7E]/.test(k); }
 function fmtSize(b) {
   if (b < 1024) return b + ' Б';
@@ -572,7 +573,7 @@ async function xlsxToText(d, maxChars) {
 }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.4.0';
+const APP_VER = '0.4.1';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -595,6 +596,7 @@ function loadState() {
     S = Object.assign(d, j.S || {});
     S.keys = Object.assign({}, j.S && j.S.keys); S.bases = Object.assign(d.bases, j.S && j.S.bases);
     S.tts = Object.assign(DEF().tts, j.S && j.S.tts);
+    S.stream = Object.assign({}, j.S && j.S.stream);
     chats = Array.isArray(j.chats) ? j.chats : []; curId = j.curId || null;
   } catch (e) { S = DEF(); chats = []; }
   chats.forEach(c => { c.messages = c.messages || []; c.messages.forEach(m => { if (!m.id) m.id = uid(); }); });
@@ -625,7 +627,7 @@ function normModels(j, svc) {
   const out = [];
   arr.forEach(m => {
     if (!m) return;
-    const id = m.id || m.name; if (!id) return;
+    const id = cleanId(m.id || m.name); if (!id) return;
     const mod = m.architecture && m.architecture.output_modalities;
     if (mod && mod.length && mod.indexOf('text') < 0) return;
     let pin = null, pout = null;
@@ -753,6 +755,37 @@ function isInsecurePage() {
     return !window.isSecureContext;
   } catch (e) { return false; }
 }
+function streamOn(svc) { return !S.stream || S.stream[svc || S.service] !== false; }
+function setStream(svc, on) { S.stream = S.stream || {}; S.stream[svc] = !!on; save(); }
+function lastUserOnly(messages) {
+  for (let i = messages.length - 1; i >= 0; i--) if (messages[i] && messages[i].role === 'user') return [messages[i]];
+  return messages.slice(-1);
+}
+function netFail(e) { return e instanceof TypeError; }
+function attachMeta(e, meta) { if (e && typeof e === 'object') e.meta = Object.assign({}, e.meta, meta); return e; }
+function safeHeaders(h) {
+  const out = {};
+  Object.keys(h).forEach(k => {
+    const v = String(h[k] == null ? '' : h[k]);
+    for (let i = 0; i < v.length; i++) if (v.charCodeAt(i) > 255) { const err = new Error('bad header'); err.code = 'KEYBAD'; throw err; }
+    out[k] = v;
+  });
+  return out;
+}
+function dumpReq(e) {
+  const m = (e && e.meta) || lastReq || {};
+  const onl = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'офлайн' : 'онлайн';
+  const lines = [];
+  if (m.steps && m.steps.length) lines.push('Шаги: ' + m.steps.join('; '));
+  lines.push('Ошибка: ' + ((e && e.name) || '') + ': ' + ((e && (e.detail || e.message)) || ''));
+  if (m.url) lines.push('URL: ' + m.url);
+  if (m.mode) lines.push('Режим: ' + ({ stream: 'поток', json: 'без потока', single: 'одно сообщение' }[m.mode] || m.mode));
+  if (m.model) lines.push('Модель: ' + m.model);
+  if (m.nMsg != null) lines.push('Сообщений в запросе: ' + m.nMsg);
+  if (m.sizeKb != null) lines.push('Размер тела: ' + String(m.sizeKb).replace('.', ',') + ' КБ');
+  lines.push('Сеть браузера: ' + onl);
+  return lines.join('\n');
+}
 function errInfo(e) {
   let text, action = null;
   if (e instanceof HttpError) {
@@ -765,36 +798,20 @@ function errInfo(e) {
     else if (s === 408 || s === 429) { text = 'Лимит запросов исчерпан (' + s + '). Подожди немного или выбери другую модель.'; }
     else if (s >= 500) { text = 'Сервис временно недоступен (' + s + '). Попробуй ещё раз или выбери другую модель.'; }
     else text = 'Ошибка сервиса (' + s + ').';
-    return { text, detail: e.detail || '', action };
+    const steps = e.meta && e.meta.steps;
+    if (steps && steps.length) text += ' ' + steps.join('; ') + '.';
+    return { text, detail: dumpReq(e), action };
   }
-  const detail = String(e && e.message || '');
+  const detail = dumpReq(e);
   if (e && e.code === 'KEYBAD') return { text: 'API-ключ содержит недопустимые символы (русские буквы, «…» и т.п.). Вставь ключ заново, только латиница, цифры и дефисы.', detail: '', action: 'settings' };
   if (typeof isInsecurePage === 'function' && isInsecurePage()) {
     return { text: 'Запрос заблокирован: прототип открыт как файл на телефоне, а браузер не пускает такие страницы в сеть. Открой его по ссылке https (GitHub Pages), и всё заработает.', detail, action: 'settings' };
   }
-  const lr = lastReq;
-  return { text: 'Запрос не дошёл до сервера (сеть или CORS).' + (lr ? ' Сервис: ' + SERV[lr.svc] + '. Запрос: ' + lr.method + ' ' + lr.url + '.' : '') + ' Открой «Настройки → Проверить соединение» — там видно, что именно не проходит.', detail, action: 'settings' };
+  const steps = (e && e.meta && e.meta.steps) || (lastReq && lastReq.steps) || [];
+  const stepTxt = steps.length ? ' ' + steps.join('; ') + '.' : '';
+  return { text: 'Запрос не дошёл до сервера (сеть или CORS).' + stepTxt + ' Если снова не уйдёт — выключи «Потоковый вывод» в настройках или нажми «Скопировать подробности» и пришли их.', detail, action: 'settings' };
 }
-async function streamChat(svc, model, messages, signal, onDelta) {
-  const base = baseUrl(svc), key = apiKey(svc);
-  const body = { model, messages, stream: true, stream_options: { include_usage: true } };
-  const fb = S.fallback[svc];
-  if (svc === 'openrouter' && S.fallbackOn && fb && fb.id !== model) { body.models = [model, fb.id]; delete body.model; }
-  if (keyBad(key)) { const ke = new Error('bad key'); ke.code = 'KEYBAD'; throw ke; }
-  const post = (b, min) => {
-    lastReq = { svc, method: 'POST', url: base + '/chat/completions' };
-    const h = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
-    if (svc === 'openrouter' && !min) h['X-Title'] = 'Chat s AI';
-    return fetch(base + '/chat/completions', { method: 'POST', signal, headers: h, body: JSON.stringify(b) });
-  };
-  let r;
-  try { r = await post(body); }
-  catch (e) {
-    if (signal.aborted || !(e instanceof TypeError)) throw e;
-    delete body.stream_options; r = await post(body, true);
-  }
-  if (r.status === 400 && body.stream_options) { delete body.stream_options; r = await post(body); }
-  if (!r.ok) throw new HttpError(r.status, await readErr(r));
+async function readChatResponse(r, onDelta) {
   const ct = r.headers.get('content-type') || '';
   if (ct.indexOf('application/json') >= 0) {
     const j = await r.json();
@@ -825,6 +842,82 @@ async function streamChat(svc, model, messages, signal, onDelta) {
   if (buf) handle(buf);
   return { text, usage, model: mdl };
 }
+async function streamChat(svc, model, messages, signal, onDelta) {
+  const base = baseUrl(svc), key = apiKey(svc);
+  model = cleanId(model);
+  if (keyBad(key)) { const ke = new Error('bad key'); ke.code = 'KEYBAD'; throw ke; }
+  const url = base + '/chat/completions';
+  const steps = [];
+  const log = (label, info) => { steps.push(label + ': ' + info); };
+  const metaOf = (mode, msgs, raw) => ({
+    svc: svc, method: 'POST', url: url, mode: mode, model: model, nMsg: msgs.length,
+    sizeKb: +(new Blob([raw]).size / 1024).toFixed(2),
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    steps: steps
+  });
+  const post = (b, mode) => {
+    const raw = JSON.stringify(b);
+    lastReq = metaOf(mode, b.messages || [], raw);
+    const h = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+    if (svc === 'openrouter' && mode === 'stream') h['X-Title'] = 'Chat s AI';
+    return fetch(url, { method: 'POST', signal: signal, headers: safeHeaders(h), body: raw });
+  };
+  const tryPost = async (b, mode, label) => {
+    try {
+      const r = await post(b, mode);
+      log(label, 'ответ ' + r.status);
+      return r;
+    } catch (e) {
+      if (signal.aborted) throw e;
+      log(label, netFail(e) ? ('сеть (' + (e.name || '') + ': ' + (e.message || e) + ')') : String(e && e.message || e));
+      throw attachMeta(e, lastReq);
+    }
+  };
+  const rememberNoStream = (why) => {
+    if (streamOn(svc)) {
+      setStream(svc, false);
+      toast(why, 5500);
+    }
+  };
+  let r = null, via = 'stream';
+  const wantStream = streamOn(svc);
+  if (wantStream) {
+    const b = { model: model, messages: messages, stream: true };
+    if (svc === 'openrouter') {
+      b.stream_options = { include_usage: true };
+      const fb = S.fallback[svc];
+      if (S.fallbackOn && fb && cleanId(fb.id) !== model) { b.models = [model, cleanId(fb.id)]; delete b.model; }
+    }
+    try {
+      r = await tryPost(b, 'stream', 'поток');
+      if (r.status === 400 && b.stream_options) {
+        delete b.stream_options;
+        r = await tryPost(b, 'stream', 'поток без stream_options');
+      }
+    } catch (e) {
+      if (signal.aborted || !netFail(e)) throw e;
+      r = null;
+    }
+  } else log('поток', 'выключен в настройках');
+  if (!r) {
+    via = 'json';
+    try {
+      r = await tryPost({ model: model, messages: messages }, 'json', 'без потока');
+      rememberNoStream('Сервис не принял потоковый ответ — включил обычный (без потока). Вернуть можно в настройках: «Потоковый вывод».');
+    } catch (e) {
+      if (signal.aborted || !netFail(e)) throw e;
+      via = 'single';
+      try {
+        r = await tryPost({ model: model, messages: lastUserOnly(messages) }, 'single', 'одно сообщение');
+        rememberNoStream('Полный запрос не дошёл — отправил только последнее сообщение, без истории и системного промпта. Потоковый вывод выключен (настройки).');
+      } catch (e2) { throw e2; }
+    }
+  }
+  if (!r.ok) throw attachMeta(new HttpError(r.status, await readErr(r)), lastReq);
+  const out = await readChatResponse(r, onDelta);
+  out.via = via; out.steps = steps;
+  return out;
+}
 async function completeOnce(svc, model, messages, maxTokens) {
   lastReq = { svc, method: 'POST', url: baseUrl(svc) + '/chat/completions' };
   const r = await fetch(baseUrl(svc) + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey(svc) }, body: JSON.stringify({ model, messages, max_tokens: maxTokens }) });
@@ -854,7 +947,7 @@ function msgEl(m) {
   else if (m.role === 'error') {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
-      '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть настройки</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Выбрать модель</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
+      '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть настройки</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Выбрать модель</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
   } else { row.className = 'row a'; row.innerHTML = '<div class="bub md">' + renderMd(m.content) + '</div>' + footHtml(m); }
   return row;
 }
@@ -1107,7 +1200,7 @@ async function generate(c) {
   const svc = S.service, mdl = curModel();
   gen = { chatId: c.id, ctrl: new AbortController(), text: '', row: null };
   updateBusy(); if (curId === c.id) { if (msgsEl.querySelector('.empty')) renderChat(); else attachLive(); msgsEl.scrollTop = msgsEl.scrollHeight; }
-  let payload = [], usedModel = mdl.id, res = null, err = null;
+  let payload = [], usedModel = cleanId(mdl.id), res = null, err = null;
   try {
     const conv = convOf(c), budget = BUDGETS[S.memory], sysTok = est(S.system);
     const toks = conv.map(m => est(m.content));
@@ -1121,7 +1214,7 @@ async function generate(c) {
     if (c.summary && (c.summaryUpto || 0) > 0) payload.push({ role: 'system', content: 'Краткое содержание предыдущей переписки:\n' + c.summary });
     conv.slice(plan.start).forEach(m => payload.push({ role: m.role, content: contentFor(m) }));
     const onDelta = t => { gen.text += t; liveUpdate(); };
-    try { res = await streamChat(svc, mdl.id, payload, gen.ctrl.signal, onDelta); }
+    try { res = await streamChat(svc, usedModel, payload, gen.ctrl.signal, onDelta); }
     catch (e) {
       const fbm = S.fallback[svc];
       const can = e instanceof HttpError && (e.status === 404 || e.status === 429 || e.status >= 500) && S.fallbackOn && fbm && fbm.id !== mdl.id && svc !== 'openrouter' && !gen.text;
@@ -1209,6 +1302,7 @@ msgsEl.addEventListener('click', e => {
   else if (act === 'retry') retryLast();
   else if (act === 'gosettings') openSettings();
   else if (act === 'gomodel') openPicker('main');
+  else if (act === 'copyerr' && m) copyText([m.content, m.detail].filter(Boolean).join('\n\n')).then(() => flashOk(b, 'Скопировано')).catch(() => toast('Не удалось скопировать'));
 });
 
 /* ---------- баланс ---------- */
@@ -1420,6 +1514,7 @@ function renderSettings() {
     '<h3>МОДЕЛЬ</h3><div id="stModel">' + modelBox('', m, svc) + '</div>' +
     '<button class="btn2 full" id="btnPick">Выбрать модель…</button>' +
     '<div id="stManual" class="' + (needManual ? '' : 'hide') + '"><p class="n">Сервис не сообщил цену этой модели. Введи вручную, $ за 1М токенов:</p><div class="two"><input class="in" id="fMin" inputmode="decimal" placeholder="вход $/1М" value="' + (mp.pin !== undefined ? esc(String(mp.pin).replace('.', ',')) : '') + '"><input class="in" id="fMout" inputmode="decimal" placeholder="выход $/1М" value="' + (mp.pout !== undefined ? esc(String(mp.pout).replace('.', ',')) : '') + '"></div></div>' +
+    tgl('stream', 'Потоковый вывод', 'Ответ появляется по мере генерации. Если сообщение не уходит («Failed to fetch»), выключи — ответ придёт целиком.', streamOn(svc)) +
     tgl('fallbackOn', 'Запасные модели', svc === 'openrouter' ? 'При ошибке OpenRouter сам переключится на запасную' : 'При ошибке 404/429/5xx повтор на запасной модели', S.fallbackOn) +
     '<div id="stFb" class="' + (S.fallbackOn ? '' : 'hide') + '"><div id="stFbBox">' + modelBox('', S.fallback[svc], svc) + '</div><button class="btn2 full" id="btnPickFb">Выбрать запасную (лучше дешёвую)…</button></div>' +
     '<h3>ПАМЯТЬ ДИАЛОГА</h3>' + seg('stMem', [['short', 'Короткая'], ['normal', 'Обычная'], ['long', 'Длинная']], S.memory) +
@@ -1477,7 +1572,8 @@ $('#stBody').addEventListener('click', async e => {
 });
 $('#stBody').addEventListener('change', e => {
   const f = e.target.dataset.f;
-  if (f === 'fallbackOn') { S.fallbackOn = e.target.checked; $('#stFb').classList.toggle('hide', !S.fallbackOn); save(); }
+  if (f === 'stream') { setStream(S.service, e.target.checked); }
+  else if (f === 'fallbackOn') { S.fallbackOn = e.target.checked; $('#stFb').classList.toggle('hide', !S.fallbackOn); save(); }
   else if (f === 'compress') { S.compress = e.target.checked; save(); }
   else if (e.target.id === 'fVoice') { S.tts.voice = e.target.value; save(); }
   else if (e.target.id === 'fPitch') { S.tts.pitch = +e.target.value; save(); }
@@ -1546,7 +1642,7 @@ function renderPicker() {
   if (keepQ) { const q = $('#pkQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
 function pickModel(id, name) {
-  const svc = S.service, obj = { id, name: name || nameOf(svc, id) };
+  id = cleanId(id); const svc = S.service, obj = { id, name: name || nameOf(svc, id) };
   if (pk.mode === 'fallback') S.fallback[svc] = obj; else S.model[svc] = obj;
   save(); closeOv('pnPicker'); updateModelName(); renderBalance(); updateCtx();
   if ($('#pnSettings').classList.contains('show')) renderSettings();

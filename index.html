@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.4.1 -->
+<!-- chat-preview-ver: 0.5.0 -->
 <style>
 :root{--bg:#fff;--bg2:#f4f6f8;--bg3:#eaeef2;--text:#1b2430;--muted:#6b7684;--line:#e4e8ed;--teal:#3390EC;--teal-d:#1C7CD5;--teal-bg:#E7F3FD;--pink:#3390EC;--pink-bg:#E7F3FD;--green:#15803d;--green-bg:#dcfce7;--yel:#a16207;--yel-bg:#fef3c7;--red:#dc2626;--red-bg:#fee2e2;--r:16px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -244,12 +244,69 @@ textarea.in{min-height:96px;resize:vertical}
 .mbox{border:1.5px solid var(--teal);background:var(--teal-bg);border-radius:14px;padding:10px 12px}
 .mbox .mn{font-weight:700}.mbox .ms{font-size:12px;color:var(--muted)}
 .two{display:flex;gap:8px}.two>*{flex:1}
+.code .ch .cl{display:inline-flex;align-items:center;gap:8px}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18),0 0 8px 2px rgba(34,197,94,.75);animation:glow 2.2s ease-in-out infinite;flex:none}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(34,197,94,.10),0 0 12px 4px rgba(34,197,94,.45)}}
+.prof{display:flex;align-items:center;gap:12px}
+.ava{width:52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;flex:none;overflow:hidden;background-size:cover;background-position:center}
+.login{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;min-height:44px}
+.login b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.login svg{width:16px;height:16px;color:var(--muted)}
+.bal{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;background:var(--teal-bg);border-radius:14px;padding:10px 12px;text-align:left}
+.bal:active{filter:brightness(.97)}
+.bal .bm{flex:1;min-width:0;display:flex;flex-direction:column}
+.bal .bt{font-size:11px;letter-spacing:1px;font-weight:700;color:var(--teal-d)}
+.bal .bv{font-size:20px;font-weight:800;margin:1px 0}
+.bal .bs{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bal .br{color:var(--teal-d)}.bal .br svg{width:20px;height:20px}
+.bal.load .br svg{animation:rot .9s linear infinite}
+.mrows{padding:4px 8px 4px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 10px;border-radius:12px;text-align:left;font-size:16px;font-weight:600;color:var(--text)}
+.mrow:active{background:var(--bg2)}
+.mrow svg{color:var(--teal)}
+.svcbtn{min-height:38px;padding:0 16px;border-radius:19px;background:var(--teal);color:#fff;font-weight:700;font-size:14px;margin-right:6px;box-shadow:0 2px 6px rgba(51,144,236,.35)}
+.svcbtn:active{background:var(--teal-d)}
+.nbox{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);margin:8px 0 4px;line-height:1.4}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 4px;text-align:left;font-weight:600;border-top:1px solid var(--line);margin-top:18px}
+.srow span{flex:1}.srow svg{color:var(--teal)}.srow .chev{color:var(--muted);width:20px;height:20px}
+.bsheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:0 16px calc(18px + var(--sab));box-shadow:0 -6px 30px rgba(0,0,0,.18);animation:up .22s ease-out;overscroll-behavior:contain}
+.bsheet h3.bh{margin:2px 0 6px;font-size:18px;color:var(--text);letter-spacing:0}
+.vis{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:7px;margin-left:6px;vertical-align:1px}
+.vis.y{background:var(--teal-bg);color:var(--teal-d)}.vis.n{background:var(--bg3);color:var(--muted)}
+.chip,.ath,.atf{cursor:pointer}
+.ovv{z-index:50;background:#000}
+.vbar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;gap:8px;align-items:center;padding:calc(8px + var(--sat)) 10px 10px 14px;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0))}
+.vbar .vn{flex:1;min-width:0;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.vbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px;flex:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vbtn svg{width:18px;height:18px}.vbtn:active{background:rgba(255,255,255,.3)}
+.vstage{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.vstage img.zi{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.vstage.anim img.zi{transition:transform .2s ease}
+.vstage video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vstage.vid,.vstage.doc{touch-action:auto}
+.vstage.doc{overflow:auto;background:#f4f6f8;padding:calc(64px + var(--sat)) 0 calc(20px + var(--sab));-webkit-overflow-scrolling:touch}
+.vdoc{background:#fff;color:var(--text);margin:0 10px;border-radius:12px;padding:14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.vdoc pre{margin:0;white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.vdoc p{margin:0 0 .6em}
+.vdoc h4{margin:14px 0 6px;font-size:13px;letter-spacing:.6px;color:var(--muted)}
+.vdoc .tw{overflow-x:auto;margin-bottom:10px}
+.vdoc table{border-collapse:collapse;font-size:12px}
+.vdoc td{border:1px solid var(--line);padding:3px 6px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.vdoc tr:first-child td{background:var(--bg3);font-weight:700}
+.vdoc .wn{background:var(--yel-bg);color:var(--yel);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px}
+.vpg{display:block;width:calc(100% - 20px);margin:0 10px 10px;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.vload{position:absolute;left:0;right:0;top:45%;text-align:center;color:#fff;font-size:14px}
+.vstage.doc .vload{color:var(--muted)}
+.typing{display:flex;align-items:center;gap:6px;margin:4px 4px 0;font-size:13px;color:var(--muted)}
+.typing .dots{padding:0}.typing .dots i{width:6px;height:6px}
+.caret{display:inline-block;width:8px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--teal);border-radius:1px;animation:cb 1s steps(1) infinite}
+@keyframes cb{50%{opacity:0}}
 @media (min-width:520px){#app{height:min(var(--app-h,100dvh),900px);margin-top:max(0px,calc((100dvh - 900px)/2));border-radius:0}}
 </style>
 </head>
 <body>
 <div id="app">
- <div id="insecure" class="hide">Страница открыта как файл, а не по ссылке. В таком режиме Chrome блокирует микрофон и запросы к API (МиксМедиа, OpenRouter). Открой прототип по обычной <b>https-ссылке</b>.</div>
+ <div id="insecure" class="hide">Страница открыта как файл, а не по ссылке. В таком режиме Chrome блокирует микрофон и запросы к МиксМедиа. Открой прототип по обычной <b>https-ссылке</b>.</div>
  <header class="top">
   <button class="ib" id="btnMenu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="ttl"><div class="t1" id="chatTitle">Новый чат</div><button class="t2" id="modelBtn"><span id="modelName">Выбери модель</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
@@ -276,29 +333,32 @@ textarea.in{min-height:96px;resize:vertical}
  </footer>
 </div>
  <div class="ov" id="ovDrawer"><div class="scrim" data-close="ovDrawer"></div><aside class="drawer">
-   <div class="dh"><div class="tr"><h2>МЕНЮ</h2><button class="ib" data-close="ovDrawer" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bal" id="bal"></div></div>
+   <div class="dh"><div class="prof"><button class="ava" id="profAva" aria-label="Фото профиля"></button><button class="login" id="profLogin" aria-label="Изменить логин"><b id="profName">Гость</b><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg></button><button class="ib" data-close="ovDrawer" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="bal" id="bal" aria-label="Обновить баланс"></button></div>
+   <div class="mrows"><button class="mrow" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button><button class="mrow" id="btnTopup"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg><span>Пополнить</span></button></div>
    <button class="btn-new" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>НОВЫЙ ЧАТ</button>
-   <button class="btn-set" id="btnSet"><b>Настройки помощника</b><span id="setSub"></span></button>
    <div class="dl" id="chatList"></div>
  </aside></div>
- <div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки помощника</h2></div><div class="pb st" id="stBody"></div></div>
+ <div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки</h2><button class="svcbtn" id="btnSvc">Сервис</button></div><div class="pb st" id="stBody"></div></div>
  <div class="panel" id="pnPicker" style="z-index:35"><div class="ph"><button class="ib" data-close="pnPicker" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pkTitle">Выбор модели</h2></div><div class="pb" id="pkBody"></div></div>
- <div class="ov top2" id="ovAttach"><div class="scrim" data-close="ovAttach"></div><div class="asheet" id="aSheet"><div class="agrab"><i></i></div><button class="aitem" data-pick="photo"><span class="aic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="atx"><b>Сделать фото</b><small>Камера телефона</small></span></button><button class="aitem" data-pick="video"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="atx"><b>Снять видео</b><small>Берём 5 кадров из ролика</small></span></button><button class="aitem" data-pick="gallery"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></span><span class="atx"><b>Фото и видео из галереи</b><small>Можно выбрать несколько</small></span></button><button class="aitem" data-pick="file"><span class="aic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/></svg></span><span class="atx"><b>Файл</b><small>txt, код, csv, docx, xlsx, pptx</small></span></button><button class="aitem" data-pick="paste"><span class="aic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></span><span class="atx"><b>Вставить из буфера</b><small>Текст, который ты скопировал</small></span></button></div></div>
+ <div class="ov top2" id="ovAttach"><div class="scrim" data-close="ovAttach"></div><div class="asheet" id="aSheet"><div class="agrab"><i></i></div><button class="aitem" data-pick="photo"><span class="aic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="atx"><b>Сделать фото</b><small>Камера телефона</small></span></button><button class="aitem" data-pick="video"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="atx"><b>Снять видео</b><small>Кадры каждые 2–3 с, без звука</small></span></button><button class="aitem" data-pick="gallery"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></span><span class="atx"><b>Фото и видео из галереи</b><small>Можно выбрать несколько</small></span></button><button class="aitem" data-pick="file"><span class="aic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/></svg></span><span class="atx"><b>Файл</b><small>PDF, Word, Excel, csv, txt, код</small></span></button><button class="aitem" data-pick="paste"><span class="aic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></span><span class="atx"><b>Вставить из буфера</b><small>Текст, который ты скопировал</small></span></button></div></div>
  <div class="ov top2" id="ovSheet"><div class="scrim" data-close="ovSheet"></div><div class="sheet" id="sheet"></div></div>
  <div class="ov top2" id="ovModal"><div class="scrim"></div><div class="modal" id="modal"></div></div>
+ <div class="ov top2" id="ovService"><div class="scrim" data-close="ovService"></div><div class="bsheet st" id="svcSheet"></div></div>
+ <div class="ov top2" id="ovTts"><div class="scrim" data-close="ovTts"></div><div class="bsheet st" id="ttsSheet"></div></div>
+ <div class="ov ovv" id="ovViewer"><div class="vstage" id="vStage"></div><div class="vbar"><span class="vn" id="vName"></span><button class="vbtn" id="vDl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Скачать</button><button class="vbtn" id="vClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Закрыть</button></div></div>
  <div id="toast"></div>
 </div>
 <input type="file" id="fPhoto" class="hide" accept="image/*" capture="environment">
 <input type="file" id="fVideo" class="hide" accept="video/*" capture="environment">
 <input type="file" id="fGallery" class="hide" accept="image/*,video/*" multiple>
 <input type="file" id="fAny" class="hide" multiple>
-<input type="file" id="fileImport" class="hide" accept=".json,application/json">
+<input type="file" id="fAvatar" class="hide" accept="image/*">
 <script>
 'use strict';
 // ==PURE-START==
 const BUDGETS = { short: 4000, normal: 16000, long: 48000 };
 function est(t) { return Math.ceil(String(t || '').length / 3); }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c])); }
 function costUsd(pin, pout, tin, tout) { return ((tin || 0) * pin + (tout || 0) * pout) / 1e6; }
 function avgRub(pin, pout, rate) { return costUsd(pin, pout, 2000, 500) * rate; }
 function tagOf(rub) { if (rub === null || rub === undefined || isNaN(rub)) return 'none'; if (rub <= 0) return 'free'; if (rub < 0.3) return 'cheap'; if (rub <= 1.5) return 'mid'; return 'high'; }
@@ -392,7 +452,9 @@ function renderMd(src) {
     out += textBlocks(src.slice(last, m.index));
     const lang = (m[1] || '').trim().split(/\s+/)[0];
     const label = lang ? lang.toUpperCase() : 'ТЕКСТ';
-    out += '<div class="code"><div class="ch"><span>' + esc(label) + '</span><button class="cp" data-act="copycode">' + COPY_ICON + '<span>Копировать</span></button></div><pre><code>' + esc(m[2].replace(/\n$/, '')) + '</code></pre></div>';
+    const code = m[2].replace(/\n$/, '');
+    const dot = (typeof isCopied === 'function' && isCopied(code)) ? '<i class="cdot" title="Уже копировал"></i>' : '';
+    out += '<div class="code"><div class="ch"><span class="cl">' + esc(label) + dot + '</span><button class="cp" data-act="copycode">' + COPY_ICON + '<span>Копировать</span></button></div><pre><code>' + esc(code) + '</code></pre></div>';
     last = m.index + m[0].length;
   }
   out += textBlocks(src.slice(last));
@@ -505,7 +567,7 @@ async function zipRead(d, ent) {
 async function zipStr(d, L, name) { const e = L[name]; if (!e) return null; return new TextDecoder().decode(await zipRead(d, e)); }
 function xmlDec(s) {
   return s.replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n))
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+    .replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, "'").replace(/&/g, '&');
 }
 function xAttr(tag, n) { const m = tag.match(new RegExp('(?:^|[\\s<])' + n + '="([^"]*)"')); return m ? xmlDec(m[1]) : ''; }
 async function docxToText(d) {
@@ -571,9 +633,16 @@ async function xlsxToText(d, maxChars) {
   if (out.length > maxChars) { out = out.slice(0, maxChars); truncated = true; }
   return { text: out, truncated };
 }
+function visionGuess(id) {
+  const s = String(id || '').toLowerCase();
+  if (/deepseek|qwq|o1-mini|o3-mini|text-only|codestral/.test(s)) return false;
+  if (/claude|gpt|gemini|grok|vision|llava|pixtral|-vl|vl-|4o/.test(s)) return true;
+  return null;
+}
+function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.4.1';
+const APP_VER = '0.5.0';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -583,11 +652,12 @@ function lsSet(k, v) { try { if (lsOK) localStorage.setItem(k, v); else memStore
 const KEY = 'chatai.v1';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const DEF = () => ({
-  service: 'openrouter', keys: {}, bases: { mixmedia: 'https://api.mixmedia.tech/v1', custom: '' },
+  service: 'mixmedia', keys: {}, bases: { mixmedia: 'https://api.mixmedia.tech/v1', custom: '' },
   model: {}, manual: {}, fallbackOn: false, fallback: {}, rate: 83,
   system: 'Ты полезный ассистент. Отвечай по-русски, если не просят иначе.',
   memory: 'normal', compress: false, tts: { rate: 1, voice: '', pitch: 1 }, spent: {}
 });
+const RATE = 83; // внутренний курс ₽/$ для расчёта цен (без UI)
 let S = DEF(), chats = [], curId = null, sessionSpent = 0, credits = null, gen = null;
 function loadState() {
   try {
@@ -599,6 +669,7 @@ function loadState() {
     S.stream = Object.assign({}, j.S && j.S.stream);
     chats = Array.isArray(j.chats) ? j.chats : []; curId = j.curId || null;
   } catch (e) { S = DEF(); chats = []; }
+  S.service = 'mixmedia'; S.fallbackOn = false; S.rate = RATE;
   chats.forEach(c => { c.messages = c.messages || []; c.messages.forEach(m => { if (!m.id) m.id = uid(); }); });
   if (!chats.length) { const c = newChatObj(); chats.push(c); curId = c.id; }
   if (!chats.find(c => c.id === curId)) curId = chats[0].id;
@@ -635,7 +706,7 @@ function normModels(j, svc) {
     else if (m.pricing_usd_per_1m && m.pricing_usd_per_1m.in !== undefined) { pin = +m.pricing_usd_per_1m.in; pout = +m.pricing_usd_per_1m.out; }
     if (!(pin >= 0) || !(pout >= 0)) { pin = null; pout = null; }
     const inm = m.architecture && m.architecture.input_modalities;
-    out.push({ id: String(id), name: String(m.display_name || m.name || id), pin, pout, ctx: m.context_length || null, img: Array.isArray(inm) ? inm.indexOf('image') >= 0 : null });
+    out.push({ id: String(id), name: String(m.display_name || m.name || id), pin, pout, ctx: m.context_length || null, img: Array.isArray(inm) ? inm.indexOf('image') >= 0 : visionGuess(id) });
   });
   return out;
 }
@@ -714,8 +785,10 @@ function openOv(id) {
 function closeOv(id) {
   const el = document.getElementById(id); if (el) el.classList.remove('show');
   const i = stack.lastIndexOf(id); if (i >= 0) stack.splice(i, 1);
+  if (onCloseOv[id]) onCloseOv[id]();
 }
-window.addEventListener('popstate', () => { const id = stack.pop(); if (id) document.getElementById(id).classList.remove('show'); });
+const onCloseOv = {};
+window.addEventListener('popstate', () => { const id = stack.pop(); if (id) { document.getElementById(id).classList.remove('show'); if (onCloseOv[id]) onCloseOv[id](); } });
 document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) closeOv(c.dataset.close); });
 
 function dialog(o) {
@@ -755,7 +828,7 @@ function isInsecurePage() {
     return !window.isSecureContext;
   } catch (e) { return false; }
 }
-function streamOn(svc) { return !S.stream || S.stream[svc || S.service] !== false; }
+function streamOn() { return true; } // поток всегда включён; без потока — только автоматический запасной путь
 function setStream(svc, on) { S.stream = S.stream || {}; S.stream[svc] = !!on; save(); }
 function lastUserOnly(messages) {
   for (let i = messages.length - 1; i >= 0; i--) if (messages[i] && messages[i].role === 'user') return [messages[i]];
@@ -790,13 +863,13 @@ function errInfo(e) {
   let text, action = null;
   if (e instanceof HttpError) {
     const s = e.status;
-    if (s === 401) { text = 'Неверный API-ключ или он отозван. Проверь ключ в настройках.'; action = 'settings'; }
-    else if (s === 402) { text = 'Недостаточно средств на балансе сервиса. Пополни баланс у провайдера и попробуй снова.'; }
-    else if (s === 403) { text = 'Доступ запрещён (403): у ключа нет прав на эту модель или она недоступна в твоём регионе.'; action = 'model'; }
-    else if (s === 404) { text = 'Модель или адрес не найдены (404). Выбери другую модель или проверь Base URL.'; action = 'model'; }
-    else if (s === 400 || s === 422) { text = 'Сервис отклонил запрос (' + s + '). Возможно, модель не подходит для чата или контекст слишком большой.'; action = 'model'; }
-    else if (s === 408 || s === 429) { text = 'Лимит запросов исчерпан (' + s + '). Подожди немного или выбери другую модель.'; }
-    else if (s >= 500) { text = 'Сервис временно недоступен (' + s + '). Попробуй ещё раз или выбери другую модель.'; }
+    if (s === 401) { text = 'Неверный API-ключ или он отозван. Проверь ключ в окне «Сервис».'; action = 'settings'; }
+    else if (s === 402) { text = 'Недостаточно средств на балансе. Пополни баланс и попробуй снова.'; }
+    else if (s === 403) { text = 'Поменяйте модель. Эта модель недоступна для ключа (403). История чата сохранена — выберите другую и продолжайте.'; action = 'model'; }
+    else if (s === 404) { text = 'Поменяйте модель. Модель не найдена (404). История чата сохранена — выберите другую и продолжайте.'; action = 'model'; }
+    else if (s === 400 || s === 422) { text = 'Поменяйте модель. Сервис отклонил запрос (' + s + '): модель может не подходить для такого запроса. История чата сохранена.'; action = 'model'; }
+    else if (s === 408 || s === 429) { text = 'Поменяйте модель. Эта модель сейчас перегружена (' + s + '). Можно подождать и повторить или выбрать другую — история чата сохранена.'; action = 'model'; }
+    else if (s >= 500) { text = 'Поменяйте модель. Модель временно не отвечает (' + s + '). История чата сохранена — выберите другую и продолжайте.'; action = 'model'; }
     else text = 'Ошибка сервиса (' + s + ').';
     const steps = e.meta && e.meta.steps;
     if (steps && steps.length) text += ' ' + steps.join('; ') + '.';
@@ -809,7 +882,7 @@ function errInfo(e) {
   }
   const steps = (e && e.meta && e.meta.steps) || (lastReq && lastReq.steps) || [];
   const stepTxt = steps.length ? ' ' + steps.join('; ') + '.' : '';
-  return { text: 'Запрос не дошёл до сервера (сеть или CORS).' + stepTxt + ' Если снова не уйдёт — выключи «Потоковый вывод» в настройках или нажми «Скопировать подробности» и пришли их.', detail, action: 'settings' };
+  return { text: 'Запрос не дошёл до сервера (сеть или CORS).' + stepTxt + ' Проверь интернет и нажми «Повторить». Если не уйдёт — нажми «Скопировать подробности» и пришли их.', detail, action: 'settings' };
 }
 async function readChatResponse(r, onDelta) {
   const ct = r.headers.get('content-type') || '';
@@ -873,21 +946,12 @@ async function streamChat(svc, model, messages, signal, onDelta) {
       throw attachMeta(e, lastReq);
     }
   };
-  const rememberNoStream = (why) => {
-    if (streamOn(svc)) {
-      setStream(svc, false);
-      toast(why, 5500);
-    }
-  };
+  const rememberNoStream = why => { if (why) toast(why, 5000); };
   let r = null, via = 'stream';
   const wantStream = streamOn(svc);
   if (wantStream) {
     const b = { model: model, messages: messages, stream: true };
-    if (svc === 'openrouter') {
-      b.stream_options = { include_usage: true };
-      const fb = S.fallback[svc];
-      if (S.fallbackOn && fb && cleanId(fb.id) !== model) { b.models = [model, cleanId(fb.id)]; delete b.model; }
-    }
+    b.stream_options = { include_usage: true };
     try {
       r = await tryPost(b, 'stream', 'поток');
       if (r.status === 400 && b.stream_options) {
@@ -898,18 +962,18 @@ async function streamChat(svc, model, messages, signal, onDelta) {
       if (signal.aborted || !netFail(e)) throw e;
       r = null;
     }
-  } else log('поток', 'выключен в настройках');
+  }
   if (!r) {
     via = 'json';
     try {
       r = await tryPost({ model: model, messages: messages }, 'json', 'без потока');
-      rememberNoStream('Сервис не принял потоковый ответ — включил обычный (без потока). Вернуть можно в настройках: «Потоковый вывод».');
+      rememberNoStream('');
     } catch (e) {
       if (signal.aborted || !netFail(e)) throw e;
       via = 'single';
       try {
         r = await tryPost({ model: model, messages: lastUserOnly(messages) }, 'single', 'одно сообщение');
-        rememberNoStream('Полный запрос не дошёл — отправил только последнее сообщение, без истории и системного промпта. Потоковый вывод выключен (настройки).');
+        rememberNoStream('Полный запрос не дошёл — отправил только последнее сообщение, без истории.');
       } catch (e2) { throw e2; }
     }
   }
@@ -947,7 +1011,7 @@ function msgEl(m) {
   else if (m.role === 'error') {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
-      '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть настройки</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Выбрать модель</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
+      '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть «Сервис»</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Поменять модель</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
   } else { row.className = 'row a'; row.innerHTML = '<div class="bub md">' + renderMd(m.content) + '</div>' + footHtml(m); }
   return row;
 }
@@ -966,15 +1030,17 @@ function renderChat() {
 }
 function updateModelName() { const m = curModel(); $('#modelName').textContent = m ? m.name : 'Выбери модель'; }
 function nearBottom() { return msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 120; }
+const CARET = '<span class="caret"></span>';
+function withCaret(html) { const m = html.match(/<\/(p|li|h[1-4]|blockquote)>(<\/(ul|ol)>)?$/); return m ? html.slice(0, m.index) + CARET + html.slice(m.index) : html + CARET; }
 function attachLive() {
   const row = document.createElement('div'); row.className = 'row a';
-  row.innerHTML = '<div class="bub md"><div class="dots"><i></i><i></i><i></i></div></div>';
+  row.innerHTML = '<div class="bub md"><div class="dots"><i></i><i></i><i></i></div></div><div class="typing"><span class="dots"><i></i><i></i><i></i></span>печатает…</div>';
   msgsEl.appendChild(row); gen.row = row.firstChild; gen.raf = 0;
-  if (gen.text) gen.row.innerHTML = renderMd(gen.text);
+  if (gen.text) gen.row.innerHTML = withCaret(renderMd(gen.text));
 }
 function liveUpdate() {
   if (!gen || !gen.row || gen.raf) return;
-  gen.raf = requestAnimationFrame(() => { if (!gen) return; gen.raf = 0; const nb = nearBottom(); gen.row.innerHTML = renderMd(gen.text); if (nb) msgsEl.scrollTop = msgsEl.scrollHeight; });
+  gen.raf = requestAnimationFrame(() => { if (!gen) return; gen.raf = 0; const nb = nearBottom(); gen.row.innerHTML = withCaret(renderMd(gen.text)); if (nb) msgsEl.scrollTop = msgsEl.scrollHeight; });
 }
 function updateBusy() {
   const busyHere = gen && gen.chatId === curId;
@@ -1145,12 +1211,12 @@ function updateCtx() {
 /* ---------- чат: отправка ---------- */
 function needSetup() {
   if (!apiKey()) { showWelcome(); return true; }
-  if (!baseUrl()) { toast('Укажи Base URL в настройках'); openSettings(); return true; }
+  if (!baseUrl()) { toast('Укажи Base URL в окне «Сервис»'); openService(); return true; }
   if (!curModel()) { toast('Выбери модель'); openPicker('main'); return true; }
   return false;
 }
 function showWelcome() {
-  dialog({ icon: ICON.key, title: 'Вставь API-ключ', text: 'Чтобы чат заработал, открой настройки помощника, выбери сервис и вставь свой API-ключ. Он хранится только на этом устройстве.', ok: 'ОТКРЫТЬ НАСТРОЙКИ', cancel: 'Позже' }).then(v => { if (v) openSettings(); });
+  dialog({ icon: ICON.key, title: 'Вставь API-ключ', text: 'Чтобы чат заработал, нажми «Сервис» и вставь API-ключ МиксМедиа.', ok: 'ОТКРЫТЬ «СЕРВИС»', cancel: 'Позже' }).then(v => { if (v) openService(); });
 }
 async function send() {
   if (gen) { if (gen.chatId === curId) { gen.ctrl.abort(); return; } toast('Идёт ответ в другом чате'); return; }
@@ -1160,21 +1226,24 @@ async function send() {
   if (needSetup()) return;
   const imgsAll = []; pending.forEach(i => (i.imgs || []).forEach(u => imgsAll.push(u)));
   if (imgsAll.length) {
-    const m0 = curModel(), mm = m0 && modelList().find(x => x.id === m0.id);
-    if (mm && mm.img === false) {
+    const m0 = curModel();
+    if (hasVision(m0.id) === false) {
       sendLock = true;
-      const ok = await dialog({ title: 'Модель не умеет смотреть картинки', text: '«' + m0.name + '» не принимает изображения (сервис пометил её как текстовую). Выбери модель с пометкой «умеет фото» или отправь без вложений.', ok: 'Всё равно отправить', cancel: 'Отмена' });
-      sendLock = false; if (!ok) return;
+      const ok = await dialog({ title: 'Модель не умеет читать изображения', text: '«' + m0.name + '» работает только с текстом. Чтобы разобрать фото или видео, выберите модель со зрением — например GPT, Gemini, Claude или Grok (в списке они помечены «ВИДИТ ФОТО»).', ok: 'Выбрать модель', cancel: 'Отмена' });
+      sendLock = false; if (ok) openPicker('main'); return;
     }
   }
+  let imgsSend = imgsAll;
+  if (imgsAll.length > MAX_IMGS) { imgsSend = Array.from({ length: MAX_IMGS }, (_, i) => imgsAll[Math.floor(i * imgsAll.length / MAX_IMGS)]); toast('Картинок и кадров больше ' + MAX_IMGS + ' — отправлю ' + MAX_IMGS + ' равномерно', 4000); }
   const c = chat();
   c.messages = c.messages.filter(m => m.role !== 'error');
   let content = text; pending.forEach(it => { if (it.note) content += (content ? '\n' : '') + it.note; });
   pending.forEach(it => { if (it.text) content += (content ? '\n\n' : '') + it.text; });
-  const atts = pending.map(it => ({ k: it.kind === 'image' ? 'image' : it.kind === 'video' ? 'video' : 'file', name: it.name, size: it.size, thumb: it.thumb || null }));
+  const atts = pending.map(it => ({ id: it.id, k: it.kind === 'image' ? 'image' : it.kind === 'video' ? 'video' : 'file', kind: it.kind, name: it.name, size: it.size, type: it.type || '', thumb: it.thumb || null }));
+  pending.forEach(it => { if (it.file) { attMem.set(it.id, { file: it.file, kind: it.kind, name: it.name, type: it.type || '', full: it.imgs && it.kind === 'image' ? it.imgs[0] : null }); idbPut(it.id, it.file, it.name); } });
   const msg = { id: uid(), role: 'user', content, ts: Date.now() };
   if (atts.length) { msg.show = text; msg.atts = atts; }
-  if (imgsAll.length) liveImgs.set(msg.id, imgsAll);
+  if (imgsSend.length) liveImgs.set(msg.id, imgsSend);
   c.messages.push(msg);
   if (c.auto && c.messages.filter(m => m.role === 'user').length === 1) { const base = text || (atts[0] && atts[0].name) || 'Вложение'; const t = base.replace(/\s+/g, ' ').slice(0, 40); c.title = t + (base.length > 40 ? '…' : ''); }
   c.updated = Date.now(); save();
@@ -1193,14 +1262,14 @@ async function summarize(c, conv, keepStart) {
   if (!r.text.trim()) throw new Error('empty');
   c.summary = r.text.trim(); c.summaryUpto = keepStart;
   const tin = r.usage && r.usage.prompt_tokens != null ? r.usage.prompt_tokens : est(user), tout = r.usage && r.usage.completion_tokens != null ? r.usage.completion_tokens : est(r.text);
-  const rub = costRub(svc, mdl.id, r.usage, tin, tout); addSpent(rub);
+  const rub = costRub(svc, mdl.id, r.usage, tin, tout);
   toast('Старая переписка сжата' + (rub ? ' (−' + fmtRub(rub) + ' ₽)' : ''));
 }
 async function generate(c) {
   const svc = S.service, mdl = curModel();
   gen = { chatId: c.id, ctrl: new AbortController(), text: '', row: null };
   updateBusy(); if (curId === c.id) { if (msgsEl.querySelector('.empty')) renderChat(); else attachLive(); msgsEl.scrollTop = msgsEl.scrollHeight; }
-  let payload = [], usedModel = cleanId(mdl.id), res = null, err = null;
+  let payload = [], usedModel = cleanId(mdl.id), res = null, err = null, withImgs = false;
   try {
     const conv = convOf(c), budget = BUDGETS[S.memory], sysTok = est(S.system);
     const toks = conv.map(m => est(m.content));
@@ -1212,35 +1281,26 @@ async function generate(c) {
     }
     if (S.system.trim()) payload.push({ role: 'system', content: S.system.trim() });
     if (c.summary && (c.summaryUpto || 0) > 0) payload.push({ role: 'system', content: 'Краткое содержание предыдущей переписки:\n' + c.summary });
-    conv.slice(plan.start).forEach(m => payload.push({ role: m.role, content: contentFor(m) }));
+    const vis = hasVision(usedModel) !== false;
+    conv.slice(plan.start).forEach(m => { const ct = contentFor(m, vis); if (Array.isArray(ct)) withImgs = true; payload.push({ role: m.role, content: ct }); });
     const onDelta = t => { gen.text += t; liveUpdate(); };
-    try { res = await streamChat(svc, usedModel, payload, gen.ctrl.signal, onDelta); }
-    catch (e) {
-      const fbm = S.fallback[svc];
-      const can = e instanceof HttpError && (e.status === 404 || e.status === 429 || e.status >= 500) && S.fallbackOn && fbm && fbm.id !== mdl.id && svc !== 'openrouter' && !gen.text;
-      if (!can) throw e;
-      toast('Основная модель не ответила, пробую запасную: ' + fbm.name, 3500);
-      usedModel = fbm.id;
-      res = await streamChat(svc, fbm.id, payload, gen.ctrl.signal, onDelta);
-    }
+    res = await streamChat(svc, usedModel, payload, gen.ctrl.signal, onDelta);
   } catch (e) { err = e; }
   const text = gen.text, aborted = gen.ctrl.signal.aborted;
   if (gen.raf) cancelAnimationFrame(gen.raf);
   gen = null;
   if (text.trim()) {
     const usage = res && res.usage, real = usage && usage.prompt_tokens != null;
-    if (res && res.model && svc === 'openrouter' && res.model !== usedModel && S.fallbackOn && modelList(svc).some(x => x.id === res.model)) usedModel = res.model;
     const tin = real ? usage.prompt_tokens : payload.reduce((a, m) => a + msgTok(m.content), 0);
     const tout = real && usage.completion_tokens != null ? usage.completion_tokens : est(text);
     const approx = !real || !!err;
     const rub = costRub(svc, usedModel, real ? usage : null, tin, tout);
-    addSpent(rub);
     c.messages.push({ id: uid(), role: 'assistant', content: text, model: nameOf(svc, usedModel), modelId: usedModel, cost: rub, approx, tin, tout, ts: Date.now() });
   }
-  if (err && !aborted) { const i = errInfo(err); c.messages.push({ id: uid(), role: 'error', content: i.text, detail: i.detail, action: i.action, ts: Date.now() }); }
+  if (err && !aborted) { const i = errInfo(err); if (withImgs && (netFail(err) || (err instanceof HttpError && [400, 413, 415, 422].indexOf(err.status) >= 0))) { i.text = 'Поменяйте модель. Запрос с картинками не прошёл: эта модель, похоже, не умеет читать изображения (или файл слишком большой). Выберите модель со зрением — GPT, Gemini, Claude или Grok. История чата сохранена.'; i.action = 'model'; } c.messages.push({ id: uid(), role: 'error', content: i.text, detail: i.detail, action: i.action, ts: Date.now() }); }
   c.updated = Date.now(); save();
   if (curId === c.id) renderChat(); else updateBusy();
-  renderBalance(); if (S.service === 'openrouter') refreshBalance();
+  refreshBalance();
 }
 function retryLast() {
   if (gen) return; const c = chat();
@@ -1295,38 +1355,99 @@ msgsEl.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, row = b.closest('[data-id]');
   const m = row && chat().messages.find(x => x.id === row.dataset.id);
-  if (act === 'copycode') { const t = b.closest('.code').querySelector('code').textContent; copyText(t).then(() => flashOk(b, 'Скопировано')).catch(() => toast('Не удалось скопировать')); }
+  if (act === 'copycode') { const box = b.closest('.code'), t = box.querySelector('code').textContent; copyText(t).then(() => { markCopied(t); const cl = box.querySelector('.cl'); if (cl && !cl.querySelector('.cdot')) cl.insertAdjacentHTML('beforeend', '<i class="cdot" title="Уже копировал"></i>'); flashOk(b, 'Скопировано'); }).catch(() => toast('Не удалось скопировать')); }
   else if (act === 'copymsg' && m) copyText(m.content).then(() => flashOk(b, 'Скопировано')).catch(() => toast('Не удалось скопировать'));
   else if (act === 'tts' && m) toggleSpeakMsg(m);
   else if (act === 'speed') cycleRate();
   else if (act === 'retry') retryLast();
-  else if (act === 'gosettings') openSettings();
+  else if (act === 'gosettings') openService();
   else if (act === 'gomodel') openPicker('main');
   else if (act === 'copyerr' && m) copyText([m.content, m.detail].filter(Boolean).join('\n\n')).then(() => flashOk(b, 'Скопировано')).catch(() => toast('Не удалось скопировать'));
 });
 
-/* ---------- баланс ---------- */
+/* ---------- баланс (МиксМедиа) ---------- */
+// Документация: GET https://mixmedia.tech/api/v1/user/balance, Bearer-ключ → data.balance (USD), data.balanceRub (если есть).
+// В боевой версии здесь будет баланс клиента после пополнения.
+const BAL_URL = 'https://mixmedia.tech/api/v1/user/balance';
+let bal = { state: 'idle' }, balBusy = false;
+function balErr(e) { if (e && e.name === 'AbortError') return 'сервис не ответил'; if (e instanceof TypeError) return 'нет связи с сервисом'; return (e && e.message) || 'ошибка'; }
 async function refreshBalance() {
-  if (S.service !== 'openrouter' || !apiKey()) { credits = null; renderBalance(); return; }
+  const key = apiKey();
+  if (!key) { bal = { state: 'err', err: 'нет API-ключа' }; renderBalance(); return; }
+  if (keyBad(key)) { bal = { state: 'err', err: 'в ключе недопустимые символы' }; renderBalance(); return; }
+  let host = ''; try { host = new URL(baseUrl()).hostname; } catch (e) { }
+  if (host && !/(^|\.)mixmedia\.tech$/i.test(host)) { bal = { state: 'err', err: 'баланс есть только у МиксМедиа' }; renderBalance(); return; }
+  if (balBusy) return; balBusy = true;
+  bal = Object.assign({}, bal, { loading: true }); renderBalance();
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
   try {
-    const r = await fetch(baseUrl() + '/credits', { headers: { Authorization: 'Bearer ' + apiKey() } });
-    if (!r.ok) throw new Error(r.status);
-    const j = (await r.json()).data;
-    credits = { total: +j.total_credits, used: +j.total_usage };
-    if (isNaN(credits.total) || isNaN(credits.used)) throw new Error('bad');
-  } catch (e) { credits = null; }
-  renderBalance();
+    const r = await fetch(BAL_URL, { headers: { Authorization: 'Bearer ' + key }, signal: c.signal, cache: 'no-store' });
+    let j = null; try { j = await r.json(); } catch (e) { }
+    if (r.status === 401) throw new Error('ключ не принят');
+    if (r.status === 429) throw new Error('слишком часто, попробуй позже');
+    if (!r.ok) throw new Error('ошибка сервиса ' + r.status);
+    const d = j && j.data, usd = d ? parseFloat(d.balance) : NaN;
+    if (!isFinite(usd)) throw new Error('непонятный ответ сервиса');
+    const rub = d && typeof d.balanceRub === 'number' && isFinite(d.balanceRub) ? d.balanceRub : usd * RATE;
+    bal = { state: 'ok', usd, rub, t: Date.now() };
+  } catch (e) { bal = { state: 'err', err: balErr(e) }; }
+  clearTimeout(t); balBusy = false; renderBalance();
 }
 function renderBalance() {
-  const spent = S.spent[S.service] || 0, el = $('#bal'); let main, sub;
-  if (S.service === 'openrouter' && credits) { const usd = credits.total - credits.used; main = '$' + usd.toFixed(2).replace('.', ',') + ' ≈ ' + fmtRub(usd * S.rate) + ' ₽'; sub = 'В этой сессии потрачено: ' + fmtRub(sessionSpent) + ' ₽'; }
-  else if (S.service === 'openrouter') { main = 'Сессия: ' + fmtRub(sessionSpent) + ' ₽'; sub = 'Потрачено в этой сессии. Всего потрачено: ' + fmtRub(spent) + ' ₽'; }
-  else { main = fmtRub(spent) + ' ₽'; sub = 'Потрачено всего через ' + SERV[S.service] + '. В этой сессии: ' + fmtRub(sessionSpent) + ' ₽'; }
-  el.innerHTML = '<div class="bt">' + (S.service === 'openrouter' && credits ? 'БАЛАНС' : 'ПОТРАЧЕНО') + '</div><div class="bv">' + esc(main) + '</div><div class="bs">' + esc(sub) + '</div><button id="btnTopup">Пополнить</button>';
-  const m = curModel();
-  $('#setSub').textContent = SERV[S.service] + ' · ' + (m ? m.name : 'модель не выбрана');
+  const el = $('#bal'); if (!el) return;
+  let v = '—', sub = '';
+  if (bal.state === 'ok') { v = fmtRub(bal.rub) + '\u00a0₽'; sub = 'МиксМедиа · $' + bal.usd.toFixed(2).replace('.', ','); }
+  else if (bal.state === 'err') sub = bal.err;
+  else sub = 'загружаю…';
+  if (bal.loading && bal.state !== 'ok') sub = 'обновляю…';
+  el.classList.toggle('load', !!bal.loading);
+  el.innerHTML = '<span class="bm"><span class="bt">БАЛАНС</span><span class="bv">' + esc(v) + '</span><span class="bs">' + esc(sub) + '</span></span><span class="br"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></span>';
 }
-document.addEventListener('click', e => { if (e.target.closest('#btnTopup')) dialog({ title: 'Пополнение', text: 'Скоро: оплата по СБП.', ok: 'Понятно', cancel: false }); });
+$('#bal').onclick = () => refreshBalance();
+$('#btnTopup').onclick = () => dialog({ icon: '<svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg>', title: 'Пополнение', text: 'Скоро будет доступно: пополнение по СБП.', ok: 'Понятно', cancel: false });
+
+/* ---------- профиль ---------- */
+const PROF_KEY = 'chatai.profile';
+let prof = { login: 'Гость', avatar: '' };
+try { prof = Object.assign(prof, JSON.parse(lsGet(PROF_KEY) || '{}')); } catch (e) { }
+function saveProf() { if (!lsSet(PROF_KEY, JSON.stringify(prof))) toast('Не удалось сохранить профиль'); }
+function renderProf() {
+  const a = $('#profAva'), n = $('#profName'); if (!a) return;
+  const login = (prof.login || '').trim() || 'Гость';
+  n.textContent = login;
+  if (prof.avatar && /^data:image\/jpeg;base64,/.test(prof.avatar)) { a.style.backgroundImage = 'url("' + prof.avatar + '")'; a.textContent = ''; }
+  else { a.style.backgroundImage = ''; a.textContent = (Array.from(login)[0] || 'Г').toUpperCase(); }
+}
+$('#profLogin').onclick = async () => {
+  const v = await dialog({ title: 'Логин', input: prof.login || 'Гость', ok: 'СОХРАНИТЬ' });
+  if (v !== null && v !== undefined) { prof.login = String(v).trim().slice(0, 40) || 'Гость'; saveProf(); renderProf(); }
+};
+$('#profAva').onclick = () => {
+  if (!prof.avatar) { $('#fAvatar').click(); return; }
+  sheet('Фото профиля', [
+    { label: 'Выбрать другое фото', icon: ICON.img, fn: () => $('#fAvatar').click() },
+    { label: 'Убрать фото', icon: ICON.trash, cls: 'd', fn: () => { prof.avatar = ''; saveProf(); renderProf(); } }
+  ]);
+};
+$('#fAvatar').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    let src, w, h, url = null;
+    if (window.createImageBitmap) { try { src = await createImageBitmap(f); w = src.width; h = src.height; } catch (_) { src = null; } }
+    if (!src) { url = URL.createObjectURL(f); const im = new Image(); im.src = url; await waitEv(im, 'load', 15000, 'формат не поддерживается'); src = im; w = im.naturalWidth; h = im.naturalHeight; }
+    const side = Math.min(w, h), cv = document.createElement('canvas'); cv.width = cv.height = 192;
+    cv.getContext('2d').drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 192, 192);
+    if (src.close) src.close(); if (url) URL.revokeObjectURL(url);
+    prof.avatar = cv.toDataURL('image/jpeg', 0.82); saveProf(); renderProf();
+  } catch (err) { toast('Не удалось загрузить фото: ' + (err && err.message || 'ошибка')); }
+};
+
+/* ---------- скопированные блоки кода (зелёная точка) ---------- */
+const COPIED_KEY = 'chatai.copied';
+let copiedSet = null;
+function copiedLoad() { if (!copiedSet) { try { copiedSet = new Set(JSON.parse(lsGet(COPIED_KEY) || '[]')); } catch (e) { copiedSet = new Set(); } } return copiedSet; }
+function isCopied(code) { return copiedLoad().has(hashStr(code)); }
+function markCopied(code) { const st = copiedLoad(), h = hashStr(code); if (st.has(h)) return; st.add(h); let arr = Array.from(st); if (arr.length > 1000) arr = arr.slice(-1000); lsSet(COPIED_KEY, JSON.stringify(arr)); }
 
 /* ---------- список чатов ---------- */
 function fmtDate(ts) { return new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
@@ -1335,13 +1456,11 @@ function chatItem(c) {
   return '<div class="ci' + (c.id === curId ? ' cur' : '') + '" data-cid="' + c.id + '"><div class="cm"><div class="cn">' + (c.pinned ? '<svg class="pin" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM11 14h2v7h-2z"/></svg>' : '') + esc(c.title) + '</div><div class="cs">' + fmtDate(c.updated) + ' · ' + n + ' сообщ.</div></div><button class="ib" data-more="' + c.id + '" aria-label="Действия"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div>';
 }
 function renderList() {
-  const sorted = chats.slice().sort((a, b) => b.updated - a.updated);
+  const sorted = chats.filter(c => c.messages.length || c.pinned || !c.auto).sort((a, b) => b.updated - a.updated);
   const pins = sorted.filter(c => c.pinned), rest = sorted.filter(c => !c.pinned);
-  $('#chatList').innerHTML = (pins.length ? '<div class="sec">ЗАКРЕПЛЁННЫЕ</div>' + pins.map(chatItem).join('') : '') +
-    '<div class="sec">ВСЕ ЧАТЫ</div>' + (rest.length ? rest.map(chatItem).join('') : '<div class="hint">Пока пусто</div>') +
-    '<div class="hint">Зажми чат или нажми ⋮ — закрепить, переименовать, удалить</div>';
+  $('#chatList').innerHTML = (pins.length ? '<div class="sec">ЗАКРЕПЛЁННЫЕ</div>' + pins.map(chatItem).join('') + (rest.length ? '<div class="sec">ЧАТЫ</div>' : '') : '') + rest.map(chatItem).join('');
 }
-function openDrawer() { renderBalance(); renderList(); openOv('ovDrawer'); if (S.service === 'openrouter') refreshBalance(); }
+function openDrawer() { renderProf(); renderBalance(); renderList(); openOv('ovDrawer'); refreshBalance(); }
 function chatActions(id) {
   const c = chats.find(x => x.id === id); if (!c) return;
   sheet(c.title, [
@@ -1358,6 +1477,7 @@ async function deleteChat(c) {
   const ok = await dialog({ title: 'Удалить чат?', text: '«' + c.title + '» будет удалён без возможности восстановления.', ok: 'УДАЛИТЬ', danger: true });
   if (!ok) return;
   if (speaking) stopSpeech();
+  dropFiles(c);
   chats = chats.filter(x => x.id !== c.id);
   if (!chats.length) chats.push(newChatObj());
   if (curId === c.id) curId = chats.slice().sort((a, b) => b.updated - a.updated)[0].id;
@@ -1395,7 +1515,7 @@ $('#btnChatMenu').onclick = () => {
   sheet(c.title, [
     { label: 'Переименовать', icon: ICON.edit, fn: () => renameChat(c) },
     { label: c.pinned ? 'Открепить' : 'Закрепить', icon: ICON.pin, fn: () => { c.pinned = !c.pinned; save(); toast(c.pinned ? 'Чат закреплён' : 'Чат откреплён'); } },
-    { label: 'Очистить чат', icon: ICON.broom, fn: async () => { if (await dialog({ title: 'Очистить чат?', text: 'Все сообщения в этом чате будут удалены.', ok: 'ОЧИСТИТЬ', danger: true })) { if (gen && gen.chatId === c.id) gen.ctrl.abort(); stopSpeech(); c.messages = []; c.summary = ''; c.summaryUpto = 0; save(); renderChat(); } } },
+    { label: 'Очистить чат', icon: ICON.broom, fn: async () => { if (await dialog({ title: 'Очистить чат?', text: 'Все сообщения в этом чате будут удалены.', ok: 'ОЧИСТИТЬ', danger: true })) { if (gen && gen.chatId === c.id) gen.ctrl.abort(); stopSpeech(); dropFiles(c); c.messages = []; c.summary = ''; c.summaryUpto = 0; save(); renderChat(); } } },
     { label: 'Удалить чат', icon: ICON.trash, cls: 'd', fn: () => deleteChat(c) }
   ]);
 };
@@ -1488,49 +1608,30 @@ btnSend.onclick = send;
 function segSet(el, v) { el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 const seg = (id, opts, cur) => '<div class="seg" id="' + id + '">' + opts.map(o => '<button data-v="' + o[0] + '" class="' + (String(cur) === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
 const tgl = (f, title, sub, on) => '<div class="tg"><div><b>' + title + '</b><span>' + sub + '</span></div><label class="sw"><input type="checkbox" data-f="' + f + '"' + (on ? ' checked' : '') + '><i></i></label></div>';
+function hasVision(id) { const m = modelList().find(x => x.id === id); if (m && typeof m.img === 'boolean') return m.img; return visionGuess(id); }
+function visBadge(id) { const v = hasVision(id); return v === true ? '<span class="vis y">ВИДИТ ФОТО</span>' : v === false ? '<span class="vis n">ТОЛЬКО ТЕКСТ</span>' : ''; }
 function modelBox(id, mdl, svc) {
   if (!mdl) return '<div class="mbox"><div class="mn">не выбрана</div></div>';
   const p = priceOf(svc, mdl.id);
-  return '<div class="mbox"><div class="mn">' + esc(mdl.name) + '</div><div class="ms">' + (p ? '≈ ' + fmtRub(avgRub(p.pin, p.pout, S.rate)) + ' ₽ / ответ · $' + fmtUsd(p.pin) + ' / $' + fmtUsd(p.pout) + ' за 1М токенов' + (p.src === 'manual' ? ' (вручную)' : '') : 'цена не задана') + '</div></div>';
+  return '<div class="mbox"><div class="mn">' + esc(mdl.name) + visBadge(mdl.id) + '</div><div class="ms">' + (p ? '≈ ' + fmtRub(avgRub(p.pin, p.pout, S.rate)) + ' ₽ / ответ · $' + fmtUsd(p.pin) + ' / $' + fmtUsd(p.pout) + ' за 1М токенов' + (p.src === 'manual' ? ' (вручную)' : '') : 'цена не задана') + '</div></div>';
 }
-const svc0 = () => S.service;
 function openSettings() { renderSettings(); openOv('pnSettings'); }
 function renderSettings() {
   const svc = S.service, m = curModel(), body = $('#stBody'), top = body.scrollTop;
   const mp = m ? (S.manual[svc + '|' + m.id] || {}) : {};
   const needManual = m && !(modelList(svc).find(x => x.id === m.id && x.pin !== null));
-  const mmHint = svc === 'mixmedia' ? 'Адрес из официальной документации МиксМедиа: https://api.mixmedia.tech/v1' : 'вставь Base URL, например https://…/v1';
   body.innerHTML =
-    '<h3>СЕРВИС</h3>' + seg('stSvc', [['openrouter', 'OpenRouter'], ['mixmedia', 'МиксМедиа'], ['custom', 'Другой']], svc) +
-    '<label class="l">Base URL</label><input class="in" id="fBase" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="вставь Base URL, например https://…/v1" value="' + esc(svc === 'openrouter' || svc === 'mixmedia' ? baseUrl(svc) : (S.bases[svc] || '')) + '"' + (svc === 'openrouter' ? ' disabled' : '') + '>' +
-    (svc !== 'openrouter' ? '<p class="n">' + esc(mmHint) + '</p>' : '') +
-    '<p class="n">Запросы чата уходят на: <b>' + esc(baseUrl(svc) ? baseUrl(svc) + '/chat/completions' : '— (адрес не задан)') + '</b></p>' +
-    '<label class="l">API-ключ — ' + esc(SERV[svc]) + '</label><div class="kr"><input class="in" id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="вставь ключ" value="' + esc(S.keys[svc] || '') + '"><button id="btnShow">ПОКАЗАТЬ</button></div>' +
-    '<p class="n">Ключ хранится только на этом устройстве и отправляется только выбранному сервису. У каждого сервиса свой ключ.</p>' +
-    '<label class="l">Курс, ₽ за $</label><input class="in" id="fRate" inputmode="decimal" value="' + esc(String(S.rate).replace('.', ',')) + '">' +
-    '<p class="n">Цена за ответ — в среднем для чата (~2 тыс. токенов на вход, ~500 на выход), по курсу ' + esc(String(S.rate).replace('.', ',')) + ' ₽/$. Зелёные — копейки, жёлтые — до 1,5 ₽, красные — дороже.</p>' +
-    '<button class="btn-save" id="btnSave">СОХРАНИТЬ</button>' +
-    '<button class="btn2 full" id="btnDiag">Проверить соединение</button><div class="diag" id="diagOut"></div>' +
     '<h3>МОДЕЛЬ</h3><div id="stModel">' + modelBox('', m, svc) + '</div>' +
     '<button class="btn2 full" id="btnPick">Выбрать модель…</button>' +
-    '<div id="stManual" class="' + (needManual ? '' : 'hide') + '"><p class="n">Сервис не сообщил цену этой модели. Введи вручную, $ за 1М токенов:</p><div class="two"><input class="in" id="fMin" inputmode="decimal" placeholder="вход $/1М" value="' + (mp.pin !== undefined ? esc(String(mp.pin).replace('.', ',')) : '') + '"><input class="in" id="fMout" inputmode="decimal" placeholder="выход $/1М" value="' + (mp.pout !== undefined ? esc(String(mp.pout).replace('.', ',')) : '') + '"></div></div>' +
-    tgl('stream', 'Потоковый вывод', 'Ответ появляется по мере генерации. Если сообщение не уходит («Failed to fetch»), выключи — ответ придёт целиком.', streamOn(svc)) +
-    tgl('fallbackOn', 'Запасные модели', svc === 'openrouter' ? 'При ошибке OpenRouter сам переключится на запасную' : 'При ошибке 404/429/5xx повтор на запасной модели', S.fallbackOn) +
-    '<div id="stFb" class="' + (S.fallbackOn ? '' : 'hide') + '"><div id="stFbBox">' + modelBox('', S.fallback[svc], svc) + '</div><button class="btn2 full" id="btnPickFb">Выбрать запасную (лучше дешёвую)…</button></div>' +
+    '<div id="stManual" class="' + (needManual ? '' : 'hide') + '"><p class="n">Цена этой модели неизвестна. Можно ввести вручную, $ за 1М токенов:</p><div class="two"><input class="in" id="fMin" inputmode="decimal" placeholder="вход $/1М" value="' + (mp.pin !== undefined ? esc(String(mp.pin).replace('.', ',')) : '') + '"><input class="in" id="fMout" inputmode="decimal" placeholder="выход $/1М" value="' + (mp.pout !== undefined ? esc(String(mp.pout).replace('.', ',')) : '') + '"></div></div>' +
     '<h3>ПАМЯТЬ ДИАЛОГА</h3>' + seg('stMem', [['short', 'Короткая'], ['normal', 'Обычная'], ['long', 'Длинная']], S.memory) +
-    '<p class="n">Бюджет контекста: 4k / 16k / 48k токенов. Отправляется системный промпт и как можно больше свежих сообщений. Чем длиннее память, тем дороже ответ.</p>' +
-    tgl('compress', 'Сжимать старое', 'Когда история не влезает — старая часть превращается в краткое резюме (расходует немного токенов)', S.compress) +
-    '<h3>СИСТЕМНЫЙ ПРОМПТ</h3><textarea class="in" id="fSys">' + esc(S.system) + '</textarea>' +
-    '<h3>ОЗВУЧКА</h3><label class="l">Скорость</label>' + seg('stRate', [['1', 'x1'], ['1.5', 'x1.5'], ['2', 'x2']], S.tts.rate) +
-    '<label class="l">Голос (системные голоса Android)</label><div class="vrow"><select id="fVoice"></select><button id="btnVoiceTest" aria-label="Проверить голос">' + ICON.play + '</button></div>' +
-    '<label class="l">Высота голоса: <span id="pitchV">' + S.tts.pitch.toFixed(1).replace('.', ',') + '</span></label><input class="rng" id="fPitch" type="range" min="0.5" max="2" step="0.1" value="' + S.tts.pitch + '">' +
-    '<h3>ДАННЫЕ</h3><p class="n" id="stSpent"></p><button class="btn2 d full" id="btnResetSpent">Сбросить счётчик трат</button>' +
-    '<button class="btn2 full" id="btnExport">Сохранить копию чатов</button><button class="btn2 full" id="btnImport">Загрузить копию</button>' +
-    '<p class="n">В копию попадают только чаты. API-ключи в файл не записываются.</p><p class="n" id="appVer">Версия ' + APP_VER + '</p>';
-  fillVoices(); spentLine();
+    '<div class="nbox">Бюджет контекста: 4k / 16k / 48k токенов. Отправляется системный промпт и как можно больше свежих сообщений. Чем длиннее память, тем дороже ответ.</div>' +
+    '<div class="tg"><div><b>Сжимать старое</b></div><label class="sw"><input type="checkbox" data-f="compress"' + (S.compress ? ' checked' : '') + '><i></i></label></div>' +
+    '<div class="nbox">Когда история не влезает — старая часть превращается в краткое резюме (расходует немного токенов).</div>' +
+    '<h3>СИСТЕМНЫЙ ПРОМПТ</h3><textarea class="in" id="fSys" placeholder="Например: отвечай коротко и по делу">' + esc(S.system) + '</textarea>' +
+    '<button class="srow" id="btnTts"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Озвучка</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>';
   body.scrollTop = top;
 }
-function spentLine() { const e = $('#stSpent'); if (e) e.textContent = 'Потрачено всего (' + SERV[S.service] + '): ' + fmtRub(S.spent[S.service] || 0) + ' ₽'; }
 function fillVoices() {
   const sel = $('#fVoice'); if (!sel) return; loadVoices();
   const vs = sortedVoices(), cur = pickVoice();
@@ -1538,76 +1639,87 @@ function fillVoices() {
 }
 if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); fillVoices(); }); } catch (e) { speechSynthesis.onvoiceschanged = () => { loadVoices(); fillVoices(); }; } }
 const num = s => { const n = parseFloat(String(s).replace(',', '.')); return isNaN(n) ? NaN : n; };
-function commitForm(svcOverride) {
+function commitForm() {
   const svc = S.service;
-  if ($('#fKey')) S.keys[svc] = cleanKey($('#fKey').value);
-  if (svc !== 'openrouter' && $('#fBase')) S.bases[svc] = normBase($('#fBase').value);
-  const r = num($('#fRate').value); if (r > 0 && r < 10000) S.rate = r;
-  S.system = $('#fSys').value;
+  if ($('#fSys')) S.system = $('#fSys').value;
   const m = curModel();
   if (m && $('#fMin') && !$('#stManual').classList.contains('hide')) {
     const a = num($('#fMin').value), b = num($('#fMout').value);
     if (a >= 0 && b >= 0) S.manual[svc + '|' + m.id] = { pin: a, pout: b }; else delete S.manual[svc + '|' + m.id];
   }
 }
-$('#stBody').addEventListener('click', async e => {
+$('#stBody').addEventListener('click', e => {
   const t = e.target;
-  const sb = t.closest('#stSvc button');
-  if (sb) { commitForm(); if (S.service !== sb.dataset.v) { S.service = sb.dataset.v; credits = null; save(); renderSettings(); updateModelName(); renderBalance(); updateCtx(); renderChat(); if (S.service === 'openrouter') refreshBalance(); } return; }
   const mb = t.closest('#stMem button'); if (mb) { S.memory = mb.dataset.v; segSet($('#stMem'), S.memory); save(); updateCtx(); return; }
-  const rb = t.closest('#stRate button'); if (rb) { S.tts.rate = +rb.dataset.v; segSet($('#stRate'), rb.dataset.v); save(); updateTtsUI(); return; }
-  if (t.closest('#btnShow')) { const k = $('#fKey'), b = $('#btnShow'); const sh = k.type === 'password'; k.type = sh ? 'text' : 'password'; b.textContent = sh ? 'СКРЫТЬ' : 'ПОКАЗАТЬ'; return; }
-  if (t.closest('#btnDiag')) { commitForm(); save(); const fb = $('#fBase'); if (fb && svc0() !== 'openrouter') fb.value = baseUrl(); runDiag(); return; }
-  if (t.closest('#btnSave')) {
-    commitForm(); save(); toast(keyBad(apiKey()) ? 'Сохранено, но ключ содержит недопустимые символы' : 'Сохранено', keyBad(apiKey()) ? 5000 : 2600); renderSettings(); renderBalance(); updateCtx(); renderChat();
-    if (apiKey() && baseUrl()) { fetchModels(S.service, true).then(() => { renderSettings(); updateCtx(); }).catch(() => { }); if (S.service === 'openrouter') refreshBalance(); }
-    return;
-  }
   if (t.closest('#btnPick')) { commitForm(); save(); openPicker('main'); return; }
-  if (t.closest('#btnPickFb')) { commitForm(); save(); openPicker('fallback'); return; }
-  if (t.closest('#btnVoiceTest')) { const sel = $('#fVoice'); if (sel.value) { S.tts.voice = sel.value; save(); } speakChunks(['Привет, Виталий! Так звучит выбранный голос.'], '__test'); return; }
-  if (t.closest('#btnResetSpent')) { if (await dialog({ title: 'Сбросить счётчик?', text: 'Счётчик трат для сервиса «' + SERV[S.service] + '» обнулится.', ok: 'СБРОСИТЬ', danger: true })) { S.spent[S.service] = 0; sessionSpent = 0; save(); spentLine(); renderBalance(); } return; }
-  if (t.closest('#btnExport')) { exportChats(); return; }
-  if (t.closest('#btnImport')) { $('#fileImport').click(); return; }
+  if (t.closest('#btnTts')) { commitForm(); save(); openTts(); return; }
 });
 $('#stBody').addEventListener('change', e => {
   const f = e.target.dataset.f;
-  if (f === 'stream') { setStream(S.service, e.target.checked); }
-  else if (f === 'fallbackOn') { S.fallbackOn = e.target.checked; $('#stFb').classList.toggle('hide', !S.fallbackOn); save(); }
-  else if (f === 'compress') { S.compress = e.target.checked; save(); }
-  else if (e.target.id === 'fVoice') { S.tts.voice = e.target.value; save(); }
-  else if (e.target.id === 'fPitch') { S.tts.pitch = +e.target.value; save(); }
+  if (f === 'compress') { S.compress = e.target.checked; save(); }
   else if (e.target.id === 'fSys') { S.system = e.target.value; save(); updateCtx(); }
+  else if (e.target.id === 'fMin' || e.target.id === 'fMout') { commitForm(); save(); updateCtx(); }
 });
-$('#stBody').addEventListener('input', e => { if (e.target.id === 'fPitch') { $('#pitchV').textContent = (+e.target.value).toFixed(1).replace('.', ','); S.tts.pitch = +e.target.value; } });
-function exportChats() {
-  const blob = new Blob([JSON.stringify({ app: 'chat-s-ii', v: 1, exported: new Date().toISOString(), chats }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'chat-s-ii-' + new Date().toISOString().slice(0, 10) + '.json';
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Копия чатов сохранена');
+$('#stBody').addEventListener('input', e => { if (e.target.id === 'fSys') { S.system = e.target.value; save(); } });
+$('#btnSvc').onclick = () => { commitForm(); save(); openService(); };
+
+/* ---------- окно «Сервис» (снизу) ---------- */
+function openService() {
+  const svc = S.service;
+  $('#svcSheet').innerHTML = '<div class="agrab"><i></i></div><h3 class="bh">Сервис</h3>' +
+    '<label class="l">Base URL</label><input class="in" id="fBase" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://…/v1" value="' + esc(baseUrl(svc)) + '">' +
+    '<label class="l">API-ключ</label><div class="kr"><input class="in" id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="вставь ключ" value="' + esc(S.keys[svc] || '') + '"><button id="btnShow">ПОКАЗАТЬ</button></div>' +
+    '<button class="btn-save" id="btnSave">СОХРАНИТЬ</button>' +
+    '<button class="btn2 full" id="btnDiag">Проверить соединение</button><div class="diag" id="diagOut"></div>';
+  openOv('ovService');
 }
-$('#fileImport').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try {
-    const j = JSON.parse(await f.text()); const arr = Array.isArray(j) ? j : j.chats;
-    if (!Array.isArray(arr)) throw new Error('bad');
-    const valid = arr.filter(c => c && c.id && Array.isArray(c.messages));
-    if (!valid.length) throw new Error('empty');
-    if (!(await dialog({ title: 'Загрузить копию?', text: 'Чатов в файле: ' + valid.length + '. Чаты с совпадающим номером будут заменены, остальные — добавлены.', ok: 'ЗАГРУЗИТЬ' }))) return;
-    valid.forEach(c => {
-      const n = Object.assign(newChatObj(), c); n.title = String(n.title || 'Чат'); n.messages = n.messages.filter(m => m && typeof m.content === 'string' && ['user', 'assistant'].includes(m.role)); n.messages.forEach(m => { if (!m.id) m.id = uid(); });
-      const i = chats.findIndex(x => x.id === n.id); if (i >= 0) chats[i] = n; else chats.push(n);
-    });
-    save(); renderList(); renderChat(); toast('Загружено чатов: ' + valid.length);
-  } catch (err) { toast('Не удалось прочитать файл копии'); }
-};
+function commitService() {
+  const svc = S.service;
+  if ($('#fKey')) S.keys[svc] = cleanKey($('#fKey').value);
+  if ($('#fBase')) S.bases[svc] = normBase($('#fBase').value);
+}
+$('#svcSheet').addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#btnShow')) { const k = $('#fKey'), b = $('#btnShow'); const sh = k.type === 'password'; k.type = sh ? 'text' : 'password'; b.textContent = sh ? 'СКРЫТЬ' : 'ПОКАЗАТЬ'; return; }
+  if (t.closest('#btnDiag')) { commitService(); save(); const fb = $('#fBase'); if (fb) fb.value = baseUrl(); runDiag(); return; }
+  if (t.closest('#btnSave')) {
+    commitService(); save();
+    const bad = keyBad(apiKey());
+    toast(bad ? 'Сохранено, но ключ содержит недопустимые символы' : 'Сохранено', bad ? 5000 : 2600);
+    const fb = $('#fBase'); if (fb) fb.value = baseUrl();
+    updateCtx(); renderChat(); refreshBalance();
+    if (apiKey() && baseUrl()) fetchModels(S.service, true).then(() => { if ($('#pnSettings').classList.contains('show')) renderSettings(); updateCtx(); }).catch(() => { });
+    if (!bad && apiKey()) closeOv('ovService');
+    return;
+  }
+});
+
+/* ---------- окно «Озвучка» (снизу) ---------- */
+function openTts() {
+  $('#ttsSheet').innerHTML = '<div class="agrab"><i></i></div><h3 class="bh">Озвучка</h3>' +
+    '<label class="l">Скорость</label>' + seg('stRate', [['1', 'x1'], ['1.5', 'x1.5'], ['2', 'x2']], S.tts.rate) +
+    '<label class="l">Голос (системные голоса Android)</label><div class="vrow"><select id="fVoice"></select><button id="btnVoiceTest" aria-label="Проверить голос">' + ICON.play + '</button></div>' +
+    '<label class="l">Высота голоса: <span id="pitchV">' + S.tts.pitch.toFixed(1).replace('.', ',') + '</span></label><input class="rng" id="fPitch" type="range" min="0.5" max="2" step="0.1" value="' + S.tts.pitch + '">';
+  fillVoices(); openOv('ovTts');
+}
+$('#ttsSheet').addEventListener('click', e => {
+  const t = e.target;
+  const rb = t.closest('#stRate button'); if (rb) { S.tts.rate = +rb.dataset.v; segSet($('#stRate'), rb.dataset.v); save(); updateTtsUI(); return; }
+  if (t.closest('#btnVoiceTest')) { const sel = $('#fVoice'); if (sel.value) { S.tts.voice = sel.value; save(); } speakChunks(['Привет! Так звучит выбранный голос.'], '__test'); return; }
+});
+$('#ttsSheet').addEventListener('change', e => {
+  if (e.target.id === 'fVoice') { S.tts.voice = e.target.value; save(); }
+  else if (e.target.id === 'fPitch') { S.tts.pitch = +e.target.value; save(); }
+});
+$('#ttsSheet').addEventListener('input', e => { if (e.target.id === 'fPitch') { $('#pitchV').textContent = (+e.target.value).toFixed(1).replace('.', ','); S.tts.pitch = +e.target.value; } });
 
 /* ---------- выбор модели ---------- */
 let pk = { mode: 'main', q: '', free: false, sort: 'price', limit: 60, loading: false, error: '' };
 function openPicker(mode) {
   const svc = S.service;
-  if (!baseUrl()) { toast('Сначала укажи Base URL'); openSettings(); return; }
+  if (!baseUrl()) { toast('Сначала укажи Base URL в окне «Сервис»'); openService(); return; }
   pk = { mode, q: '', free: false, sort: 'price', limit: 60, loading: false, error: '' };
-  $('#pkTitle').textContent = mode === 'fallback' ? 'Запасная модель' : 'Выбор модели';
+  $('#pkTitle').textContent = 'Выбор модели';
   renderPicker(); openOv('pnPicker');
   { pk.loading = true; renderPicker(); fetchModels(svc, false).then(() => { pk.loading = false; renderPicker(); }).catch(e => { pk.loading = false; pk.error = errInfo(e).text; renderPicker(); }); }
 }
@@ -1622,13 +1734,13 @@ function pkItems() {
 }
 function renderPicker() {
   const svc = S.service, body = $('#pkBody'), keepQ = document.activeElement && document.activeElement.id === 'pkQ';
-  const sel = pk.mode === 'fallback' ? S.fallback[svc] : curModel();
+  const sel = curModel();
   const all = pkItems(), shown = all.slice(0, pk.limit);
   const cards = shown.map(m => {
     const p = priceOf(svc, m.id), rub = p ? avgRub(p.pin, p.pout, S.rate) : null, tg = tagOf(rub);
-    return '<button class="mcard' + (sel && sel.id === m.id ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"><div class="mn"><em>' + esc(m.name) + '</em><span class="tag ' + tg + '">' + TAGTXT[tg] + '</span></div>' +
+    return '<button class="mcard' + (sel && sel.id === m.id ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"><div class="mn"><em>' + esc(m.name) + visBadge(m.id) + '</em><span class="tag ' + tg + '">' + TAGTXT[tg] + '</span></div>' +
       '<div class="mp ' + tg + '">' + (p ? '≈ ' + fmtRub(rub) + ' ₽ / ответ' : 'цена не указана') + '</div>' +
-      '<div class="ms">' + (p ? '$' + fmtUsd(p.pin) + ' / $' + fmtUsd(p.pout) + ' за 1М токенов · ' : '') + esc(m.id) + (m.img === true ? ' · умеет фото' : '') + '</div></button>';
+      '<div class="ms">' + (p ? '$' + fmtUsd(p.pin) + ' / $' + fmtUsd(p.pout) + ' за 1М токенов · ' : '') + esc(m.id) + '</div></button>';
   }).join('');
   body.innerHTML = '<div class="pk">' +
     (svc === 'openrouter' ? seg('pkFree', [['0', 'Платные'], ['1', 'Бесплатные']], pk.free ? '1' : '0') : '') +
@@ -1643,11 +1755,13 @@ function renderPicker() {
 }
 function pickModel(id, name) {
   id = cleanId(id); const svc = S.service, obj = { id, name: name || nameOf(svc, id) };
-  if (pk.mode === 'fallback') S.fallback[svc] = obj; else S.model[svc] = obj;
-  save(); closeOv('pnPicker'); updateModelName(); renderBalance(); updateCtx();
+  S.model[svc] = obj;
+  save(); closeOv('pnPicker'); updateModelName(); updateCtx();
   if ($('#pnSettings').classList.contains('show')) renderSettings();
   if (!chat().messages.length) renderChat();
-  if (pk.mode === 'main' && !priceOf(svc, id)) toast('Цена модели не задана — введи её в настройках, чтобы считать расход', 4000);
+  const lc = chat(), last = lc.messages[lc.messages.length - 1];
+  if (last && last.role === 'error') toast('Модель сменена. Нажми «Повторить» или просто продолжай — история сохранена', 4000);
+  else if (!priceOf(svc, id)) toast('Цена модели не задана — её можно ввести в настройках', 4000);
 }
 $('#pkBody').addEventListener('click', e => {
   const c = e.target.closest('[data-mid]'); if (c) { pickModel(c.dataset.mid); return; }
@@ -1662,7 +1776,8 @@ $('#pkBody').addEventListener('change', e => { if (e.target.id === 'pkSort') { p
 /* ---------- вложения ---------- */
 var pending = [];
 const liveImgs = new Map();
-const MAX_ATT = 8, MAX_TEXT = 100 * 1024;
+const MAX_ATT = 8, MAX_TEXT = 100 * 1024, MAX_IMGS = 10, MAX_FRAMES = 10;
+const attMem = new Map();
 function pendTok() { return pending.reduce((a, it) => a + est(it.text || '') + (it.imgs ? it.imgs.length * 700 : 0), 0); }
 function waitEv(el, ev, ms, msg) {
   return new Promise((res, rej) => {
@@ -1687,11 +1802,14 @@ async function procImage(f) {
     src = im; w = im.naturalWidth; h = im.naturalHeight;
   }
   if (!w || !h) throw new Error('не удалось прочитать картинку');
-  const full = scaleJpeg(src, w, h, 1280, 0.8), thumb = scaleJpeg(src, w, h, 96, 0.6);
+  let full = scaleJpeg(src, w, h, 1024, 0.75);
+  if (full.length > 300000) full = scaleJpeg(src, w, h, 896, 0.62);
+  if (full.length > 300000) full = scaleJpeg(src, w, h, 768, 0.55);
+  const thumb = scaleJpeg(src, w, h, 160, 0.65);
   if (src.close) src.close(); if (url) URL.revokeObjectURL(url);
   return { full, thumb };
 }
-async function procVideo(f, n) {
+async function procVideo(f) {
   const url = URL.createObjectURL(f), v = document.createElement('video');
   v.muted = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = url;
   try {
@@ -1701,14 +1819,15 @@ async function procVideo(f, n) {
     if (!isFinite(dur) || dur <= 0) dur = 1;
     if (!v.videoWidth) { await waitEv(v, 'loadeddata', 8000, 'видео без изображения'); }
     const w = v.videoWidth, h = v.videoHeight; if (!w || !h) throw new Error('в файле нет видеодорожки');
-    const frames = []; let thumb = null;
+    const step = 2.5, n = Math.max(1, Math.min(MAX_FRAMES, Math.ceil(dur / step)));
+    const frames = [], times = []; let thumb = null;
     for (let i = 0; i < n; i++) {
-      const tt = Math.min(dur - 0.05, Math.max(0, dur * (i + 0.5) / n));
+      const tt = n === 1 ? Math.min(dur / 2, Math.max(0, dur - 0.05)) : Math.min(dur - 0.05, Math.max(0, (dur <= step * MAX_FRAMES) ? i * step + 0.3 : dur * (i + 0.5) / n));
       v.currentTime = tt; await waitEv(v, 'seeked', 8000, 'не удалось перемотать видео');
-      frames.push(scaleJpeg(v, w, h, 1024, 0.75));
-      if (i === 0) thumb = scaleJpeg(v, w, h, 96, 0.6);
+      frames.push(scaleJpeg(v, w, h, 640, 0.62)); times.push(tt);
+      if (i === 0) thumb = scaleJpeg(v, w, h, 160, 0.65);
     }
-    return { frames, thumb, dur };
+    return { frames, thumb, dur, times };
   } finally { URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); }
 }
 async function readTextFile(f) {
@@ -1717,11 +1836,50 @@ async function readTextFile(f) {
   if (looksBinary(u8)) throw new Error('это бинарный файл, а не текст');
   return { text: decodeText(u8, truncated), truncated };
 }
-function fileBlock(name, text, truncated) { return '[Файл «' + name + '»' + (truncated ? ', обрезан до первых ~100 КБ' : '') + ']\n```\n' + text + '\n```'; }
+function fileBlock(name, text, truncated) { return '[Файл «' + name + '»' + (truncated ? ', текст обрезан: ниже только первые ~100 КБ' : '') + ']\n```\n' + text + '\n```'; }
+/* PDF через pdf.js (CDN, грузится только при первом PDF) */
+const PDFJS_V = '4.10.38';
+let pdfjsP = null;
+function loadPdfJs() {
+  if (!pdfjsP) pdfjsP = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.worker.min.mjs'; return m; }).catch(e => { pdfjsP = null; throw new Error('не удалось загрузить модуль чтения PDF (нужен интернет и свежий Chrome)'); });
+  return pdfjsP;
+}
+async function pdfOpen(buf) { const pdfjs = await loadPdfJs(); return pdfjs.getDocument({ data: new Uint8Array(buf) }).promise; }
+async function pdfToText(buf, maxChars) {
+  const doc = await pdfOpen(buf); let out = '', truncated = false;
+  for (let i = 1; i <= doc.numPages; i++) {
+    const p = await doc.getPage(i), tc = await p.getTextContent(); let t = '';
+    tc.items.forEach(it => { t += (it.str || ''); if (it.hasEOL) t += '\n'; });
+    out += '## Страница ' + i + '\n' + t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n';
+    if (out.length > maxChars) { truncated = true; break; }
+  }
+  if (out.length > maxChars) { out = out.slice(0, maxChars); truncated = true; }
+  const scans = [];
+  if (out.replace(/## Страница \d+/g, '').trim().length < 20) {
+    for (let i = 1; i <= Math.min(4, doc.numPages); i++) { const cv = await pdfPageCanvas(doc, i, 1024); scans.push(cv.toDataURL('image/jpeg', 0.7)); }
+  }
+  return { text: out.trim(), truncated, pages: doc.numPages, scans };
+}
+async function pdfPageCanvas(doc, i, maxW) {
+  const p = await doc.getPage(i), v1 = p.getViewport({ scale: 1 }), sc = Math.min(3, maxW / v1.width), vp = p.getViewport({ scale: sc });
+  const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  await p.render({ canvasContext: cx, viewport: vp }).promise; return cv;
+}
 async function processItem(it, f) {
   const k = it.kind;
   if (k === 'image') { const r = await procImage(f); it.imgs = [r.full]; it.thumb = r.thumb; it.note = '[Фото: ' + it.name + ']'; return; }
-  if (k === 'video') { const r = await procVideo(f, 5); it.imgs = r.frames; it.thumb = r.thumb; it.note = '[Видео «' + it.name + '»: приложены ' + r.frames.length + ' кадров из видео, равномерно по ролику, длительность ≈ ' + Math.round(r.dur) + ' с. Звука нет.]'; return; }
+  if (k === 'video') { const r = await procVideo(f); it.imgs = r.frames; it.thumb = r.thumb; it.note = '[Видео «' + it.name + '», длительность ≈ ' + Math.round(r.dur) + ' с. Приложены ' + r.frames.length + ' кадров по порядку (моменты, с: ' + r.times.map(x => x.toFixed(1).replace('.', ',')).join('; ') + '). Звук не передаётся — анализируй по кадрам.]'; if (r.dur > 2.5 * MAX_FRAMES) toast('Видео длинное — взял ' + r.frames.length + ' кадров равномерно по ролику', 4000); return; }
+  if (k === 'pdf') {
+    if (f.size > 40 * 1048576) throw new Error('PDF больше 40 МБ');
+    const r = await pdfToText(await f.arrayBuffer(), MAX_TEXT);
+    if (r.text.replace(/## Страница \d+/g, '').trim().length < 20) {
+      it.imgs = r.scans; it.note = '[PDF «' + it.name + '»: текста в файле нет (скан), приложены изображения первых ' + r.scans.length + ' страниц из ' + r.pages + '.]';
+      if (!r.scans.length) throw new Error('в PDF не нашлось текста');
+      toast('В PDF нет текста (скан) — отправлю страницы картинками, нужна модель со зрением', 5000); return;
+    }
+    it.text = fileBlock(it.name, r.text, r.truncated); if (r.truncated) toast('«' + it.name + '» длинный — модели уйдут первые ~100 КБ текста', 4000); return;
+  }
   if (k === 'text' || k === 'sniff') { const r = await readTextFile(f); it.kind = 'text'; it.text = fileBlock(it.name, r.text, r.truncated); if (r.truncated) toast('«' + it.name + '» обрезан до ~100 КБ', 4000); return; }
   if (k === 'docx' || k === 'xlsx' || k === 'pptx') {
     if (f.size > 25 * 1048576) throw new Error('файл больше 25 МБ');
@@ -1734,9 +1892,8 @@ async function processItem(it, f) {
   throw new Error('неподдерживаемый формат');
 }
 function attachMsg(kind) {
-  if (kind === 'pdf') return 'PDF пока не поддерживается. Скопируй текст из PDF и вставь в сообщение — или сделай скриншот страницы и отправь как фото.';
   if (kind === 'legacy') return 'Старый формат (doc/xls/ppt/odt…) не читается. Пересохрани как docx, xlsx, pptx или txt.';
-  if (kind === 'bin') return 'Такой тип файла (архив, аудио, программа) не поддерживается. Можно: фото, видео, текст, docx, xlsx, pptx.';
+  if (kind === 'bin') return 'Такой тип файла (архив, аудио, программа) не поддерживается. Можно: фото, видео, PDF, текст, docx, xlsx, pptx, csv.';
   return 'Формат не поддерживается';
 }
 function addFiles(files) {
@@ -1744,10 +1901,10 @@ function addFiles(files) {
   list.forEach(f => {
     if (pending.length >= MAX_ATT) { toast('Не больше ' + MAX_ATT + ' вложений в одном сообщении'); return; }
     const kind = fileKind(f.name, f.type);
-    if (kind === 'pdf' || kind === 'legacy' || kind === 'bin') { toast('«' + f.name + '»: ' + attachMsg(kind), 6000); return; }
+    if (kind === 'legacy' || kind === 'bin') { toast('«' + f.name + '»: ' + attachMsg(kind), 6000); return; }
     if (kind === 'video' && f.size > 300 * 1048576) { toast('Видео больше 300 МБ — выбери покороче'); return; }
     if (kind === 'image' && f.size > 60 * 1048576) { toast('Картинка слишком большая'); return; }
-    const it = { id: uid(), kind, name: f.name || (kind === 'image' ? 'photo.jpg' : kind === 'video' ? 'video.mp4' : 'file'), size: f.size, status: 'loading' };
+    const it = { id: uid(), kind, name: f.name || (kind === 'image' ? 'photo.jpg' : kind === 'video' ? 'video.mp4' : 'file'), size: f.size, type: f.type || '', file: f, status: 'loading' };
     pending.push(it); renderChips();
     processItem(it, f).then(() => { it.status = 'ready'; }).catch(e => {
       pending = pending.filter(x => x !== it); toast('Не удалось добавить «' + it.name + '»: ' + (e && e.message || 'ошибка'), 6000);
@@ -1756,9 +1913,9 @@ function addFiles(files) {
 }
 function chipHtml(it) {
   const x = '<button type="button" class="cx" data-rm="' + it.id + '" aria-label="Убрать вложение"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-  if (it.kind === 'image' || it.kind === 'video') return '<div class="chip th' + (it.kind === 'video' ? ' vid' : '') + '">' + (it.thumb ? '<img alt="" src="' + it.thumb + '">' : '<i class="spin"></i>') + x + '</div>';
+  if (it.kind === 'image' || it.kind === 'video') return '<div class="chip th' + (it.kind === 'video' ? ' vid' : '') + '" data-pv="' + it.id + '">' + (it.thumb ? '<img alt="" src="' + it.thumb + '">' : '<i class="spin"></i>') + x + '</div>';
   const ext = (it.name.split('.').pop() || '').slice(0, 5).toUpperCase();
-  return '<div class="chip fl">' + (it.status === 'loading' ? '<i class="spin s2"></i>' : '<span class="fic">' + ICON.file + '</span>') + '<span class="fmeta"><b>' + esc(it.name) + '</b><small>' + fmtSize(it.size) + (ext ? ' · ' + esc(ext) : '') + '</small></span>' + x + '</div>';
+  return '<div class="chip fl" data-pv="' + it.id + '">' + (it.status === 'loading' ? '<i class="spin s2"></i>' : '<span class="fic">' + ICON.file + '</span>') + '<span class="fmeta"><b>' + esc(it.name) + '</b><small>' + fmtSize(it.size) + (ext ? ' · ' + esc(ext) : '') + '</small></span>' + x + '</div>';
 }
 function renderChips() {
   const el = $('#chips'); if (!el) return;
@@ -1766,18 +1923,24 @@ function renderChips() {
   el.innerHTML = pending.map(chipHtml).join('');
   updateSendState(); if (typeof autosize === 'function') autosize();
 }
-$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; pending = pending.filter(i => i.id !== b.dataset.rm); renderChips(); updateCtx(); });
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]');
+  if (b) { pending = pending.filter(i => i.id !== b.dataset.rm); renderChips(); updateCtx(); return; }
+  const c = e.target.closest('[data-pv]'); if (!c) return;
+  const it = pending.find(i => i.id === c.dataset.pv); if (it && it.file) previewFile(it.kind, it.name, it.file);
+});
 ['fPhoto', 'fVideo', 'fGallery', 'fAny'].forEach(id => { $('#' + id).onchange = e => { const fl = Array.from(e.target.files || []); e.target.value = ''; addFiles(fl); }; });
 function attHtml(m) {
   if (!m.atts || !m.atts.length) return '';
   return '<div class="atts">' + m.atts.map(a => {
-    if (a.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.thumb)) return '<span class="ath' + (a.k === 'video' ? ' vid' : '') + '"><img alt="" src="' + a.thumb + '"></span>';
-    return '<span class="atf">' + ICON.file + '<em>' + esc(a.name) + '</em></span>';
+    const da = a.id ? ' data-att="' + esc(a.id) + '"' : '';
+    if (a.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.thumb)) return '<span class="ath' + (a.k === 'video' ? ' vid' : '') + '"' + da + '><img alt="" src="' + a.thumb + '"></span>';
+    return '<span class="atf"' + da + '>' + ICON.file + '<em>' + esc(a.name) + '</em></span>';
   }).join('') + '</div>';
 }
-function contentFor(m) {
+function contentFor(m, vis) {
   const imgs = liveImgs.get(m.id);
-  if (m.role === 'user' && imgs && imgs.length) return [{ type: 'text', text: m.content }].concat(imgs.map(u => ({ type: 'image_url', image_url: { url: u } })));
+  if (vis !== false && m.role === 'user' && imgs && imgs.length) return [{ type: 'text', text: m.content }].concat(imgs.map(u => ({ type: 'image_url', image_url: { url: u } })));
   return m.content;
 }
 var sendBusy = false;
@@ -1812,6 +1975,151 @@ function updateSendState() {
 })();
 $('#btnPlus').onclick = () => { if ($('#composer').classList.contains('rec')) return; openOv('ovAttach'); };
 
+/* ---------- хранилище файлов вложений (IndexedDB) ---------- */
+let idbP = null;
+function idb() {
+  if (!idbP) idbP = new Promise((res, rej) => { try { const rq = indexedDB.open('chatai-files', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('f'); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); } catch (e) { rej(e); } });
+  return idbP;
+}
+async function idbPut(id, blob, name) { try { if (!blob || blob.size > 150 * 1048576) return; const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').put({ blob, name, type: blob.type || '' }, id); } catch (e) { } }
+async function idbGet(id) { try { const db = await idb(); return await new Promise(res => { const rq = db.transaction('f').objectStore('f').get(id); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); } catch (e) { return null; } }
+async function idbDel(id) { try { const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').delete(id); } catch (e) { } }
+function dropFiles(c) { (c.messages || []).forEach(m => (m.atts || []).forEach(a => { if (a.id) { attMem.delete(a.id); idbDel(a.id); } })); }
+
+/* ---------- просмотр вложений на весь экран ---------- */
+const vStage = $('#vStage');
+let vCur = null; // { url, name, revoke }
+function viewerReset() {
+  const v = vStage.querySelector('video'); if (v) { try { v.pause(); } catch (e) { } v.removeAttribute('src'); v.load(); }
+  vStage.innerHTML = ''; vStage.className = 'vstage';
+  if (vCur && vCur.revoke) URL.revokeObjectURL(vCur.url);
+  vCur = null;
+}
+onCloseOv.ovViewer = viewerReset;
+function openViewer(name, url, revoke) {
+  viewerReset(); vCur = { url, name, revoke }; $('#vName').textContent = name || '';
+  if (!$('#ovViewer').classList.contains('show')) openOv('ovViewer');
+}
+$('#vClose').onclick = () => closeOv('ovViewer');
+$('#vDl').onclick = () => {
+  if (!vCur || !vCur.url) { toast('Нечего скачивать'); return; }
+  const a = document.createElement('a'); a.href = vCur.url; a.download = vCur.name || 'file'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); toast('Скачиваю «' + (vCur.name || 'файл') + '»');
+};
+function showImage(name, url, revoke) {
+  openViewer(name, url, revoke);
+  const img = document.createElement('img'); img.className = 'zi'; img.alt = ''; img.draggable = false; img.src = url;
+  vStage.appendChild(img); bindZoom(vStage, img);
+}
+function showVideo(name, url, revoke) {
+  openViewer(name, url, revoke); vStage.classList.add('vid');
+  const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; v.src = url;
+  vStage.appendChild(v); v.play().catch(() => { });
+}
+function showDoc(name, url, revoke, html) {
+  openViewer(name, url, revoke); vStage.classList.add('doc');
+  vStage.innerHTML = html || '<div class="vload">Открываю…</div>'; vStage.scrollTop = 0;
+}
+function bindZoom(stage, img) {
+  let sc = 1, x = 0, y = 0, pinch = null, pan = null, lastTap = 0, moved = false;
+  const pts = new Map();
+  const apply = anim => { stage.classList.toggle('anim', !!anim); img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + sc + ')'; };
+  const clamp = () => { const W = stage.clientWidth, H = stage.clientHeight; if (sc <= 1.001) { sc = 1; x = 0; y = 0; return; } x = Math.min(0, Math.max(W - W * sc, x)); y = Math.min(0, Math.max(H - H * sc, y)); };
+  const rel = p => { const r = stage.getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top }; };
+  const startPinch = () => { const [a, b] = Array.from(pts.values()); const c = rel({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }); pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: c.x, cy: c.y, sc, x, y }; pan = null; };
+  const startPan = () => { const [a] = Array.from(pts.values()); pan = { px: a.x, py: a.y, x, y }; pinch = null; };
+  const zoomAt = (px, py, ns) => { const k = ns / sc; x = px - (px - x) * k; y = py - (py - y) * k; sc = ns; clamp(); apply(true); };
+  stage.onpointerdown = e => {
+    if (!img.isConnected) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { stage.setPointerCapture(e.pointerId); } catch (_) { }
+    if (pts.size === 1) moved = false;
+    if (pts.size >= 2) startPinch(); else startPan();
+  };
+  stage.onpointermove = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && pinch) {
+      const [a, b] = Array.from(pts.values()), d = Math.hypot(a.x - b.x, a.y - b.y), c = rel({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const ns = Math.max(1, Math.min(6, pinch.sc * d / pinch.d)), k = ns / pinch.sc;
+      x = c.x - (pinch.cx - pinch.x) * k; y = c.y - (pinch.cy - pinch.y) * k; sc = ns; moved = true; apply(false);
+    } else if (pan) {
+      const dx = e.clientX - pan.px, dy = e.clientY - pan.py;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if (sc > 1) { x = pan.x + dx; y = pan.y + dy; apply(false); }
+    }
+  };
+  const up = e => {
+    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if (pts.size === 1) { startPan(); return; }
+    if (pts.size === 0) {
+      pinch = null; pan = null; clamp(); apply(true);
+      if (!moved && e.type === 'pointerup') {
+        const now = Date.now();
+        if (now - lastTap < 300) { const p = rel({ x: e.clientX, y: e.clientY }); zoomAt(p.x, p.y, sc > 1 ? 1 : 2.5); lastTap = 0; } else lastTap = now;
+      }
+    }
+  };
+  stage.onpointerup = up; stage.onpointercancel = up;
+  stage.onwheel = e => { e.preventDefault(); const p = rel({ x: e.clientX, y: e.clientY }); zoomAt(p.x, p.y, Math.max(1, Math.min(6, sc * (e.deltaY < 0 ? 1.2 : 1 / 1.2)))); };
+  apply(false);
+}
+function textTable(rows) { return '<div class="tw"><table>' + rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></div>'; }
+function parseCsv(t) {
+  const first = t.split('\n')[0] || '', sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.indexOf('\t') >= 0 ? '\t' : ',');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { row.push(cur); cur = ''; } else if (ch === '\n') { row.push(cur.replace(/\r$/, '')); rows.push(row); row = []; cur = ''; if (rows.length > 2000) break; } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+async function docHtml(kind, name, blob) {
+  const warnCut = '<div class="wn">Файл большой — показано начало.</div>';
+  if (kind === 'docx') { const t = await docxToText(new Uint8Array(await blob.arrayBuffer())); return '<div class="vdoc">' + (t ? t.split('\n').map(p => p.trim() ? '<p>' + esc(p) + '</p>' : '').join('') : '<p>Текста нет.</p>') + '</div>'; }
+  if (kind === 'pptx') { const t = await pptxToText(new Uint8Array(await blob.arrayBuffer())); return '<div class="vdoc"><pre>' + esc(t) + '</pre></div>'; }
+  if (kind === 'xlsx') {
+    const r = await xlsxToText(new Uint8Array(await blob.arrayBuffer()), 300000);
+    const parts = r.text.split(/^## Лист: /m).filter(Boolean);
+    return '<div class="vdoc">' + (r.truncated ? warnCut : '') + parts.map(p => { const lines = p.split('\n'); const nm = lines.shift(); return '<h4>' + esc(nm) + '</h4>' + textTable(lines.filter(l => l !== '').slice(0, 1000).map(l => l.split('\t'))); }).join('') + '</div>';
+  }
+  const u8 = new Uint8Array(await blob.slice(0, 300 * 1024).arrayBuffer());
+  if (looksBinary(u8)) return '<div class="vdoc"><p>Это бинарный файл — просмотр недоступен. Его можно скачать.</p></div>';
+  const t = decodeText(u8, blob.size > 300 * 1024), cut = blob.size > 300 * 1024 ? warnCut : '';
+  if (/\.(csv|tsv)$/i.test(name)) return '<div class="vdoc">' + cut + textTable(parseCsv(t).slice(0, 1000)) + '</div>';
+  return '<div class="vdoc">' + cut + '<pre>' + esc(t) + '</pre></div>';
+}
+async function previewFile(kind, name, blob, fallbackThumb) {
+  if (!blob) { if (fallbackThumb) { showImage(name, fallbackThumb, false); toast('Оригинал не сохранился — показываю миниатюру'); } else toast('Файл больше недоступен на этом устройстве'); return; }
+  if (!kind || kind === 'file' || kind === 'sniff') kind = fileKind(name, blob.type);
+  const url = URL.createObjectURL(blob);
+  if (kind === 'image') { showImage(name, url, true); return; }
+  if (kind === 'video') { showVideo(name, url, true); return; }
+  showDoc(name, url, true);
+  const tok = vCur;
+  try {
+    if (kind === 'pdf') {
+      const doc = await pdfOpen(await blob.arrayBuffer()); if (vCur !== tok) return;
+      vStage.innerHTML = ''; const n = Math.min(doc.numPages, 40), W = Math.min(1600, Math.round((vStage.clientWidth - 20) * Math.min(2, window.devicePixelRatio || 1)));
+      if (doc.numPages > n) vStage.insertAdjacentHTML('beforeend', '<div class="vdoc" style="margin-bottom:10px"><div class="wn" style="margin:0">Показаны первые ' + n + ' страниц из ' + doc.numPages + '.</div></div>');
+      for (let i = 1; i <= n; i++) { const cv = await pdfPageCanvas(doc, i, W); if (vCur !== tok) return; cv.className = 'vpg'; vStage.appendChild(cv); }
+      return;
+    }
+    const html = await docHtml(kind, name, blob); if (vCur !== tok) return; vStage.innerHTML = html;
+  } catch (e) { if (vCur === tok) vStage.innerHTML = '<div class="vdoc"><p>Не удалось открыть: ' + esc(e && e.message || 'ошибка') + '. Файл можно скачать.</p></div>'; }
+}
+msgsEl.addEventListener('click', async e => {
+  const el = e.target.closest('[data-att]'); if (!el) return;
+  const row = el.closest('[data-id]'), m = row && chat().messages.find(x => x.id === row.dataset.id);
+  const a = m && (m.atts || []).find(x => x.id === el.dataset.att); if (!a) return;
+  const mem = attMem.get(a.id);
+  if (mem && mem.file) { previewFile(a.kind || a.k, a.name, mem.file); return; }
+  const rec = await idbGet(a.id);
+  if (rec && rec.blob) { previewFile(a.kind || a.k, a.name, rec.blob); return; }
+  previewFile(a.kind || a.k, a.name, null, a.thumb);
+});
+
 /* ---------- диагностика соединения ---------- */
 async function probe(url, opts, ms) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 12000), t0 = performance.now();
@@ -1836,7 +2144,7 @@ async function runDiag() {
   push('w', 'Сервис: ' + SERV[svc] + '. Base URL: ' + (base || 'ПУСТО') + '. Ключ: ' + (key ? 'введён, ' + key.length + ' симв.' + (keyBad(key) ? ' — ЕСТЬ НЕДОПУСТИМЫЕ СИМВОЛЫ (не латиница/цифры)' : '') : 'не введён'));
   if (key && keyBad(key)) push('bad', 'Ключ содержит русские буквы, многоточие или другие недопустимые символы — такой запрос браузер не отправит. Вставь ключ заново.');
   let host = ''; try { host = new URL(base).origin; } catch (e) { }
-  const hosts = []; if (host) hosts.push(host); if (host !== 'https://openrouter.ai') hosts.push('https://openrouter.ai');
+  const hosts = []; if (host) hosts.push(host);
   for (const h of hosts) {
     const r = await probe(h + '/', { mode: 'no-cors' }, 9000);
     push(r.ok ? 'ok' : 'bad', 'Связь с ' + h.replace('https://', '') + ': ' + (r.ok ? 'есть (' + r.ms + ' мс)' : r.timeout ? 'таймаут — хост не отвечает (сеть/оператор/VPN)' : 'нет — соединение не установилось (сеть, оператор, VPN или блокировщик)'));
@@ -1854,15 +2162,20 @@ async function runDiag() {
   const hd = { 'Content-Type': 'application/json' }; if (key && !keyBad(key)) hd.Authorization = 'Bearer ' + key;
   r = await probe(url, { method: 'POST', headers: hd, body: JSON.stringify({ model: m ? m.id : 'test', messages: [] }) });
   push(r.ok ? (r.status === 400 || r.status === 422 || r.status === 401 || r.status < 300 ? 'ok' : 'bad') : 'bad', 'POST ' + url + ' (пустой тестовый запрос, без генерации): ' + (r.ok ? stText(r.status) : net(r)));
+  if (key && !keyBad(key)) {
+    r = await probe(BAL_URL, { headers: { Authorization: 'Bearer ' + key } });
+    let extra = ''; if (r.ok && r.status === 200) { try { const j = await r.r.json(); extra = ', баланс $' + j.data.balance; } catch (e) { } }
+    push(r.ok ? (r.status < 300 ? 'ok' : 'bad') : 'bad', 'GET баланс (mixmedia.tech/api/v1/user/balance): ' + (r.ok ? stText(r.status) + extra : net(r)));
+  }
   push('w', 'Если GET работает, а POST — нет, дело в пути/заголовках запроса. Если нет связи даже с хостом — блокирует сеть: попробуй другую сеть или VPN.');
 }
 
 /* ---------- старт ---------- */
-loadState(); renderChat(); renderBalance(); bindHandle(); bindViewport(); autosize();
+loadState(); renderChat(); renderProf(); renderBalance(); bindHandle(); bindViewport(); autosize();
 if (!lsOK) setTimeout(() => toast('Память браузера недоступна: чаты не сохранятся. Открой файл через https или в Chrome', 6000), 500);
 if (isInsecurePage()) { const bar = $('#insecure'); if (bar) bar.classList.remove('hide'); }
 if (!apiKey()) setTimeout(showWelcome, 350);
-else if (S.service === 'openrouter') refreshBalance();
+refreshBalance();
 if (apiKey() && baseUrl()) fetchModels(S.service, false).then(() => { updateCtx(); renderBalance(); }).catch(() => { });
 window.addEventListener('beforeunload', () => { try { speechSynthesis.cancel(); } catch (e) { } });
 </script>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.5.3 -->
+<!-- chat-preview-ver: 0.5.4 -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
   The app is edge-to-edge: the page may be drawn under the status bar, notch and
@@ -75,7 +75,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .code .ch{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;background:var(--bg3);font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px}
 .code .cp{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;color:var(--teal-d)}
 .code .cp svg{width:15px;height:15px}
-.code .cp.ok,.cbtn.ok{color:var(--green)!important;background:var(--green-bg)}
+.cbtn.ok{color:var(--green)!important;background:var(--green-bg)}
 .code pre{margin:0;padding:10px 12px;overflow-x:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;-webkit-overflow-scrolling:touch}
 .foot{margin:6px 4px 0;font-size:13px}
 .foot .fl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
@@ -215,7 +215,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .btn-new:active{background:var(--teal-d)}
 .btn-set{margin:0 14px 8px;padding:10px 14px;min-height:56px;border-radius:14px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;justify-content:center;background:var(--bg2)}
 .btn-set b{font-size:15px}.btn-set span{font-size:12px;color:var(--teal-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dl{flex:0 1 auto;min-height:0;overflow-y:auto;padding:0 8px 4px}
+.dl{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 8px calc(10px + var(--sab))}
 .sec{font-size:12px;letter-spacing:1.2px;font-weight:700;color:var(--muted);padding:12px 8px 4px}
 .hint{font-size:12px;color:var(--muted);padding:2px 8px 8px}
 .ci{display:flex;align-items:center;gap:4px;padding:8px 4px 8px 12px;border-radius:12px;min-height:60px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -305,7 +305,7 @@ textarea.in{min-height:96px;resize:vertical}
 .bal .bs{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bal .br{color:var(--teal-d)}.bal .br svg{width:20px;height:20px}
 .bal.load .br svg{animation:rot .9s linear infinite}
-.mrows{flex:none;margin-top:2px;padding:2px 8px calc(10px + var(--sab))}
+.mrows{flex:none;margin-top:0;padding:0 8px 2px}
 .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 10px;border-radius:12px;text-align:left;font-size:16px;font-weight:600;color:var(--text)}
 .mrow:active{background:var(--bg2)}
 .mrow svg{color:var(--teal)}
@@ -371,6 +371,27 @@ textarea.in{min-height:96px;resize:vertical}
 .srch .ib{width:40px;height:40px}
 mark.hl{background:#FFE58A;color:inherit;border-radius:3px;padding:0 1px}
 mark.hl.cur{background:#FFB020}
+.bal{flex-direction:column;align-items:stretch;gap:2px}
+.bal .b1,.bal .b2{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+.bal .b2{align-items:baseline}
+.bal .b2 .bs{min-width:0;text-align:right}
+.ci .cs{display:flex;justify-content:space-between;gap:10px;padding-right:4px}
+.bub .code{margin-left:-8px;margin-right:-8px}
+.code .ch{padding:2px 2px 2px 8px}
+.code pre{padding:8px 8px 10px}
+.code .cbt{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;color:var(--teal-d);padding:0}
+.code .cbt:active{background:rgba(0,0,0,.06)}
+.code .cbt svg{width:18px;height:18px}
+.code .cbt.ok{color:var(--teal)}
+.code .ch .cr{gap:0}
+.code.folded pre{max-height:calc(5 * 1.45 * 13px + 18px);overflow-y:hidden}
+.ovc{z-index:45;background:#fff}
+.ovc.show{display:flex;flex-direction:column}
+.cvbar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 8px calc(14px + var(--sal));border-bottom:1px solid var(--line);background:var(--bg3)}
+.cvl{flex:1;min-width:0;font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--muted)}
+.cvclose{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--teal-d);font-weight:700;font-size:14px}
+.cvclose svg{width:18px;height:18px}
+.cvpre{flex:1;min-height:0;margin:0;overflow:auto;padding:12px calc(14px + var(--sar)) calc(20px + var(--sab)) calc(14px + var(--sal));font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 @media (display-mode:fullscreen){:root{--min-t:24px;--min-b:16px}}
 html.safe-min{--min-t:24px;--min-b:16px}
 html.kb{--sab:0px}
@@ -408,9 +429,9 @@ html.kb{--sab:0px}
 </div>
  <div class="ov" id="ovDrawer"><div class="scrim" data-close="ovDrawer"></div><aside class="drawer">
    <div class="dh"><div class="prof"><button class="ava" id="profAva" aria-label="Фото профиля"></button><button class="login" id="profLogin" aria-label="Изменить логин"><b id="profName">Гость</b><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg></button><button class="ib" data-close="ovDrawer" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="bal" id="bal" aria-label="Обновить баланс"></button></div>
+   <div class="mrows"><button class="mrow" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button><button class="mrow" id="btnTopup"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg><span>Пополнить</span></button></div>
    <button class="btn-new" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>НОВЫЙ ЧАТ</button>
    <div class="dl" id="chatList"></div>
-   <div class="mrows"><button class="mrow" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button><button class="mrow" id="btnTopup"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg><span>Пополнить</span></button></div>
  </aside></div>
  <div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки</h2><button class="svcbtn" id="btnSvc">Сервис</button></div><div class="pb st" id="stBody"></div></div>
  <div class="panel sheetish" id="pnPicker" style="z-index:35"><div class="agrab" aria-hidden="true"><i></i></div><div class="ph"><button class="ib" data-close="pnPicker" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pkTitle">Выбор модели</h2></div><div class="pb" id="pkBody"></div></div>
@@ -419,6 +440,7 @@ html.kb{--sab:0px}
  <div class="ov top2" id="ovModal"><div class="scrim"></div><div class="modal" id="modal"></div></div>
  <div class="ov top2" id="ovService"><div class="scrim" data-close="ovService"></div><div class="bsheet st" id="svcSheet"></div></div>
  <div class="ov top2" id="ovTts"><div class="scrim" data-close="ovTts"></div><div class="bsheet st" id="ttsSheet"></div></div>
+ <div class="ov ovc" id="ovCode"><div class="cvbar"><span class="cvl" id="cvLabel"></span><button class="cvclose" id="cvClose"><svg viewBox="0 0 24 24"><path d="M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7"/></svg>Свернуть</button></div><pre class="cvpre" id="cvPre"><code id="cvCode"></code></pre></div>
  <div class="ov ovv" id="ovViewer"><div class="vstage" id="vStage"></div><div class="vbar"><span class="vn" id="vName"></span><button class="vbtn" id="vDl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Скачать</button><button class="vbtn" id="vClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Закрыть</button></div></div>
  <div id="toast"></div>
 </div>
@@ -517,6 +539,11 @@ function textBlocks(src) {
   return out;
 }
 const COPY_ICON = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const COPY_FILL = '<svg viewBox="0 0 24 24"><path d="M5 15V6a2 2 0 0 1 2-2h9"/><rect x="9" y="9" width="11" height="11" rx="2" fill="currentColor"/></svg>';
+const FULL_ICON = '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+const FOLD_DOWN = '<svg viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></svg>';
+const FOLD_UP = '<svg viewBox="0 0 24 24"><path d="m7 18 5-5 5 5M7 11l5-5 5 5"/></svg>';
+const codeOpen = new Set();
 function renderMd(src) {
   src = String(src || '');
   let out = '', last = 0, m;
@@ -527,8 +554,8 @@ function renderMd(src) {
     const lang = (m[1] || '').trim().split(/\s+/)[0];
     const label = lang ? lang.toUpperCase() : 'ТЕКСТ';
     const code = m[2].replace(/\n$/, '');
-    const dot = (typeof isCopied === 'function' && isCopied(code)) ? '<i class="cdot" title="Уже копировал"></i>' : '';
-    out += '<div class="code"><div class="ch"><span class="cl">' + esc(label) + '</span><span class="cr">' + dot + '<button class="cp" data-act="copycode">' + COPY_ICON + '<span>Копировать</span></button></span></div><pre><code>' + esc(code) + '</code></pre></div>';
+    const lines = code.split('\n').length, foldable = lines > 5, open = foldable && codeOpen.has(hashStr(code));
+    out += '<div class="code' + (foldable && !open ? ' folded' : '') + '"><div class="ch"><span class="cl">' + esc(label) + '</span><span class="cr"><button class="cbt cp" data-act="copycode" aria-label="Копировать" title="Копировать">' + COPY_ICON + '</button><button class="cbt" data-act="codefull" aria-label="На весь экран" title="На весь экран">' + FULL_ICON + '</button>' + (foldable ? '<button class="cbt cf" data-act="codefold" aria-label="' + (open ? 'Свернуть до 5 строк' : 'Развернуть') + '">' + (open ? FOLD_UP : FOLD_DOWN) + '</button>' : '') + '</span></div><pre><code>' + esc(code) + '</code></pre></div>';
     last = m.index + m[0].length;
   }
   out += textBlocks(src.slice(last));
@@ -730,7 +757,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.5.3';
+const APP_VER = '0.5.4';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1555,7 +1582,9 @@ msgsEl.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, row = b.closest('[data-id]');
   const m = row && chat().messages.find(x => x.id === row.dataset.id);
-  if (act === 'copycode') { const box = b.closest('.code'), t = box.querySelector('code').textContent; copyText(t).then(() => { markCopied(t); const cr = box.querySelector('.cr'); if (cr && !cr.querySelector('.cdot')) cr.insertAdjacentHTML('afterbegin', '<i class="cdot" title="Уже копировал"></i>'); flashOk(b, 'Скопировано'); }).catch(() => toast('Не удалось скопировать')); }
+  if (act === 'copycode') { const box = b.closest('.code'), t = box.querySelector('code').textContent; copyText(t).then(() => { markCopied(t); clearTimeout(b._t); b.classList.add('ok'); b.innerHTML = COPY_FILL; b._t = setTimeout(() => { b.classList.remove('ok'); b.innerHTML = COPY_ICON; }, 1500); }).catch(() => toast('Не удалось скопировать')); }
+  if (act === 'codefull') { const box = b.closest('.code'); openCodeView(box.querySelector('.cl').textContent, box.querySelector('code').textContent); }
+  if (act === 'codefold') { const box = b.closest('.code'), h = hashStr(box.querySelector('code').textContent), open = box.classList.toggle('folded') === false; if (open) codeOpen.add(h); else codeOpen.delete(h); b.innerHTML = open ? FOLD_UP : FOLD_DOWN; b.setAttribute('aria-label', open ? 'Свернуть до 5 строк' : 'Развернуть'); }
   else if (act === 'copymsg' && m) copyText(m.content).then(() => flashOk(b, 'Скопировано')).catch(() => toast('Не удалось скопировать'));
   else if (act === 'tts' && m) toggleSpeakMsg(m, row);
   else if (act === 'regen' && m) regenMsg(m);
@@ -1603,7 +1632,7 @@ function renderBalance() {
   else sub = 'загружаю…';
   if (bal.loading && bal.state !== 'ok') sub = 'обновляю…';
   el.classList.toggle('load', !!bal.loading);
-  el.innerHTML = '<span class="bm"><span class="bt">БАЛАНС</span><span class="bv">' + esc(v) + '</span><span class="bs">' + esc(sub) + '</span></span><span class="br"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></span>';
+  el.innerHTML = '<span class="b1"><span class="bt">БАЛАНС</span><span class="br"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></span></span><span class="b2"><span class="bv">' + esc(v) + '</span><span class="bs">' + esc(sub) + '</span></span>';
 }
 $('#bal').onclick = () => refreshBalance();
 $('#btnTopup').onclick = () => dialog({ icon: '<svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg>', title: 'Пополнение', text: 'Скоро будет доступно: пополнение по СБП.', ok: 'Понятно', cancel: false });
@@ -1655,7 +1684,7 @@ function markCopied(code) { const st = copiedLoad(), h = hashStr(code); if (st.h
 function fmtDate(ts) { return new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
 function chatItem(c) {
   const n = c.messages.filter(m => m.role === 'user' || m.role === 'assistant').length;
-  return '<div class="ci' + (c.id === curId ? ' cur' : '') + '" data-cid="' + c.id + '"><div class="cm"><div class="cn">' + (c.pinned ? '<svg class="pin" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM11 14h2v7h-2z"/></svg>' : '') + esc(c.title) + '</div><div class="cs">' + fmtDate(c.updated) + ' · ' + n + ' сообщ.</div></div><button class="ib" data-more="' + c.id + '" aria-label="Действия"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div>';
+  return '<div class="ci' + (c.id === curId ? ' cur' : '') + '" data-cid="' + c.id + '"><div class="cm"><div class="cn">' + (c.pinned ? '<svg class="pin" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM11 14h2v7h-2z"/></svg>' : '') + esc(c.title) + '</div><div class="cs"><span>' + fmtDate(c.updated) + '</span><span>' + n + ' сообщ.</span></div></div><button class="ib" data-more="' + c.id + '" aria-label="Действия"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div>';
 }
 function renderList() {
   const sorted = chats.filter(c => c.messages.length || c.pinned || !c.auto).sort((a, b) => b.updated - a.updated);
@@ -2242,6 +2271,8 @@ function openViewer(name, url, revoke) {
   if (!$('#ovViewer').classList.contains('show')) openOv('ovViewer');
 }
 $('#vClose').onclick = () => closeOv('ovViewer');
+function openCodeView(label, code) { $('#cvLabel').textContent = label; $('#cvCode').textContent = code; const p = $('#cvPre'); p.scrollTop = 0; p.scrollLeft = 0; openOv('ovCode'); }
+$('#cvClose').onclick = () => closeOv('ovCode');
 $('#vDl').onclick = () => {
   if (!vCur || !vCur.url) { toast('Нечего скачивать'); return; }
   const a = document.createElement('a'); a.href = vCur.url; a.download = vCur.name || 'file'; a.rel = 'noopener';

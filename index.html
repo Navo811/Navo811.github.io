@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.3.0 -->
+<!-- chat-preview-ver: 0.4.0 -->
 <style>
 :root{--bg:#fff;--bg2:#f4f6f8;--bg3:#eaeef2;--text:#1b2430;--muted:#6b7684;--line:#e4e8ed;--teal:#3390EC;--teal-d:#1C7CD5;--teal-bg:#E7F3FD;--pink:#3390EC;--pink-bg:#E7F3FD;--green:#15803d;--green-bg:#dcfce7;--yel:#a16207;--yel-bg:#fef3c7;--red:#dc2626;--red-bg:#fee2e2;--r:16px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -95,7 +95,48 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .send:active{background:var(--teal-d)}.send.stop{background:var(--red)}.send:disabled{opacity:.5}
 .recbar{display:none;align-items:center;gap:8px;flex:1;min-width:0;min-height:42px}
 .composer.rec .recbar{display:flex}
-.composer.rec #btnPlus,.composer.rec #btnMic,.composer.rec #btnSend{display:none!important}
+.composer.rec #btnPlus,.composer.rec .mainbtn,.composer.rec #btnMic2{display:none!important}
+.mainbtn{position:relative;width:42px;height:42px;flex:none}
+.mainbtn>button{position:absolute;inset:0;width:42px;height:42px}
+.micb{display:none;border-radius:50%;background:var(--teal);color:#fff;place-items:center;box-shadow:0 2px 6px rgba(51,144,236,.35)}
+.micb:active{background:var(--teal-d)}
+.composer:not(.no-mic):not(.has-text):not(.busy) .micb{display:grid}
+.composer:not(.no-mic):not(.has-text):not(.busy) .mainbtn .send{display:none}
+.mic2{display:none;width:40px;height:40px;border-radius:50%;place-items:center;color:var(--muted);flex:none;margin-right:2px}
+.mic2:active{background:var(--bg2)}
+.composer.has-text:not(.no-mic):not(.busy):not(.rec) .mic2{display:grid}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 2px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:none;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.chip.th{width:64px;height:64px;overflow:visible}
+.chip.th img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block}
+.chip.th.vid:after{content:"▶";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:10px;display:grid;place-items:center;padding-left:2px}
+.chip.fl{display:flex;align-items:center;gap:8px;height:64px;padding:0 30px 0 10px;max-width:220px}
+.chip .fic{width:36px;height:36px;border-radius:10px;background:var(--teal-bg);color:var(--teal);display:grid;place-items:center;flex:none}
+.chip .fic svg{width:20px;height:20px}
+.chip .fmeta{min-width:0;display:flex;flex-direction:column}
+.chip .fmeta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .fmeta small{font-size:11px;color:var(--muted)}
+.cx{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#1b2430;color:#fff;display:grid;place-items:center;border:2px solid #fff;z-index:2}
+.cx svg{width:10px;height:10px;stroke-width:3}
+.spin{display:block;width:22px;height:22px;border-radius:50%;border:3px solid var(--teal-bg);border-top-color:var(--teal);animation:rot .8s linear infinite;margin:21px auto}
+.spin.s2{margin:0;flex:none;width:28px;height:28px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.asheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:0 8px calc(14px + var(--sab));box-shadow:0 -6px 30px rgba(0,0,0,.18);touch-action:none;animation:up .22s ease-out}
+.agrab{display:flex;justify-content:center;padding:10px 0 8px}.agrab i{width:40px;height:4px;border-radius:2px;background:#C5CDD6}
+.aitem{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:6px 10px;border-radius:14px;text-align:left}
+.aitem:active{background:var(--bg2)}
+.aic{width:44px;height:44px;border-radius:50%;background:var(--teal-bg);color:var(--teal);display:grid;place-items:center;flex:none}
+.atx b{display:block;font-size:16px;font-weight:600}.atx small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.atts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;white-space:normal}
+.ath{position:relative;display:block;width:84px;height:84px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.25)}
+.ath img{width:100%;height:100%;object-fit:cover;display:block}
+.ath.vid:after{content:"▶";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:11px;display:grid;place-items:center;padding-left:2px}
+.atf{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border-radius:12px;padding:6px 10px;font-size:13px;max-width:100%}
+.atf svg{width:16px;height:16px;flex:none}.atf em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.diag{margin-top:10px;font-size:13px;line-height:1.45;word-break:break-word}
+.diag .r{padding:8px 10px;border-radius:10px;margin-bottom:6px;background:var(--bg2)}
+.diag .ok{color:var(--green)}.diag .bad{color:var(--red)}.diag .w{color:var(--muted)}
 .rec-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none;animation:pl 1.2s infinite}
 .rec-time{font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;color:var(--text)}
 .rec-cancel{border:0;background:none;color:var(--teal);font-weight:700;font-size:15px;padding:8px 8px;min-height:44px;white-space:nowrap}
@@ -217,17 +258,19 @@ textarea.in{min-height:96px;resize:vertical}
  <main id="msgs" aria-live="polite"></main>
  <div id="dock">
  <div id="ctxbar"><div class="bar"><i id="ctxFill"></i></div><div id="ctxHint"><span id="ctxL"></span><span id="ctxR"></span></div></div>
- <footer class="composer" id="composer">
+ <footer class="composer no-mic" id="composer">
   <button type="button" class="handle" id="compHandle" aria-label="Развернуть или свернуть поле"></button>
   <div class="card" id="compCard">
-   <div class="input-wrap"><textarea id="inp" rows="1" placeholder="Напиши сообщение…" enterkeyhint="enter"></textarea><div class="fade" id="inpFade">…</div></div>
+   <div class="chips hide" id="chips"></div>
+    <div class="input-wrap"><textarea id="inp" rows="1" placeholder="Напиши сообщение…" enterkeyhint="enter"></textarea><div class="fade" id="inpFade">…</div></div>
    <div class="actions" id="compActions">
     <button class="ib" id="btnPlus" aria-label="Добавить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="mic hide" id="btnMic" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    
     <div class="recbar" id="recBar"><span class="rec-dot"></span><span class="rec-time" id="recTime">0:00,00</span><button type="button" class="rec-cancel" id="btnRecCancel">Отмена</button></div>
     <span class="spacer"></span>
     <button type="button" class="eq" id="eq" aria-label="Остановить запись и оставить текст"><span><i></i><i></i><i></i></span></button>
-    <button class="send" id="btnSend" aria-label="Отправить"></button>
+    <button type="button" class="mic2" id="btnMic2" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="mainbtn"><button type="button" class="micb" id="btnMic" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send" id="btnSend" aria-label="Отправить"></button></div>
    </div>
   </div>
  </footer>
@@ -240,18 +283,22 @@ textarea.in{min-height:96px;resize:vertical}
  </aside></div>
  <div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки помощника</h2></div><div class="pb st" id="stBody"></div></div>
  <div class="panel" id="pnPicker" style="z-index:35"><div class="ph"><button class="ib" data-close="pnPicker" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pkTitle">Выбор модели</h2></div><div class="pb" id="pkBody"></div></div>
+ <div class="ov top2" id="ovAttach"><div class="scrim" data-close="ovAttach"></div><div class="asheet" id="aSheet"><div class="agrab"><i></i></div><button class="aitem" data-pick="photo"><span class="aic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="atx"><b>Сделать фото</b><small>Камера телефона</small></span></button><button class="aitem" data-pick="video"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="atx"><b>Снять видео</b><small>Берём 5 кадров из ролика</small></span></button><button class="aitem" data-pick="gallery"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></span><span class="atx"><b>Фото и видео из галереи</b><small>Можно выбрать несколько</small></span></button><button class="aitem" data-pick="file"><span class="aic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/></svg></span><span class="atx"><b>Файл</b><small>txt, код, csv, docx, xlsx, pptx</small></span></button><button class="aitem" data-pick="paste"><span class="aic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></span><span class="atx"><b>Вставить из буфера</b><small>Текст, который ты скопировал</small></span></button></div></div>
  <div class="ov top2" id="ovSheet"><div class="scrim" data-close="ovSheet"></div><div class="sheet" id="sheet"></div></div>
  <div class="ov top2" id="ovModal"><div class="scrim"></div><div class="modal" id="modal"></div></div>
  <div id="toast"></div>
 </div>
-<input type="file" id="fileText" class="hide" accept=".txt,.md,.json,.csv,.js,.py,.html,.css,.log,text/*">
+<input type="file" id="fPhoto" class="hide" accept="image/*" capture="environment">
+<input type="file" id="fVideo" class="hide" accept="video/*" capture="environment">
+<input type="file" id="fGallery" class="hide" accept="image/*,video/*" multiple>
+<input type="file" id="fAny" class="hide" multiple>
 <input type="file" id="fileImport" class="hide" accept=".json,application/json">
 <script>
 'use strict';
 // ==PURE-START==
 const BUDGETS = { short: 4000, normal: 16000, long: 48000 };
 function est(t) { return Math.ceil(String(t || '').length / 3); }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c])); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function costUsd(pin, pout, tin, tout) { return ((tin || 0) * pin + (tout || 0) * pout) / 1e6; }
 function avgRub(pin, pout, rate) { return costUsd(pin, pout, 2000, 500) * rate; }
 function tagOf(rub) { if (rub === null || rub === undefined || isNaN(rub)) return 'none'; if (rub <= 0) return 'free'; if (rub < 0.3) return 'cheap'; if (rub <= 1.5) return 'mid'; return 'high'; }
@@ -385,8 +432,147 @@ function splitSpeech(text, max) {
   });
   return chunks.filter(c => /[\p{L}\p{N}]/u.test(c));
 }
+function normBase(raw) {
+  let s = String(raw || '').replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '').replace(/\s+/g, '');
+  if (!s) return '';
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+  s = s.replace(/^http:\/\/(?!localhost|127\.|192\.168\.|10\.)/i, 'https://');
+  s = s.replace(/[?#].*$/, '').replace(/\/+$/, '');
+  s = s.replace(/\/(chat\/completions|completions|models)$/i, '').replace(/\/+$/, '');
+  s = s.replace(/(\/v1)(\/v1)+$/i, '$1');
+  return s;
+}
+function cleanKey(k) { return String(k || '').replace(/^\s*bearer\s+/i, '').replace(/[\s\u200B-\u200D\uFEFF]/g, ''); }
+function keyBad(k) { return /[^\x21-\x7E]/.test(k); }
+function fmtSize(b) {
+  if (b < 1024) return b + ' Б';
+  if (b < 1048576) return Math.round(b / 1024) + ' КБ';
+  return (b / 1048576).toFixed(1).replace('.', ',') + ' МБ';
+}
+function fileKind(name, type) {
+  const n = String(name || '').toLowerCase(), t = String(type || '').toLowerCase();
+  const ext = (n.match(/\.([a-z0-9]+)$/) || [])[1] || '';
+  if (t.indexOf('image/') === 0 || /^(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/.test(ext)) return 'image';
+  if (t.indexOf('video/') === 0 || /^(mp4|mov|webm|mkv|avi|3gp|m4v)$/.test(ext)) return 'video';
+  if (ext === 'pdf' || t === 'application/pdf') return 'pdf';
+  if (ext === 'docx') return 'docx';
+  if (ext === 'xlsx' || ext === 'xlsm') return 'xlsx';
+  if (ext === 'pptx') return 'pptx';
+  if (/^(doc|xls|ppt|odt|ods|odp|rtf|pages|numbers|key)$/.test(ext)) return 'legacy';
+  if (/^(zip|rar|7z|gz|tar|exe|apk|dmg|iso|bin|dll|so|mp3|wav|ogg|flac|m4a|aac)$/.test(ext) || t.indexOf('audio/') === 0) return 'bin';
+  if (/^(txt|md|markdown|csv|tsv|json|jsonl|xml|ya?ml|toml|ini|cfg|conf|log|html?|css|scss|js|mjs|ts|tsx|jsx|py|rb|php|java|kt|c|h|cpp|hpp|cs|go|rs|swift|sh|bat|ps1|sql|nc|gcode|ngc|tap|cnc|mpf|eia|srt|vtt|tex|env|gitignore)$/.test(ext) || t.indexOf('text/') === 0 || /json|xml|javascript/.test(t)) return 'text';
+  return 'sniff';
+}
+function looksBinary(u8) {
+  const n = Math.min(u8.length, 8000); let bad = 0;
+  for (let i = 0; i < n; i++) { const c = u8[i]; if (c === 0) return true; if (c < 9 || (c > 13 && c < 32)) bad++; }
+  return n > 0 && bad / n > 0.05;
+}
+function decodeText(u8, trunc) {
+  for (let k = 0; k <= (trunc ? 3 : 0); k++) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(k ? u8.subarray(0, u8.length - k) : u8).replace(/^\uFEFF/, ''); } catch (e) { }
+  }
+  try { return new TextDecoder('windows-1251').decode(u8); } catch (e) { return new TextDecoder('utf-8').decode(u8); }
+}
+function u16(d, o) { return d[o] | (d[o + 1] << 8); }
+function u32(d, o) { return (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0; }
+function zipList(d) {
+  let e = -1;
+  for (let i = d.length - 22; i >= Math.max(0, d.length - 65557); i--) { if (d[i] === 0x50 && d[i + 1] === 0x4b && d[i + 2] === 5 && d[i + 3] === 6) { e = i; break; } }
+  if (e < 0) throw new Error('это не docx/xlsx/pptx (не удалось открыть как архив)');
+  const n = u16(d, e + 10); let p = u32(d, e + 16); const out = {};
+  for (let k = 0; k < n; k++) {
+    if (u32(d, p) !== 0x02014b50) throw new Error('архив повреждён');
+    const method = u16(d, p + 10), csize = u32(d, p + 20), nl = u16(d, p + 28), el = u16(d, p + 30), cl = u16(d, p + 32), lho = u32(d, p + 42);
+    if (csize === 0xFFFFFFFF || lho === 0xFFFFFFFF) throw new Error('слишком большой архив');
+    out[new TextDecoder().decode(d.subarray(p + 46, p + 46 + nl))] = { method, csize, lho };
+    p += 46 + nl + el + cl;
+  }
+  return out;
+}
+async function zipRead(d, ent) {
+  const lo = ent.lho;
+  if (u32(d, lo) !== 0x04034b50) throw new Error('архив повреждён');
+  const start = lo + 30 + u16(d, lo + 26) + u16(d, lo + 28);
+  const raw = d.subarray(start, start + ent.csize);
+  if (ent.method === 0) return raw;
+  if (ent.method !== 8) throw new Error('неподдерживаемое сжатие в архиве');
+  if (typeof DecompressionStream === 'undefined') throw new Error('браузер не умеет распаковывать архивы (нужен свежий Chrome)');
+  const buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function zipStr(d, L, name) { const e = L[name]; if (!e) return null; return new TextDecoder().decode(await zipRead(d, e)); }
+function xmlDec(s) {
+  return s.replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+function xAttr(tag, n) { const m = tag.match(new RegExp('(?:^|[\\s<])' + n + '="([^"]*)"')); return m ? xmlDec(m[1]) : ''; }
+async function docxToText(d) {
+  const L = zipList(d), x = await zipStr(d, L, 'word/document.xml');
+  if (x == null) throw new Error('в архиве нет word/document.xml — это не документ Word');
+  const paras = [], re = /<w:p[\s>][\s\S]*?<\/w:p>/g; let m;
+  while ((m = re.exec(x))) {
+    let t = '', k; const re2 = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>|<w:cr\s*\/>/g;
+    while ((k = re2.exec(m[0]))) { if (k[1] !== undefined) t += xmlDec(k[1]); else if (k[0].indexOf('<w:tab') === 0) t += '\t'; else t += '\n'; }
+    paras.push(t);
+  }
+  return paras.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+async function pptxToText(d) {
+  const L = zipList(d), names = Object.keys(L).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+  if (!names.length) throw new Error('в архиве нет слайдов — это не презентация');
+  const out = [];
+  for (let i = 0; i < names.length; i++) {
+    const x = await zipStr(d, L, names[i]), paras = []; const re = /<a:p[\s>][\s\S]*?<\/a:p>/g; let m;
+    while ((m = re.exec(x))) { let t = '', k; const r2 = /<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g; while ((k = r2.exec(m[0]))) t += xmlDec(k[1]); if (t) paras.push(t); }
+    out.push('## Слайд ' + (i + 1) + '\n' + paras.join('\n'));
+  }
+  return out.join('\n\n').trim();
+}
+function colIdx(ref) { const m = /^([A-Z]+)/i.exec(ref || ''); if (!m) return -1; let n = 0; for (const ch of m[1].toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
+async function xlsxToText(d, maxChars) {
+  const L = zipList(d), sst = await zipStr(d, L, 'xl/sharedStrings.xml'), shared = [];
+  if (sst) {
+    const re = /<si(?:\s[^>]*)?(?:\/>|>([\s\S]*?)<\/si>)/g; let m;
+    while ((m = re.exec(sst))) { const inner = (m[1] || '').replace(/<rPh[\s\S]*?<\/rPh>/g, ''); let t = '', k; const r2 = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g; while ((k = r2.exec(inner))) t += xmlDec(k[1]); shared.push(t); }
+  }
+  const wb = await zipStr(d, L, 'xl/workbook.xml'), rels = await zipStr(d, L, 'xl/_rels/workbook.xml.rels'), relMap = {};
+  if (rels) (rels.match(/<Relationship\b[^>]*>/g) || []).forEach(t => { relMap[xAttr(t, 'Id')] = xAttr(t, 'Target'); });
+  const sheets = [];
+  if (wb) (wb.match(/<sheet\b[^>]*>/g) || []).forEach(t => { const tg = relMap[xAttr(t, 'r:id')]; if (tg) sheets.push({ name: xAttr(t, 'name'), path: tg[0] === '/' ? tg.slice(1) : 'xl/' + tg }); });
+  if (!sheets.length) Object.keys(L).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0])).forEach((n, i) => sheets.push({ name: 'Лист ' + (i + 1), path: n }));
+  if (!sheets.length) throw new Error('в архиве нет листов — это не таблица Excel');
+  let out = '', truncated = false;
+  for (const sh of sheets) {
+    const x = await zipStr(d, L, sh.path); if (x == null) continue;
+    out += (out ? '\n\n' : '') + '## Лист: ' + sh.name + '\n';
+    const rre = /<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g; let rm;
+    while ((rm = rre.exec(x))) {
+      const cells = []; const body = rm[1] || ''; const cre = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let cm, auto = 0;
+      while ((cm = cre.exec(body))) {
+        const at = cm[1], inner = cm[2] || '', t = xAttr(at, 't'); let idx = colIdx(xAttr(at, 'r')); if (idx < 0) idx = auto; auto = idx + 1;
+        const vm = inner.match(/<v>([\s\S]*?)<\/v>/); let val = '';
+        if (t === 's') val = shared[+(vm ? vm[1] : -1)] || '';
+        else if (t === 'inlineStr') { let k; const r3 = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g; while ((k = r3.exec(inner))) val += xmlDec(k[1]); }
+        else if (t === 'b') val = vm && vm[1] === '1' ? 'TRUE' : 'FALSE';
+        else val = vm ? xmlDec(vm[1]) : '';
+        cells[idx] = String(val).replace(/[\t\r\n]+/g, ' ');
+      }
+      let last = cells.length - 1; while (last >= 0 && !cells[last]) last--;
+      if (last < 0) continue;
+      const line = Array.from({ length: last + 1 }, (_, i) => cells[i] || '').join('\t');
+      out += line + '\n';
+      if (out.length > maxChars) { truncated = true; break; }
+    }
+    if (truncated) break;
+  }
+  out = out.trim();
+  if (out.length > maxChars) { out = out.slice(0, maxChars); truncated = true; }
+  return { text: out, truncated };
+}
+function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.3.0';
+const APP_VER = '0.4.0';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -423,8 +609,13 @@ function save() {
 function newChatObj() { return { id: uid(), title: 'Новый чат', auto: true, pinned: false, created: Date.now(), updated: Date.now(), messages: [], summary: '', summaryUpto: 0 }; }
 const chat = () => chats.find(c => c.id === curId);
 const SERV = { openrouter: 'OpenRouter', mixmedia: 'МиксМедиа', custom: 'Другой' };
-function baseUrl(svc) { svc = svc || S.service; return (svc === 'openrouter' ? 'https://openrouter.ai/api/v1' : (S.bases[svc] || '')).trim().replace(/\/+$/, ''); }
-const apiKey = svc => (S.keys[svc || S.service] || '').trim();
+function baseUrl(svc) {
+  svc = svc || S.service; if (svc === 'openrouter') return 'https://openrouter.ai/api/v1';
+  let b = normBase(S.bases[svc] || '');
+  if (svc === 'mixmedia') { if (!b) b = 'https://api.mixmedia.tech/v1'; else if (/^https:\/\/api\.mixmedia\.tech$/i.test(b)) b += '/v1'; }
+  return b;
+}
+const apiKey = svc => cleanKey(S.keys[svc || S.service] || '');
 const curModel = () => S.model[S.service] || null;
 
 /* ---------- модели и цены ---------- */
@@ -441,7 +632,8 @@ function normModels(j, svc) {
     if (m.pricing && m.pricing.prompt !== undefined) { pin = parseFloat(m.pricing.prompt) * 1e6; pout = parseFloat(m.pricing.completion) * 1e6; }
     else if (m.pricing_usd_per_1m && m.pricing_usd_per_1m.in !== undefined) { pin = +m.pricing_usd_per_1m.in; pout = +m.pricing_usd_per_1m.out; }
     if (!(pin >= 0) || !(pout >= 0)) { pin = null; pout = null; }
-    out.push({ id: String(id), name: String(m.display_name || m.name || id), pin, pout, ctx: m.context_length || null });
+    const inm = m.architecture && m.architecture.input_modalities;
+    out.push({ id: String(id), name: String(m.display_name || m.name || id), pin, pout, ctx: m.context_length || null, img: Array.isArray(inm) ? inm.indexOf('image') >= 0 : null });
   });
   return out;
 }
@@ -456,7 +648,8 @@ async function fetchModels(svc, force) {
   svc = svc || S.service;
   const base = baseUrl(svc); if (!base) throw new Error('Не указан Base URL');
   if (!force) { try { const c = JSON.parse(lsGet(mkey(svc)) || 'null'); if (c && Date.now() - c.t < 6 * 3600e3) { modelsMem[svc] = c.list; return c.list; } } catch (e) { } }
-  const h = {}; if (apiKey(svc)) h.Authorization = 'Bearer ' + apiKey(svc);
+  const h = {}; if (apiKey(svc) && !keyBad(apiKey(svc))) h.Authorization = 'Bearer ' + apiKey(svc);
+  lastReq = { svc, method: 'GET', url: base + '/models' };
   const r = await fetch(base + '/models', { headers: h });
   if (!r.ok) throw new HttpError(r.status, await readErr(r));
   const list = normModels(await r.json(), svc);
@@ -544,6 +737,7 @@ function sheet(title, items) {
 }
 
 /* ---------- сеть ---------- */
+var lastReq = null;
 class HttpError extends Error { constructor(status, detail) { super('HTTP ' + status); this.status = status; this.detail = detail; } }
 async function readErr(r) {
   try {
@@ -574,18 +768,31 @@ function errInfo(e) {
     return { text, detail: e.detail || '', action };
   }
   const detail = String(e && e.message || '');
+  if (e && e.code === 'KEYBAD') return { text: 'API-ключ содержит недопустимые символы (русские буквы, «…» и т.п.). Вставь ключ заново, только латиница, цифры и дефисы.', detail: '', action: 'settings' };
   if (typeof isInsecurePage === 'function' && isInsecurePage()) {
-    return { text: 'Страница открыта как файл, а не по ссылке. Chrome в этом режиме блокирует запросы к API (МиксМедиа, OpenRouter). Открой прототип по обычной https-ссылке.', detail, action: 'settings' };
+    return { text: 'Запрос заблокирован: прототип открыт как файл на телефоне, а браузер не пускает такие страницы в сеть. Открой его по ссылке https (GitHub Pages), и всё заработает.', detail, action: 'settings' };
   }
-  return { text: 'Нет связи с сервером или запрос заблокирован (сеть/CORS). Проверь интернет и Base URL.', detail, action: 'settings' };
+  const lr = lastReq;
+  return { text: 'Запрос не дошёл до сервера (сеть или CORS).' + (lr ? ' Сервис: ' + SERV[lr.svc] + '. Запрос: ' + lr.method + ' ' + lr.url + '.' : '') + ' Открой «Настройки → Проверить соединение» — там видно, что именно не проходит.', detail, action: 'settings' };
 }
 async function streamChat(svc, model, messages, signal, onDelta) {
   const base = baseUrl(svc), key = apiKey(svc);
   const body = { model, messages, stream: true, stream_options: { include_usage: true } };
   const fb = S.fallback[svc];
   if (svc === 'openrouter' && S.fallbackOn && fb && fb.id !== model) { body.models = [model, fb.id]; delete body.model; }
-  const post = b => fetch(base + '/chat/completions', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'X-Title': 'Chat s AI' }, body: JSON.stringify(b) });
-  let r = await post(body);
+  if (keyBad(key)) { const ke = new Error('bad key'); ke.code = 'KEYBAD'; throw ke; }
+  const post = (b, min) => {
+    lastReq = { svc, method: 'POST', url: base + '/chat/completions' };
+    const h = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+    if (svc === 'openrouter' && !min) h['X-Title'] = 'Chat s AI';
+    return fetch(base + '/chat/completions', { method: 'POST', signal, headers: h, body: JSON.stringify(b) });
+  };
+  let r;
+  try { r = await post(body); }
+  catch (e) {
+    if (signal.aborted || !(e instanceof TypeError)) throw e;
+    delete body.stream_options; r = await post(body, true);
+  }
   if (r.status === 400 && body.stream_options) { delete body.stream_options; r = await post(body); }
   if (!r.ok) throw new HttpError(r.status, await readErr(r));
   const ct = r.headers.get('content-type') || '';
@@ -619,6 +826,7 @@ async function streamChat(svc, model, messages, signal, onDelta) {
   return { text, usage, model: mdl };
 }
 async function completeOnce(svc, model, messages, maxTokens) {
+  lastReq = { svc, method: 'POST', url: baseUrl(svc) + '/chat/completions' };
   const r = await fetch(baseUrl(svc) + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey(svc) }, body: JSON.stringify({ model, messages, max_tokens: maxTokens }) });
   if (!r.ok) throw new HttpError(r.status, await readErr(r));
   const j = await r.json();
@@ -642,7 +850,7 @@ function footHtml(m) {
 }
 function msgEl(m) {
   const row = document.createElement('div'); row.dataset.id = m.id;
-  if (m.role === 'user') { row.className = 'row u'; row.innerHTML = '<div class="bub">' + esc(m.content) + '</div>'; }
+  if (m.role === 'user') { row.className = 'row u'; row.innerHTML = '<div class="bub">' + attHtml(m) + esc(m.show !== undefined ? m.show : m.content) + '</div>'; }
   else if (m.role === 'error') {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
@@ -680,6 +888,7 @@ function updateBusy() {
   btnSend.innerHTML = busyHere ? ICON.stop : ICON.send;
   btnSend.classList.toggle('stop', !!busyHere);
   btnSend.setAttribute('aria-label', busyHere ? 'Остановить' : 'Отправить');
+  sendBusy = !!busyHere; updateSendState();
 }
 function viewH() { return (window.visualViewport && visualViewport.height) || window.innerHeight || 800; }
 function syncViewport() {
@@ -740,6 +949,7 @@ function capH(mode) {
 }
 function autosize() {
   if (!inp) return;
+  updateSendState();
   const fade = $('#inpFade');
   if (compMode === 'collapsed' && !compDrag) {
     const cap = collapsedH();
@@ -821,7 +1031,7 @@ function updateCtx() {
   const c = chat(), m = curModel();
   const budget = BUDGETS[S.memory];
   const conv = c.messages.filter(x => x.role === 'user' || x.role === 'assistant');
-  const draft = inp.value ? est(inp.value) : 0;
+  const draft = (inp.value ? est(inp.value) : 0) + pendTok();
   const toks = conv.map(x => est(x.content));
   const sysTok = est(S.system), sumTok = c.summary ? est(c.summary) : 0;
   const plan = planContext(toks.concat(draft ? [draft] : []), c.summaryUpto || 0, sumTok, sysTok, budget, false);
@@ -849,17 +1059,36 @@ function needSetup() {
 function showWelcome() {
   dialog({ icon: ICON.key, title: 'Вставь API-ключ', text: 'Чтобы чат заработал, открой настройки помощника, выбери сервис и вставь свой API-ключ. Он хранится только на этом устройстве.', ok: 'ОТКРЫТЬ НАСТРОЙКИ', cancel: 'Позже' }).then(v => { if (v) openSettings(); });
 }
-function send() {
+async function send() {
   if (gen) { if (gen.chatId === curId) { gen.ctrl.abort(); return; } toast('Идёт ответ в другом чате'); return; }
-  const text = inp.value.trim(); if (!text) return;
+  if (sendLock) return;
+  const text = inp.value.trim(); if (!text && !pending.length) return;
+  if (pending.some(i => i.status === 'loading')) { toast('Подожди секунду, вложения ещё обрабатываются'); return; }
   if (needSetup()) return;
+  const imgsAll = []; pending.forEach(i => (i.imgs || []).forEach(u => imgsAll.push(u)));
+  if (imgsAll.length) {
+    const m0 = curModel(), mm = m0 && modelList().find(x => x.id === m0.id);
+    if (mm && mm.img === false) {
+      sendLock = true;
+      const ok = await dialog({ title: 'Модель не умеет смотреть картинки', text: '«' + m0.name + '» не принимает изображения (сервис пометил её как текстовую). Выбери модель с пометкой «умеет фото» или отправь без вложений.', ok: 'Всё равно отправить', cancel: 'Отмена' });
+      sendLock = false; if (!ok) return;
+    }
+  }
   const c = chat();
   c.messages = c.messages.filter(m => m.role !== 'error');
-  c.messages.push({ id: uid(), role: 'user', content: text, ts: Date.now() });
-  if (c.auto && c.messages.filter(m => m.role === 'user').length === 1) { const t = text.replace(/\s+/g, ' ').slice(0, 40); c.title = t + (text.length > 40 ? '…' : ''); }
+  let content = text; pending.forEach(it => { if (it.note) content += (content ? '\n' : '') + it.note; });
+  pending.forEach(it => { if (it.text) content += (content ? '\n\n' : '') + it.text; });
+  const atts = pending.map(it => ({ k: it.kind === 'image' ? 'image' : it.kind === 'video' ? 'video' : 'file', name: it.name, size: it.size, thumb: it.thumb || null }));
+  const msg = { id: uid(), role: 'user', content, ts: Date.now() };
+  if (atts.length) { msg.show = text; msg.atts = atts; }
+  if (imgsAll.length) liveImgs.set(msg.id, imgsAll);
+  c.messages.push(msg);
+  if (c.auto && c.messages.filter(m => m.role === 'user').length === 1) { const base = text || (atts[0] && atts[0].name) || 'Вложение'; const t = base.replace(/\s+/g, ' ').slice(0, 40); c.title = t + (base.length > 40 ? '…' : ''); }
   c.updated = Date.now(); save();
+  pending = []; renderChips();
   inp.value = ''; setCompMode('auto', true); renderChat(); generate(c);
 }
+var sendLock = false;
 function convOf(c) { return c.messages.filter(m => m.role === 'user' || m.role === 'assistant'); }
 async function summarize(c, conv, keepStart) {
   const from = c.summaryUpto || 0, svc = S.service, mdl = curModel();
@@ -890,7 +1119,7 @@ async function generate(c) {
     }
     if (S.system.trim()) payload.push({ role: 'system', content: S.system.trim() });
     if (c.summary && (c.summaryUpto || 0) > 0) payload.push({ role: 'system', content: 'Краткое содержание предыдущей переписки:\n' + c.summary });
-    conv.slice(plan.start).forEach(m => payload.push({ role: m.role, content: m.content }));
+    conv.slice(plan.start).forEach(m => payload.push({ role: m.role, content: contentFor(m) }));
     const onDelta = t => { gen.text += t; liveUpdate(); };
     try { res = await streamChat(svc, mdl.id, payload, gen.ctrl.signal, onDelta); }
     catch (e) {
@@ -908,7 +1137,7 @@ async function generate(c) {
   if (text.trim()) {
     const usage = res && res.usage, real = usage && usage.prompt_tokens != null;
     if (res && res.model && svc === 'openrouter' && res.model !== usedModel && S.fallbackOn && modelList(svc).some(x => x.id === res.model)) usedModel = res.model;
-    const tin = real ? usage.prompt_tokens : payload.reduce((a, m) => a + est(m.content), 0);
+    const tin = real ? usage.prompt_tokens : payload.reduce((a, m) => a + msgTok(m.content), 0);
     const tout = real && usage.completion_tokens != null ? usage.completion_tokens : est(text);
     const approx = !real || !!err;
     const rub = costRub(svc, usedModel, real ? usage : null, tin, tout);
@@ -1081,20 +1310,10 @@ $('#btnChatMenu').onclick = () => {
 inp.addEventListener('input', () => { leaveCollapsed(); autosize(); updateCtx(); if (nearBottom()) pinLastMsg(); });
 inp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
 btnSend.onclick = send;
-$('#btnPlus').onclick = () => sheet('Добавить', [
-  { label: 'Вставить из буфера обмена', icon: ICON.clip, fn: async () => { try { const t = await navigator.clipboard.readText(); if (t) { inp.value += (inp.value ? '\n' : '') + t; leaveCollapsed(); autosize(); updateCtx(); inp.focus(); if (nearBottom()) pinLastMsg(); } else toast('Буфер пуст'); } catch (e) { toast('Нет доступа к буферу — вставь текст вручную (зажми поле ввода)'); } } },
-  { label: 'Загрузить текстовый файл', icon: ICON.file, fn: () => $('#fileText').click() },
-  { label: 'Фото — скоро', icon: ICON.img, fn: () => toast('Скоро') }
-]);
-$('#fileText').onchange = e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (f.size > 300000) { toast('Файл слишком большой (макс. ~300 КБ)'); return; }
-  const r = new FileReader(); r.onload = () => { inp.value += (inp.value ? '\n\n' : '') + '[Файл ' + f.name + ']\n' + r.result; leaveCollapsed(); autosize(); updateCtx(); inp.focus(); if (nearBottom()) pinLastMsg(); }; r.readAsText(f);
-};
 (function () {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('#btnMic');
   if (!SR) return;
-  b.classList.remove('hide');
+  $('#composer').classList.remove('no-mic'); const b2 = $('#btnMic2');
   const composer = $('#composer'), eq = $('#eq'), recTime = $('#recTime');
   const ph = inp.getAttribute('placeholder') || 'Напиши сообщение…';
   let rec = null, base = '', t0 = 0, tick = null, finishing = false, cancelled = false;
@@ -1165,7 +1384,8 @@ $('#fileText').onchange = e => {
     };
     try { rec.start(); } catch (e) { rec = null; clearTick(); setListening(false); toast(isInsecurePage() ? 'Не удалось запустить микрофон: открой прототип по https-ссылке, не из файла.' : 'Не удалось запустить микрофон'); }
   }
-  b.onclick = () => { if (rec) stopRec(true); else startRec(); };
+  const togMic = () => { if (rec) stopRec(true); else startRec(); };
+  b.onclick = togMic; b2.onclick = togMic;
   eq.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); if (rec) stopRec(true); });
   $('#btnRecCancel').onclick = () => { if (rec) stopRec(false); else setListening(false); };
 })();
@@ -1179,6 +1399,7 @@ function modelBox(id, mdl, svc) {
   const p = priceOf(svc, mdl.id);
   return '<div class="mbox"><div class="mn">' + esc(mdl.name) + '</div><div class="ms">' + (p ? '≈ ' + fmtRub(avgRub(p.pin, p.pout, S.rate)) + ' ₽ / ответ · $' + fmtUsd(p.pin) + ' / $' + fmtUsd(p.pout) + ' за 1М токенов' + (p.src === 'manual' ? ' (вручную)' : '') : 'цена не задана') + '</div></div>';
 }
+const svc0 = () => S.service;
 function openSettings() { renderSettings(); openOv('pnSettings'); }
 function renderSettings() {
   const svc = S.service, m = curModel(), body = $('#stBody'), top = body.scrollTop;
@@ -1187,13 +1408,15 @@ function renderSettings() {
   const mmHint = svc === 'mixmedia' ? 'Адрес из официальной документации МиксМедиа: https://api.mixmedia.tech/v1' : 'вставь Base URL, например https://…/v1';
   body.innerHTML =
     '<h3>СЕРВИС</h3>' + seg('stSvc', [['openrouter', 'OpenRouter'], ['mixmedia', 'МиксМедиа'], ['custom', 'Другой']], svc) +
-    '<label class="l">Base URL</label><input class="in" id="fBase" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="вставь Base URL, например https://…/v1" value="' + esc(svc === 'openrouter' ? baseUrl('openrouter') : (S.bases[svc] || '')) + '"' + (svc === 'openrouter' ? ' disabled' : '') + '>' +
+    '<label class="l">Base URL</label><input class="in" id="fBase" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="вставь Base URL, например https://…/v1" value="' + esc(svc === 'openrouter' || svc === 'mixmedia' ? baseUrl(svc) : (S.bases[svc] || '')) + '"' + (svc === 'openrouter' ? ' disabled' : '') + '>' +
     (svc !== 'openrouter' ? '<p class="n">' + esc(mmHint) + '</p>' : '') +
+    '<p class="n">Запросы чата уходят на: <b>' + esc(baseUrl(svc) ? baseUrl(svc) + '/chat/completions' : '— (адрес не задан)') + '</b></p>' +
     '<label class="l">API-ключ — ' + esc(SERV[svc]) + '</label><div class="kr"><input class="in" id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="вставь ключ" value="' + esc(S.keys[svc] || '') + '"><button id="btnShow">ПОКАЗАТЬ</button></div>' +
     '<p class="n">Ключ хранится только на этом устройстве и отправляется только выбранному сервису. У каждого сервиса свой ключ.</p>' +
     '<label class="l">Курс, ₽ за $</label><input class="in" id="fRate" inputmode="decimal" value="' + esc(String(S.rate).replace('.', ',')) + '">' +
     '<p class="n">Цена за ответ — в среднем для чата (~2 тыс. токенов на вход, ~500 на выход), по курсу ' + esc(String(S.rate).replace('.', ',')) + ' ₽/$. Зелёные — копейки, жёлтые — до 1,5 ₽, красные — дороже.</p>' +
     '<button class="btn-save" id="btnSave">СОХРАНИТЬ</button>' +
+    '<button class="btn2 full" id="btnDiag">Проверить соединение</button><div class="diag" id="diagOut"></div>' +
     '<h3>МОДЕЛЬ</h3><div id="stModel">' + modelBox('', m, svc) + '</div>' +
     '<button class="btn2 full" id="btnPick">Выбрать модель…</button>' +
     '<div id="stManual" class="' + (needManual ? '' : 'hide') + '"><p class="n">Сервис не сообщил цену этой модели. Введи вручную, $ за 1М токенов:</p><div class="two"><input class="in" id="fMin" inputmode="decimal" placeholder="вход $/1М" value="' + (mp.pin !== undefined ? esc(String(mp.pin).replace('.', ',')) : '') + '"><input class="in" id="fMout" inputmode="decimal" placeholder="выход $/1М" value="' + (mp.pout !== undefined ? esc(String(mp.pout).replace('.', ',')) : '') + '"></div></div>' +
@@ -1222,8 +1445,8 @@ if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.addEventL
 const num = s => { const n = parseFloat(String(s).replace(',', '.')); return isNaN(n) ? NaN : n; };
 function commitForm(svcOverride) {
   const svc = S.service;
-  if ($('#fKey')) S.keys[svc] = $('#fKey').value.trim();
-  if (svc !== 'openrouter' && $('#fBase')) S.bases[svc] = $('#fBase').value.trim().replace(/\/+$/, '');
+  if ($('#fKey')) S.keys[svc] = cleanKey($('#fKey').value);
+  if (svc !== 'openrouter' && $('#fBase')) S.bases[svc] = normBase($('#fBase').value);
   const r = num($('#fRate').value); if (r > 0 && r < 10000) S.rate = r;
   S.system = $('#fSys').value;
   const m = curModel();
@@ -1239,8 +1462,9 @@ $('#stBody').addEventListener('click', async e => {
   const mb = t.closest('#stMem button'); if (mb) { S.memory = mb.dataset.v; segSet($('#stMem'), S.memory); save(); updateCtx(); return; }
   const rb = t.closest('#stRate button'); if (rb) { S.tts.rate = +rb.dataset.v; segSet($('#stRate'), rb.dataset.v); save(); updateTtsUI(); return; }
   if (t.closest('#btnShow')) { const k = $('#fKey'), b = $('#btnShow'); const sh = k.type === 'password'; k.type = sh ? 'text' : 'password'; b.textContent = sh ? 'СКРЫТЬ' : 'ПОКАЗАТЬ'; return; }
+  if (t.closest('#btnDiag')) { commitForm(); save(); const fb = $('#fBase'); if (fb && svc0() !== 'openrouter') fb.value = baseUrl(); runDiag(); return; }
   if (t.closest('#btnSave')) {
-    commitForm(); save(); toast('Сохранено'); renderSettings(); renderBalance(); updateCtx(); renderChat();
+    commitForm(); save(); toast(keyBad(apiKey()) ? 'Сохранено, но ключ содержит недопустимые символы' : 'Сохранено', keyBad(apiKey()) ? 5000 : 2600); renderSettings(); renderBalance(); updateCtx(); renderChat();
     if (apiKey() && baseUrl()) { fetchModels(S.service, true).then(() => { renderSettings(); updateCtx(); }).catch(() => { }); if (S.service === 'openrouter') refreshBalance(); }
     return;
   }
@@ -1308,7 +1532,7 @@ function renderPicker() {
     const p = priceOf(svc, m.id), rub = p ? avgRub(p.pin, p.pout, S.rate) : null, tg = tagOf(rub);
     return '<button class="mcard' + (sel && sel.id === m.id ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"><div class="mn"><em>' + esc(m.name) + '</em><span class="tag ' + tg + '">' + TAGTXT[tg] + '</span></div>' +
       '<div class="mp ' + tg + '">' + (p ? '≈ ' + fmtRub(rub) + ' ₽ / ответ' : 'цена не указана') + '</div>' +
-      '<div class="ms">' + (p ? '$' + fmtUsd(p.pin) + ' / $' + fmtUsd(p.pout) + ' за 1М токенов · ' : '') + esc(m.id) + '</div></button>';
+      '<div class="ms">' + (p ? '$' + fmtUsd(p.pin) + ' / $' + fmtUsd(p.pout) + ' за 1М токенов · ' : '') + esc(m.id) + (m.img === true ? ' · умеет фото' : '') + '</div></button>';
   }).join('');
   body.innerHTML = '<div class="pk">' +
     (svc === 'openrouter' ? seg('pkFree', [['0', 'Платные'], ['1', 'Бесплатные']], pk.free ? '1' : '0') : '') +
@@ -1338,6 +1562,204 @@ $('#pkBody').addEventListener('click', e => {
 });
 $('#pkBody').addEventListener('input', e => { if (e.target.id === 'pkQ') { pk.q = e.target.value; pk.limit = 60; renderPicker(); } });
 $('#pkBody').addEventListener('change', e => { if (e.target.id === 'pkSort') { pk.sort = e.target.value; renderPicker(); } });
+
+/* ---------- вложения ---------- */
+var pending = [];
+const liveImgs = new Map();
+const MAX_ATT = 8, MAX_TEXT = 100 * 1024;
+function pendTok() { return pending.reduce((a, it) => a + est(it.text || '') + (it.imgs ? it.imgs.length * 700 : 0), 0); }
+function waitEv(el, ev, ms, msg) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => { cleanup(); rej(new Error(msg || 'таймаут')); }, ms || 10000);
+    const ok = () => { cleanup(); res(); }, bad = () => { cleanup(); rej(new Error(msg || 'не удалось прочитать файл')); };
+    const cleanup = () => { clearTimeout(t); el.removeEventListener(ev, ok); el.removeEventListener('error', bad); };
+    el.addEventListener(ev, ok); el.addEventListener('error', bad);
+  });
+}
+function scaleJpeg(src, w, h, maxSide, q) {
+  const k = Math.min(1, maxSide / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cw, ch); cx.drawImage(src, 0, 0, cw, ch);
+  return cv.toDataURL('image/jpeg', q);
+}
+async function procImage(f) {
+  let src, w, h, url = null;
+  if (window.createImageBitmap) { try { src = await createImageBitmap(f); w = src.width; h = src.height; } catch (e) { src = null; } }
+  if (!src) {
+    url = URL.createObjectURL(f); const im = new Image(); im.src = url;
+    try { await waitEv(im, 'load', 15000, 'формат картинки не поддерживается браузером'); } finally { }
+    src = im; w = im.naturalWidth; h = im.naturalHeight;
+  }
+  if (!w || !h) throw new Error('не удалось прочитать картинку');
+  const full = scaleJpeg(src, w, h, 1280, 0.8), thumb = scaleJpeg(src, w, h, 96, 0.6);
+  if (src.close) src.close(); if (url) URL.revokeObjectURL(url);
+  return { full, thumb };
+}
+async function procVideo(f, n) {
+  const url = URL.createObjectURL(f), v = document.createElement('video');
+  v.muted = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = url;
+  try {
+    await waitEv(v, 'loadedmetadata', 15000, 'не удалось прочитать видео (формат не поддерживается)');
+    let dur = v.duration;
+    if (!isFinite(dur)) { v.currentTime = 1e7; await waitEv(v, 'timeupdate', 8000, 'не удалось определить длительность видео'); dur = v.duration; v.currentTime = 0; }
+    if (!isFinite(dur) || dur <= 0) dur = 1;
+    if (!v.videoWidth) { await waitEv(v, 'loadeddata', 8000, 'видео без изображения'); }
+    const w = v.videoWidth, h = v.videoHeight; if (!w || !h) throw new Error('в файле нет видеодорожки');
+    const frames = []; let thumb = null;
+    for (let i = 0; i < n; i++) {
+      const tt = Math.min(dur - 0.05, Math.max(0, dur * (i + 0.5) / n));
+      v.currentTime = tt; await waitEv(v, 'seeked', 8000, 'не удалось перемотать видео');
+      frames.push(scaleJpeg(v, w, h, 1024, 0.75));
+      if (i === 0) thumb = scaleJpeg(v, w, h, 96, 0.6);
+    }
+    return { frames, thumb, dur };
+  } finally { URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); }
+}
+async function readTextFile(f) {
+  const truncated = f.size > MAX_TEXT;
+  const u8 = new Uint8Array(await f.slice(0, MAX_TEXT).arrayBuffer());
+  if (looksBinary(u8)) throw new Error('это бинарный файл, а не текст');
+  return { text: decodeText(u8, truncated), truncated };
+}
+function fileBlock(name, text, truncated) { return '[Файл «' + name + '»' + (truncated ? ', обрезан до первых ~100 КБ' : '') + ']\n```\n' + text + '\n```'; }
+async function processItem(it, f) {
+  const k = it.kind;
+  if (k === 'image') { const r = await procImage(f); it.imgs = [r.full]; it.thumb = r.thumb; it.note = '[Фото: ' + it.name + ']'; return; }
+  if (k === 'video') { const r = await procVideo(f, 5); it.imgs = r.frames; it.thumb = r.thumb; it.note = '[Видео «' + it.name + '»: приложены ' + r.frames.length + ' кадров из видео, равномерно по ролику, длительность ≈ ' + Math.round(r.dur) + ' с. Звука нет.]'; return; }
+  if (k === 'text' || k === 'sniff') { const r = await readTextFile(f); it.kind = 'text'; it.text = fileBlock(it.name, r.text, r.truncated); if (r.truncated) toast('«' + it.name + '» обрезан до ~100 КБ', 4000); return; }
+  if (k === 'docx' || k === 'xlsx' || k === 'pptx') {
+    if (f.size > 25 * 1048576) throw new Error('файл больше 25 МБ');
+    const d = new Uint8Array(await f.arrayBuffer()); let text, tr = false;
+    if (k === 'docx') text = await docxToText(d); else if (k === 'pptx') text = await pptxToText(d); else { const r = await xlsxToText(d, MAX_TEXT); text = r.text; tr = r.truncated; }
+    if (text.length > MAX_TEXT) { text = text.slice(0, MAX_TEXT); tr = true; }
+    if (!text.trim()) throw new Error('в файле не нашлось текста');
+    it.text = fileBlock(it.name, text, tr); if (tr) toast('«' + it.name + '» обрезан до ~100 КБ', 4000); return;
+  }
+  throw new Error('неподдерживаемый формат');
+}
+function attachMsg(kind) {
+  if (kind === 'pdf') return 'PDF пока не поддерживается. Скопируй текст из PDF и вставь в сообщение — или сделай скриншот страницы и отправь как фото.';
+  if (kind === 'legacy') return 'Старый формат (doc/xls/ppt/odt…) не читается. Пересохрани как docx, xlsx, pptx или txt.';
+  if (kind === 'bin') return 'Такой тип файла (архив, аудио, программа) не поддерживается. Можно: фото, видео, текст, docx, xlsx, pptx.';
+  return 'Формат не поддерживается';
+}
+function addFiles(files) {
+  const list = Array.from(files || []); if (!list.length) return;
+  list.forEach(f => {
+    if (pending.length >= MAX_ATT) { toast('Не больше ' + MAX_ATT + ' вложений в одном сообщении'); return; }
+    const kind = fileKind(f.name, f.type);
+    if (kind === 'pdf' || kind === 'legacy' || kind === 'bin') { toast('«' + f.name + '»: ' + attachMsg(kind), 6000); return; }
+    if (kind === 'video' && f.size > 300 * 1048576) { toast('Видео больше 300 МБ — выбери покороче'); return; }
+    if (kind === 'image' && f.size > 60 * 1048576) { toast('Картинка слишком большая'); return; }
+    const it = { id: uid(), kind, name: f.name || (kind === 'image' ? 'photo.jpg' : kind === 'video' ? 'video.mp4' : 'file'), size: f.size, status: 'loading' };
+    pending.push(it); renderChips();
+    processItem(it, f).then(() => { it.status = 'ready'; }).catch(e => {
+      pending = pending.filter(x => x !== it); toast('Не удалось добавить «' + it.name + '»: ' + (e && e.message || 'ошибка'), 6000);
+    }).then(() => { renderChips(); updateCtx(); updateSendState(); });
+  });
+}
+function chipHtml(it) {
+  const x = '<button type="button" class="cx" data-rm="' + it.id + '" aria-label="Убрать вложение"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  if (it.kind === 'image' || it.kind === 'video') return '<div class="chip th' + (it.kind === 'video' ? ' vid' : '') + '">' + (it.thumb ? '<img alt="" src="' + it.thumb + '">' : '<i class="spin"></i>') + x + '</div>';
+  const ext = (it.name.split('.').pop() || '').slice(0, 5).toUpperCase();
+  return '<div class="chip fl">' + (it.status === 'loading' ? '<i class="spin s2"></i>' : '<span class="fic">' + ICON.file + '</span>') + '<span class="fmeta"><b>' + esc(it.name) + '</b><small>' + fmtSize(it.size) + (ext ? ' · ' + esc(ext) : '') + '</small></span>' + x + '</div>';
+}
+function renderChips() {
+  const el = $('#chips'); if (!el) return;
+  el.classList.toggle('hide', !pending.length);
+  el.innerHTML = pending.map(chipHtml).join('');
+  updateSendState(); if (typeof autosize === 'function') autosize();
+}
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; pending = pending.filter(i => i.id !== b.dataset.rm); renderChips(); updateCtx(); });
+['fPhoto', 'fVideo', 'fGallery', 'fAny'].forEach(id => { $('#' + id).onchange = e => { const fl = Array.from(e.target.files || []); e.target.value = ''; addFiles(fl); }; });
+function attHtml(m) {
+  if (!m.atts || !m.atts.length) return '';
+  return '<div class="atts">' + m.atts.map(a => {
+    if (a.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.thumb)) return '<span class="ath' + (a.k === 'video' ? ' vid' : '') + '"><img alt="" src="' + a.thumb + '"></span>';
+    return '<span class="atf">' + ICON.file + '<em>' + esc(a.name) + '</em></span>';
+  }).join('') + '</div>';
+}
+function contentFor(m) {
+  const imgs = liveImgs.get(m.id);
+  if (m.role === 'user' && imgs && imgs.length) return [{ type: 'text', text: m.content }].concat(imgs.map(u => ({ type: 'image_url', image_url: { url: u } })));
+  return m.content;
+}
+var sendBusy = false;
+function updateSendState() {
+  const c = $('#composer'); if (!c) return;
+  c.classList.toggle('has-text', !!(inp.value.trim() || pending.length)); c.classList.toggle('busy', sendBusy);
+}
+/* лист «Добавить» */
+(function () {
+  const sh = $('#aSheet'); let d = null;
+  sh.addEventListener('pointerdown', e => { d = { id: e.pointerId, y: e.clientY, dy: 0, t: Date.now(), on: false }; });
+  sh.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return; const dy = e.clientY - d.y;
+    if (!d.on) { if (dy > 8) { d.on = true; try { sh.setPointerCapture(d.id); } catch (_) { } sh.style.animation = 'none'; sh.style.transition = 'none'; } else return; }
+    d.dy = Math.max(0, dy); sh.style.transform = 'translateY(' + d.dy + 'px)';
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return; const x = d; d = null; if (!x.on) return;
+    sh.style.transition = 'transform .18s ease';
+    const fast = (Date.now() - x.t) < 350 && x.dy > 40;
+    const reset = () => { sh.style.transform = ''; sh.style.transition = ''; sh.style.animation = ''; };
+    if (x.dy > 90 || fast) { sh.style.transform = 'translateY(100%)'; setTimeout(() => { closeOv('ovAttach'); reset(); }, 180); }
+    else { sh.style.transform = ''; setTimeout(reset, 200); }
+  };
+  sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
+  sh.addEventListener('click', e => {
+    const it = e.target.closest('[data-pick]'); if (!it) return; closeOv('ovAttach');
+    const p = it.dataset.pick;
+    if (p === 'paste') { navigator.clipboard.readText().then(t => { if (t) { inp.value += (inp.value ? '\n' : '') + t; leaveCollapsed(); autosize(); updateCtx(); inp.focus(); } else toast('Буфер пуст'); }).catch(() => toast('Нет доступа к буферу — зажми поле ввода и выбери «Вставить»')); return; }
+    $({ photo: '#fPhoto', video: '#fVideo', gallery: '#fGallery', file: '#fAny' }[p]).click();
+  });
+})();
+$('#btnPlus').onclick = () => { if ($('#composer').classList.contains('rec')) return; openOv('ovAttach'); };
+
+/* ---------- диагностика соединения ---------- */
+async function probe(url, opts, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 12000), t0 = performance.now();
+  try { const r = await fetch(url, Object.assign({ signal: c.signal }, opts || {})); clearTimeout(t); return { ok: true, r, status: r.status, ms: Math.round(performance.now() - t0) }; }
+  catch (e) { clearTimeout(t); return { ok: false, timeout: e && e.name === 'AbortError', err: String(e && e.message || e), ms: Math.round(performance.now() - t0) }; }
+}
+function stText(s) {
+  if (s >= 200 && s < 300) return 'OK (' + s + ')';
+  if (s === 400 || s === 422) return 'сервер ответил ' + s + ' — адрес и CORS в порядке';
+  if (s === 401) return '401 — ключ не принят (или не передан)';
+  if (s === 402) return '402 — не хватает средств';
+  if (s === 403) return '403 — доступ запрещён';
+  if (s === 404) return '404 — такого адреса нет (проверь Base URL)';
+  if (s === 429) return '429 — слишком много запросов';
+  return 'ответ ' + s;
+}
+async function runDiag() {
+  const out = $('#diagOut'), rows = [], svc = S.service, base = baseUrl(svc), key = apiKey(svc);
+  const push = (cls, t) => { rows.push('<div class="r"><b class="' + cls + '">' + (cls === 'ok' ? '✓ ' : cls === 'bad' ? '✗ ' : '• ') + '</b>' + esc(t) + '</div>'); out.innerHTML = rows.join(''); };
+  out.innerHTML = '<div class="r">Проверяю…</div>';
+  push('w', 'Страница: ' + location.protocol + '//' + (location.host || '(локальный файл)') + (isInsecurePage() ? ' — открыта не по https, браузер может блокировать запросы' : ''));
+  push('w', 'Сервис: ' + SERV[svc] + '. Base URL: ' + (base || 'ПУСТО') + '. Ключ: ' + (key ? 'введён, ' + key.length + ' симв.' + (keyBad(key) ? ' — ЕСТЬ НЕДОПУСТИМЫЕ СИМВОЛЫ (не латиница/цифры)' : '') : 'не введён'));
+  if (key && keyBad(key)) push('bad', 'Ключ содержит русские буквы, многоточие или другие недопустимые символы — такой запрос браузер не отправит. Вставь ключ заново.');
+  let host = ''; try { host = new URL(base).origin; } catch (e) { }
+  const hosts = []; if (host) hosts.push(host); if (host !== 'https://openrouter.ai') hosts.push('https://openrouter.ai');
+  for (const h of hosts) {
+    const r = await probe(h + '/', { mode: 'no-cors' }, 9000);
+    push(r.ok ? 'ok' : 'bad', 'Связь с ' + h.replace('https://', '') + ': ' + (r.ok ? 'есть (' + r.ms + ' мс)' : r.timeout ? 'таймаут — хост не отвечает (сеть/оператор/VPN)' : 'нет — соединение не установилось (сеть, оператор, VPN или блокировщик)'));
+  }
+  if (!base) { push('bad', 'Base URL пуст — вставь адрес вида https://…/v1'); return; }
+  const net = r => r.timeout ? 'таймаут 12 с' : 'запрос не дошёл (Failed to fetch): сервер недоступен, адрес неверный (на неверный путь сервер отвечает без CORS-заголовков) или запрос заблокирован';
+  let r = await probe(base + '/models', {});
+  push(r.ok ? (r.status < 300 ? 'ok' : 'bad') : 'bad', 'GET ' + base + '/models без ключа: ' + (r.ok ? stText(r.status) : net(r)));
+  if (key && !keyBad(key)) {
+    r = await probe(base + '/models', { headers: { Authorization: 'Bearer ' + key } });
+    let extra = ''; if (r.ok && r.status === 200) { try { const j = await r.r.json(); extra = ', моделей: ' + normModels(j, svc).length; } catch (e) { } }
+    push(r.ok ? (r.status < 300 ? 'ok' : 'bad') : 'bad', 'GET /models с ключом: ' + (r.ok ? stText(r.status) + extra : net(r)));
+  }
+  const m = curModel(), url = base + '/chat/completions';
+  const hd = { 'Content-Type': 'application/json' }; if (key && !keyBad(key)) hd.Authorization = 'Bearer ' + key;
+  r = await probe(url, { method: 'POST', headers: hd, body: JSON.stringify({ model: m ? m.id : 'test', messages: [] }) });
+  push(r.ok ? (r.status === 400 || r.status === 422 || r.status === 401 || r.status < 300 ? 'ok' : 'bad') : 'bad', 'POST ' + url + ' (пустой тестовый запрос, без генерации): ' + (r.ok ? stText(r.status) : net(r)));
+  push('w', 'Если GET работает, а POST — нет, дело в пути/заголовках запроса. Если нет связи даже с хостом — блокирует сеть: попробуй другую сеть или VPN.');
+}
 
 /* ---------- старт ---------- */
 loadState(); renderChat(); renderBalance(); bindHandle(); bindViewport(); autosize();

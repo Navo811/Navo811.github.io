@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.5.0 -->
+<!-- chat-preview-ver: 0.5.1 -->
 <style>
 :root{--bg:#fff;--bg2:#f4f6f8;--bg3:#eaeef2;--text:#1b2430;--muted:#6b7684;--line:#e4e8ed;--teal:#3390EC;--teal-d:#1C7CD5;--teal-bg:#E7F3FD;--pink:#3390EC;--pink-bg:#E7F3FD;--green:#15803d;--green-bg:#dcfce7;--yel:#a16207;--yel-bg:#fef3c7;--red:#dc2626;--red-bg:#fee2e2;--r:16px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -50,12 +50,25 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .foot .fl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .foot .mn{color:var(--muted)}
 .cost{color:var(--green);font-weight:700}.cost.nop{color:var(--muted);font-weight:500}
-.foot .fb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.foot .fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding-right:6px}
 .cbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--text)}
 .cbtn:active{background:var(--bg2)}
 .cbtn svg{width:16px;height:16px}
-.cbtn.speaking{color:var(--red);border-color:#fca5a5}
-.cbtn.speaking .sq{width:12px;height:12px;background:var(--red);border-radius:2px;display:inline-block}
+.ibtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#6b7684;background:#fff;border:1px solid var(--line);flex:none}
+.ibtn:active{background:var(--bg2)}
+.ibtn svg{width:18px;height:18px}
+.ibtn.speaking{color:var(--red);border-color:#fca5a5;background:var(--red-bg)}
+.ibtn.ok{color:var(--green);border-color:#86efac;background:var(--green-bg)}
+.ibtn.on.like{color:#16a34a;border-color:#86efac;background:#f0fdf4}
+.ibtn.on.dislike{color:#dc2626;border-color:#fca5a5;background:var(--red-bg)}
+.ibtn.btn-speed{font-size:11px;font-weight:800;letter-spacing:-.2px;color:var(--text)}
+.ibtn.hide{display:none!important}
+.ubox{display:flex;flex-direction:column;align-items:flex-end;max-width:88%}
+.ubox .bub{max-width:100%}
+.ucopy{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);margin-top:2px;flex:none}
+.ucopy:active{background:var(--bg2)}
+.ucopy svg{width:16px;height:16px}
+.ucopy.ok{color:var(--green)}
 .err{background:var(--red-bg);color:#7f1d1d;border:1px solid #fecaca;border-radius:14px;padding:10px 14px;font-size:14px}
 .err small{display:block;margin-top:4px;color:#991b1b;opacity:.8;word-break:break-word;white-space:pre-wrap}
 .err .eb{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
@@ -71,7 +84,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .bar{height:2px;background:var(--bg3);border-radius:1px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:1px;transition:width .3s}
 .bar i.warn{background:#d9a406}.bar i.full{background:var(--red)}
-#ctxHint{font-size:11px;color:var(--muted);padding:3px 2px 6px;display:flex;justify-content:space-between;gap:8px;line-height:1.2}
+#ctxHint{font-size:11px;color:var(--muted);padding:3px 12px 6px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.2}
+#ctxL{order:2;text-align:right}
+#ctxR{order:1}
 .composer{display:flex;flex-direction:column;align-items:stretch;gap:0;background:transparent;padding:0}
 .handle{display:flex;align-items:center;justify-content:center;height:22px;width:100%;flex:none;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none}
 .handle:before{content:"";width:36px;height:4px;border-radius:2px;background:#C5CDD6}
@@ -92,19 +107,15 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .mic.on{color:#fff;background:var(--red);animation:pl 1.2s infinite}
 @keyframes pl{50%{opacity:.6}}
 .send{width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(51,144,236,.35)}
-.send:active{background:var(--teal-d)}.send.stop{background:var(--red)}.send:disabled{opacity:.5}
+.send:active{background:var(--teal-d)}.send.stop{background:var(--red);box-shadow:0 2px 6px rgba(220,38,38,.3)}
+.send.off{background:#E8ECF0;color:#98A2AE;box-shadow:none}.send.off:active{background:#E8ECF0}
+.send:disabled{opacity:1}
 .recbar{display:none;align-items:center;gap:8px;flex:1;min-width:0;min-height:42px}
 .composer.rec .recbar{display:flex}
-.composer.rec #btnPlus,.composer.rec .mainbtn,.composer.rec #btnMic2{display:none!important}
-.mainbtn{position:relative;width:42px;height:42px;flex:none}
-.mainbtn>button{position:absolute;inset:0;width:42px;height:42px}
-.micb{display:none;border-radius:50%;background:var(--teal);color:#fff;place-items:center;box-shadow:0 2px 6px rgba(51,144,236,.35)}
-.micb:active{background:var(--teal-d)}
-.composer:not(.no-mic):not(.has-text):not(.busy) .micb{display:grid}
-.composer:not(.no-mic):not(.has-text):not(.busy) .mainbtn .send{display:none}
-.mic2{display:none;width:40px;height:40px;border-radius:50%;place-items:center;color:var(--muted);flex:none;margin-right:2px}
+.composer.rec #btnPlus,.composer.rec #btnMic,.composer.rec #btnSend{display:none!important}
+.mic2{width:40px;height:40px;border-radius:50%;display:none;place-items:center;color:var(--muted);flex:none;margin-right:2px}
+.composer:not(.no-mic):not(.rec) .mic2{display:grid}
 .mic2:active{background:var(--bg2)}
-.composer.has-text:not(.no-mic):not(.busy):not(.rec) .mic2{display:grid}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 2px 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{position:relative;flex:none;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
@@ -123,7 +134,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .spin.s2{margin:0;flex:none;width:28px;height:28px}
 @keyframes rot{to{transform:rotate(360deg)}}
 .asheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:0 8px calc(14px + var(--sab));box-shadow:0 -6px 30px rgba(0,0,0,.18);touch-action:none;animation:up .22s ease-out}
-.agrab{display:flex;justify-content:center;padding:10px 0 8px}.agrab i{width:40px;height:4px;border-radius:2px;background:#C5CDD6}
+.agrab{display:flex;justify-content:center;padding:12px 0 8px;touch-action:none;cursor:grab;flex:none;-webkit-user-select:none;user-select:none}.agrab i{width:40px;height:4px;border-radius:2px;background:#C5CDD6;pointer-events:none}
 .aitem{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:6px 10px;border-radius:14px;text-align:left}
 .aitem:active{background:var(--bg2)}
 .aic{width:44px;height:44px;border-radius:50%;background:var(--teal-bg);color:var(--teal);display:grid;place-items:center;flex:none}
@@ -171,7 +182,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .btn-new:active{background:var(--teal-d)}
 .btn-set{margin:0 14px 8px;padding:10px 14px;min-height:56px;border-radius:14px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;justify-content:center;background:var(--bg2)}
 .btn-set b{font-size:15px}.btn-set span{font-size:12px;color:var(--teal-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dl{flex:1;overflow-y:auto;padding:0 8px 8px}
+.dl{flex:0 1 auto;min-height:0;overflow-y:auto;padding:0 8px 4px}
 .sec{font-size:12px;letter-spacing:1.2px;font-weight:700;color:var(--muted);padding:12px 8px 4px}
 .hint{font-size:12px;color:var(--muted);padding:2px 8px 8px}
 .ci{display:flex;align-items:center;gap:4px;padding:8px 4px 8px 12px;border-radius:12px;min-height:60px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -183,6 +194,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ci .ib{width:40px;height:40px}
 .pin{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px;color:var(--teal)}
 .panel{position:absolute;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;padding-top:var(--sat)}
+.panel.sheetish{top:8px;padding-top:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);overflow:hidden}
 .panel.show{display:flex;animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:.3}}
 .ph{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);min-height:58px}
@@ -260,7 +272,7 @@ textarea.in{min-height:96px;resize:vertical}
 .bal .bs{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bal .br{color:var(--teal-d)}.bal .br svg{width:20px;height:20px}
 .bal.load .br svg{animation:rot .9s linear infinite}
-.mrows{padding:4px 8px 4px}
+.mrows{flex:none;margin-top:2px;padding:2px 8px calc(10px + var(--sab))}
 .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 10px;border-radius:12px;text-align:left;font-size:16px;font-weight:600;color:var(--text)}
 .mrow:active{background:var(--bg2)}
 .mrow svg{color:var(--teal)}
@@ -326,20 +338,20 @@ textarea.in{min-height:96px;resize:vertical}
     <div class="recbar" id="recBar"><span class="rec-dot"></span><span class="rec-time" id="recTime">0:00,00</span><button type="button" class="rec-cancel" id="btnRecCancel">Отмена</button></div>
     <span class="spacer"></span>
     <button type="button" class="eq" id="eq" aria-label="Остановить запись и оставить текст"><span><i></i><i></i><i></i></span></button>
-    <button type="button" class="mic2" id="btnMic2" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <div class="mainbtn"><button type="button" class="micb" id="btnMic" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send" id="btnSend" aria-label="Отправить"></button></div>
+    <button type="button" class="mic2" id="btnMic" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="send off" id="btnSend" aria-label="Отправить" disabled></button>
    </div>
   </div>
  </footer>
 </div>
  <div class="ov" id="ovDrawer"><div class="scrim" data-close="ovDrawer"></div><aside class="drawer">
    <div class="dh"><div class="prof"><button class="ava" id="profAva" aria-label="Фото профиля"></button><button class="login" id="profLogin" aria-label="Изменить логин"><b id="profName">Гость</b><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg></button><button class="ib" data-close="ovDrawer" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="bal" id="bal" aria-label="Обновить баланс"></button></div>
-   <div class="mrows"><button class="mrow" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button><button class="mrow" id="btnTopup"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg><span>Пополнить</span></button></div>
    <button class="btn-new" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>НОВЫЙ ЧАТ</button>
    <div class="dl" id="chatList"></div>
+   <div class="mrows"><button class="mrow" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button><button class="mrow" id="btnTopup"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg><span>Пополнить</span></button></div>
  </aside></div>
  <div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки</h2><button class="svcbtn" id="btnSvc">Сервис</button></div><div class="pb st" id="stBody"></div></div>
- <div class="panel" id="pnPicker" style="z-index:35"><div class="ph"><button class="ib" data-close="pnPicker" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pkTitle">Выбор модели</h2></div><div class="pb" id="pkBody"></div></div>
+ <div class="panel sheetish" id="pnPicker" style="z-index:35"><div class="agrab" aria-hidden="true"><i></i></div><div class="ph"><button class="ib" data-close="pnPicker" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pkTitle">Выбор модели</h2></div><div class="pb" id="pkBody"></div></div>
  <div class="ov top2" id="ovAttach"><div class="scrim" data-close="ovAttach"></div><div class="asheet" id="aSheet"><div class="agrab"><i></i></div><button class="aitem" data-pick="photo"><span class="aic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="atx"><b>Сделать фото</b><small>Камера телефона</small></span></button><button class="aitem" data-pick="video"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="atx"><b>Снять видео</b><small>Кадры каждые 2–3 с, без звука</small></span></button><button class="aitem" data-pick="gallery"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></span><span class="atx"><b>Фото и видео из галереи</b><small>Можно выбрать несколько</small></span></button><button class="aitem" data-pick="file"><span class="aic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/></svg></span><span class="atx"><b>Файл</b><small>PDF, Word, Excel, csv, txt, код</small></span></button><button class="aitem" data-pick="paste"><span class="aic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></span><span class="atx"><b>Вставить из буфера</b><small>Текст, который ты скопировал</small></span></button></div></div>
  <div class="ov top2" id="ovSheet"><div class="scrim" data-close="ovSheet"></div><div class="sheet" id="sheet"></div></div>
  <div class="ov top2" id="ovModal"><div class="scrim"></div><div class="modal" id="modal"></div></div>
@@ -462,8 +474,8 @@ function renderMd(src) {
 }
 function cleanForSpeech(md) {
   return String(md || '')
-    .replace(/```[\s\S]*?(```|$)/g, ' ')
-    .replace(/`([^`]*)`/g, '$1')
+    .replace(/```[\s\S]*?(```|$)/g, ' код ')
+    .replace(/`([^`\n]+)`/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s{0,3}#{1,6}\s+/gm, '')
     .replace(/^\s*[-*•]\s+/gm, '')
@@ -471,7 +483,21 @@ function cleanForSpeech(md) {
     .replace(/^\s*\|?[\s:|-]+\|?\s*$/gm, ' ')
     .replace(/\|/g, ', ')
     .replace(/\*\*|__|\*|~~|_(?=\S)/g, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\b(Копировать|Скопировано|Озвучить|Скачать|Закрыть|Повторить|ТЕКСТ)\b/gi, ' ')
     .replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+}
+function speechTextOf(m, row) {
+  const bub = row && row.querySelector('.bub.md');
+  if (bub) {
+    const c = bub.cloneNode(true);
+    Array.from(c.querySelectorAll('.code, button, .ch, .cdot')).forEach(el => {
+      if (el.classList && el.classList.contains('code')) el.replaceWith(document.createTextNode(' код '));
+      else el.remove();
+    });
+    return cleanForSpeech(c.innerText || c.textContent || '');
+  }
+  return cleanForSpeech(m && m.content);
 }
 function splitSpeech(text, max) {
   max = max || 180;
@@ -642,7 +668,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.5.0';
+const APP_VER = '0.5.1';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -755,7 +781,10 @@ const ICON = {
   file: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/></svg>',
   img: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>',
   key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></svg>',
-  play: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>'
+  play: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
+  regen: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>',
+  like: '<svg viewBox="0 0 24 24"><path d="M7 21H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3zM10 11l1.3-5.6A2 2 0 0 1 13.2 4h.3a1.7 1.7 0 0 1 1.7 2l-.8 5h5.1a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 18.5 21H10V11z"/></svg>',
+  dislike: '<svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3zM10 13l1.3 5.6A2 2 0 0 0 13.2 20h.3a1.7 1.7 0 0 0 1.7-2l-.8-5h5.1a2 2 0 0 0 2-2.3l-1.1-6A2 2 0 0 0 18.5 3H10v10z"/></svg>'
 };
 let toastT;
 function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600); }
@@ -771,14 +800,26 @@ function copyText(text) {
   return fb();
 }
 function flashOk(btn, okText) {
-  const old = btn.innerHTML; btn.classList.add('ok'); btn.innerHTML = ICON.check + '<span>' + okText + '</span>';
+  const old = btn.innerHTML; btn.classList.add('ok');
+  btn.innerHTML = (btn.classList.contains('ibtn') || btn.classList.contains('ucopy') || !okText) ? ICON.check : (ICON.check + '<span>' + okText + '</span>');
   setTimeout(() => { btn.classList.remove('ok'); btn.innerHTML = old; }, 1000);
 }
 /* стек оверлеев + кнопка «Назад» на Android */
 const stack = [];
 let histOK = true;
+function resetSheetPos(node) {
+  if (!node) return;
+  node.style.transform = ''; node.style.transition = ''; node.style.animation = '';
+}
+function sheetEl(ov) {
+  if (!ov) return null;
+  if (ov.classList.contains('asheet') || ov.classList.contains('bsheet') || ov.classList.contains('sheet') || ov.classList.contains('sheetish')) return ov;
+  return ov.querySelector('.asheet, .bsheet, .sheet, .sheetish');
+}
 function openOv(id) {
-  const el = document.getElementById(id); el.classList.add('show');
+  const el = document.getElementById(id);
+  resetSheetPos(sheetEl(el) || (el && el.classList.contains('panel') ? el : null));
+  el.classList.add('show');
   if (stack[stack.length - 1] !== id) stack.push(id);
   try { history.pushState({ ov: id }, ''); } catch (e) { histOK = false; }
 }
@@ -804,9 +845,41 @@ function dialog(o) {
     if (inp) inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value); };
   });
 }
+function bindSheetDrag(sheet, ovId) {
+  if (!sheet || sheet.dataset.dragBound) return;
+  sheet.dataset.dragBound = '1';
+  let d = null;
+  const onGrab = e => e.target.closest('.agrab');
+  sheet.addEventListener('pointerdown', e => {
+    if (!onGrab(e)) return;
+    if (e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    d = { id: e.pointerId, y: e.clientY, dy: 0, t: Date.now() };
+    try { sheet.setPointerCapture(e.pointerId); } catch (_) { }
+    sheet.style.animation = 'none';
+    sheet.style.transition = 'none';
+  });
+  sheet.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.dy = Math.max(0, e.clientY - d.y);
+    sheet.style.transform = 'translateY(' + d.dy + 'px)';
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const x = d; d = null;
+    const fast = (Date.now() - x.t) < 350 && x.dy > 40;
+    const go = x.dy > 90 || fast;
+    sheet.style.transition = 'transform .2s ease';
+    const reset = () => resetSheetPos(sheet);
+    if (go) { sheet.style.transform = 'translateY(110%)'; setTimeout(() => { closeOv(ovId); reset(); }, 200); }
+    else { sheet.style.transform = ''; setTimeout(reset, 220); }
+  };
+  sheet.addEventListener('pointerup', end);
+  sheet.addEventListener('pointercancel', end);
+}
 function sheet(title, items) {
   const s = $('#sheet');
-  s.innerHTML = '<h4>' + esc(title) + '</h4>' + items.map((it, i) => '<button data-i="' + i + '" class="' + (it.cls || '') + '">' + (it.icon || '') + '<span>' + esc(it.label) + '</span></button>').join('');
+  s.innerHTML = '<div class="agrab" aria-hidden="true"><i></i></div><h4>' + esc(title) + '</h4>' + items.map((it, i) => '<button data-i="' + i + '" class="' + (it.cls || '') + '">' + (it.icon || '') + '<span>' + esc(it.label) + '</span></button>').join('');
   s.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; closeOv('ovSheet'); items[+b.dataset.i].fn(); };
   openOv('ovSheet');
 }
@@ -998,16 +1071,24 @@ function addSpent(rub) { if (rub) { S.spent[S.service] = (S.spent[S.service] || 
 
 /* ---------- чат: рендер ---------- */
 const msgsEl = $('#msgs'), inp = $('#inp'), btnSend = $('#btnSend');
+function ibtn(act, icon, label, cls) {
+  return '<button type="button" class="ibtn' + (cls || '') + '" data-act="' + act + '" aria-label="' + label + '">' + icon + '</button>';
+}
 function footHtml(m) {
   const cost = m.cost === null || m.cost === undefined ? '<span class="cost nop">цена не задана</span>' : '<span class="cost">+' + (m.approx ? '~' : '') + fmtRub(m.cost) + '\u00a0₽</span>';
+  const on = speaking === m.id;
   return '<div class="foot"><div class="fl"><span class="mn">' + esc(m.model || '') + '</span>' + cost + '</div><div class="fb">' +
-    '<button class="cbtn btn-tts" data-act="tts">' + ICON.speak + '<span>Озвучить</span></button>' +
-    '<button class="cbtn btn-speed" data-act="speed">x' + S.tts.rate + '</button>' +
-    '<button class="cbtn" data-act="copymsg">' + ICON.copy + '<span>Копировать</span></button></div></div>';
+    ibtn('tts', on ? ICON.stop : ICON.speak, on ? 'Стоп' : 'Озвучить', ' btn-tts' + (on ? ' speaking' : '')) +
+    '<button type="button" class="ibtn btn-speed' + (on ? '' : ' hide') + '" data-act="speed" aria-label="Скорость">x' + S.tts.rate + '</button>' +
+    ibtn('copymsg', ICON.copy, 'Копировать') +
+    ibtn('regen', ICON.regen, 'Другой ответ') +
+    ibtn('like', ICON.like, 'Нравится', ' like' + (m.vote === 'up' ? ' on' : '')) +
+    ibtn('dislike', ICON.dislike, 'Не нравится', ' dislike' + (m.vote === 'down' ? ' on' : '')) +
+    '</div></div>';
 }
 function msgEl(m) {
   const row = document.createElement('div'); row.dataset.id = m.id;
-  if (m.role === 'user') { row.className = 'row u'; row.innerHTML = '<div class="bub">' + attHtml(m) + esc(m.show !== undefined ? m.show : m.content) + '</div>'; }
+  if (m.role === 'user') { row.className = 'row u'; row.innerHTML = '<div class="ubox"><div class="bub">' + attHtml(m) + esc(m.show !== undefined ? m.show : m.content) + '</div><button type="button" class="ucopy" data-act="copymsg" aria-label="Копировать">' + ICON.copy + '</button></div>'; }
   else if (m.role === 'error') {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
@@ -1308,6 +1389,17 @@ function retryLast() {
   if (!c.messages.length || c.messages[c.messages.length - 1].role !== 'user') { renderChat(); return; }
   if (needSetup()) return; renderChat(); generate(c);
 }
+function regenMsg(m) {
+  if (gen) { toast('Дождись окончания ответа'); return; }
+  const c = chat();
+  const i = c.messages.findIndex(x => x.id === m.id);
+  if (i < 0) return;
+  if (speaking) stopSpeech();
+  c.messages = c.messages.slice(0, i).filter(x => x.role !== 'error');
+  if (!c.messages.length || c.messages[c.messages.length - 1].role !== 'user') { renderChat(); return; }
+  if (needSetup()) return;
+  renderChat(); generate(c);
+}
 
 /* ---------- озвучка ---------- */
 let voices = [], speaking = null, ttsTok = 0; const keep = [];
@@ -1329,23 +1421,30 @@ function speakChunks(chunks, id) {
   const next = i => {
     if (tok !== ttsTok) return;
     if (i >= chunks.length) { speaking = null; updateTtsUI(); return; }
-    const u = new SpeechSynthesisUtterance(chunks[i]); const v = pickVoice();
-    if (v) u.voice = v; u.lang = v ? v.lang : 'ru-RU';
+    const u = new SpeechSynthesisUtterance();
+    u.text = chunks[i];
+    u.lang = 'ru-RU';
     u.rate = S.tts.rate; u.pitch = S.tts.pitch;
+    const v = pickVoice(); if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
     u.onend = () => { const k = keep.indexOf(u); if (k >= 0) keep.splice(k, 1); next(i + 1); };
     u.onerror = e => { if (tok !== ttsTok) return; if (e && (e.error === 'canceled' || e.error === 'interrupted')) return; if (++fails > 2) { speaking = null; updateTtsUI(); toast('Не удалось озвучить: проверь системный голос'); return; } next(i + 1); };
     keep.push(u); speechSynthesis.speak(u);
   };
   next(0);
 }
-function toggleSpeakMsg(m) { if (speaking === m.id) { stopSpeech(); return; } speakChunks(splitSpeech(cleanForSpeech(m.content)), m.id); }
+function toggleSpeakMsg(m, row) { if (speaking === m.id) { stopSpeech(); return; } speakChunks(splitSpeech(speechTextOf(m, row)), m.id); }
 function updateTtsUI() {
   $$('.btn-tts').forEach(b => {
     const row = b.closest('[data-id]'), on = row && row.dataset.id === speaking;
     b.classList.toggle('speaking', !!on);
-    b.innerHTML = on ? '<i class="sq"></i><span>Стоп</span>' : ICON.speak + '<span>Озвучить</span>';
+    b.innerHTML = on ? ICON.stop : ICON.speak;
+    b.setAttribute('aria-label', on ? 'Стоп' : 'Озвучить');
   });
-  $$('.btn-speed').forEach(b => b.textContent = 'x' + S.tts.rate);
+  $$('.btn-speed').forEach(b => {
+    const row = b.closest('[data-id]'), on = row && row.dataset.id === speaking;
+    b.textContent = 'x' + S.tts.rate;
+    b.classList.toggle('hide', !on);
+  });
 }
 const RATES = [1, 1.5, 2];
 function cycleRate() { S.tts.rate = RATES[(RATES.indexOf(S.tts.rate) + 1) % RATES.length]; save(); updateTtsUI(); const s = $('#stRate'); if (s) segSet(s, String(S.tts.rate)); }
@@ -1357,7 +1456,9 @@ msgsEl.addEventListener('click', e => {
   const m = row && chat().messages.find(x => x.id === row.dataset.id);
   if (act === 'copycode') { const box = b.closest('.code'), t = box.querySelector('code').textContent; copyText(t).then(() => { markCopied(t); const cl = box.querySelector('.cl'); if (cl && !cl.querySelector('.cdot')) cl.insertAdjacentHTML('beforeend', '<i class="cdot" title="Уже копировал"></i>'); flashOk(b, 'Скопировано'); }).catch(() => toast('Не удалось скопировать')); }
   else if (act === 'copymsg' && m) copyText(m.content).then(() => flashOk(b, 'Скопировано')).catch(() => toast('Не удалось скопировать'));
-  else if (act === 'tts' && m) toggleSpeakMsg(m);
+  else if (act === 'tts' && m) toggleSpeakMsg(m, row);
+  else if (act === 'regen' && m) regenMsg(m);
+  else if ((act === 'like' || act === 'dislike') && m) { const v = act === 'like' ? 'up' : 'down'; m.vote = m.vote === v ? '' : v; save(); const like = row.querySelector('[data-act=like]'), dis = row.querySelector('[data-act=dislike]'); if (like) like.classList.toggle('on', m.vote === 'up'); if (dis) dis.classList.toggle('on', m.vote === 'down'); }
   else if (act === 'speed') cycleRate();
   else if (act === 'retry') retryLast();
   else if (act === 'gosettings') openService();
@@ -1396,7 +1497,7 @@ async function refreshBalance() {
 function renderBalance() {
   const el = $('#bal'); if (!el) return;
   let v = '—', sub = '';
-  if (bal.state === 'ok') { v = fmtRub(bal.rub) + '\u00a0₽'; sub = 'МиксМедиа · $' + bal.usd.toFixed(2).replace('.', ','); }
+  if (bal.state === 'ok') { v = fmtRub(bal.rub) + '\u00a0₽'; sub = 'потрачено $' + bal.usd.toFixed(2).replace('.', ','); }
   else if (bal.state === 'err') sub = bal.err;
   else sub = 'загружаю…';
   if (bal.loading && bal.state !== 'ok') sub = 'обновляю…';
@@ -1527,7 +1628,7 @@ btnSend.onclick = send;
 (function () {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('#btnMic');
   if (!SR) return;
-  $('#composer').classList.remove('no-mic'); const b2 = $('#btnMic2');
+  $('#composer').classList.remove('no-mic');
   const composer = $('#composer'), eq = $('#eq'), recTime = $('#recTime');
   const ph = inp.getAttribute('placeholder') || 'Напиши сообщение…';
   let rec = null, base = '', t0 = 0, tick = null, finishing = false, cancelled = false;
@@ -1599,7 +1700,7 @@ btnSend.onclick = send;
     try { rec.start(); } catch (e) { rec = null; clearTick(); setListening(false); toast(isInsecurePage() ? 'Не удалось запустить микрофон: открой прототип по https-ссылке, не из файла.' : 'Не удалось запустить микрофон'); }
   }
   const togMic = () => { if (rec) stopRec(true); else startRec(); };
-  b.onclick = togMic; b2.onclick = togMic;
+  b.onclick = togMic;
   eq.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); if (rec) stopRec(true); });
   $('#btnRecCancel').onclick = () => { if (rec) stopRec(false); else setListening(false); };
 })();
@@ -1705,7 +1806,7 @@ function openTts() {
 $('#ttsSheet').addEventListener('click', e => {
   const t = e.target;
   const rb = t.closest('#stRate button'); if (rb) { S.tts.rate = +rb.dataset.v; segSet($('#stRate'), rb.dataset.v); save(); updateTtsUI(); return; }
-  if (t.closest('#btnVoiceTest')) { const sel = $('#fVoice'); if (sel.value) { S.tts.voice = sel.value; save(); } speakChunks(['Привет! Так звучит выбранный голос.'], '__test'); return; }
+  if (t.closest('#btnVoiceTest')) { const sel = $('#fVoice'); if (sel.value) { S.tts.voice = sel.value; save(); } speakChunks(['Проверка голоса. Один, два, три.'], '__test'); return; }
 });
 $('#ttsSheet').addEventListener('change', e => {
   if (e.target.id === 'fVoice') { S.tts.voice = e.target.value; save(); }
@@ -1946,26 +2047,15 @@ function contentFor(m, vis) {
 var sendBusy = false;
 function updateSendState() {
   const c = $('#composer'); if (!c) return;
-  c.classList.toggle('has-text', !!(inp.value.trim() || pending.length)); c.classList.toggle('busy', sendBusy);
+  const has = !!(inp.value.trim() || pending.length);
+  c.classList.toggle('has-text', has); c.classList.toggle('busy', sendBusy);
+  if (sendBusy) { btnSend.classList.remove('off'); btnSend.disabled = false; }
+  else { btnSend.classList.toggle('off', !has); btnSend.disabled = !has; }
 }
 /* лист «Добавить» */
 (function () {
-  const sh = $('#aSheet'); let d = null;
-  sh.addEventListener('pointerdown', e => { d = { id: e.pointerId, y: e.clientY, dy: 0, t: Date.now(), on: false }; });
-  sh.addEventListener('pointermove', e => {
-    if (!d || e.pointerId !== d.id) return; const dy = e.clientY - d.y;
-    if (!d.on) { if (dy > 8) { d.on = true; try { sh.setPointerCapture(d.id); } catch (_) { } sh.style.animation = 'none'; sh.style.transition = 'none'; } else return; }
-    d.dy = Math.max(0, dy); sh.style.transform = 'translateY(' + d.dy + 'px)';
-  });
-  const end = e => {
-    if (!d || e.pointerId !== d.id) return; const x = d; d = null; if (!x.on) return;
-    sh.style.transition = 'transform .18s ease';
-    const fast = (Date.now() - x.t) < 350 && x.dy > 40;
-    const reset = () => { sh.style.transform = ''; sh.style.transition = ''; sh.style.animation = ''; };
-    if (x.dy > 90 || fast) { sh.style.transform = 'translateY(100%)'; setTimeout(() => { closeOv('ovAttach'); reset(); }, 180); }
-    else { sh.style.transform = ''; setTimeout(reset, 200); }
-  };
-  sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
+  const sh = $('#aSheet');
+  bindSheetDrag(sh, 'ovAttach');
   sh.addEventListener('click', e => {
     const it = e.target.closest('[data-pick]'); if (!it) return; closeOv('ovAttach');
     const p = it.dataset.pick;
@@ -2172,6 +2262,10 @@ async function runDiag() {
 
 /* ---------- старт ---------- */
 loadState(); renderChat(); renderProf(); renderBalance(); bindHandle(); bindViewport(); autosize();
+bindSheetDrag($('#svcSheet'), 'ovService');
+bindSheetDrag($('#ttsSheet'), 'ovTts');
+bindSheetDrag($('#sheet'), 'ovSheet');
+bindSheetDrag($('#pnPicker'), 'pnPicker');
 if (!lsOK) setTimeout(() => toast('Память браузера недоступна: чаты не сохранятся. Открой файл через https или в Chrome', 6000), 500);
 if (isInsecurePage()) { const bar = $('#insecure'); if (bar) bar.classList.remove('hide'); }
 if (!apiKey()) setTimeout(showWelcome, 350);

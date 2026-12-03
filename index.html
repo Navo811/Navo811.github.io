@@ -358,7 +358,7 @@ textarea.in{min-height:96px;resize:vertical}
 // ==PURE-START==
 const BUDGETS = { short: 4000, normal: 16000, long: 48000 };
 function est(t) { return Math.ceil(String(t || '').length / 3); }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c])); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '\x26amp;', '<': '\x26lt;', '>': '\x26gt;', '"': '\x26quot;', "'": '\x26#39;' }[c])); }
 function costUsd(pin, pout, tin, tout) { return ((tin || 0) * pin + (tout || 0) * pout) / 1e6; }
 function avgRub(pin, pout, rate) { return costUsd(pin, pout, 2000, 500) * rate; }
 function tagOf(rub) { if (rub === null || rub === undefined || isNaN(rub)) return 'none'; if (rub <= 0) return 'free'; if (rub < 0.3) return 'cheap'; if (rub <= 1.5) return 'mid'; return 'high'; }
@@ -567,7 +567,7 @@ async function zipRead(d, ent) {
 async function zipStr(d, L, name) { const e = L[name]; if (!e) return null; return new TextDecoder().decode(await zipRead(d, e)); }
 function xmlDec(s) {
   return s.replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n))
-    .replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, "'").replace(/&/g, '&');
+    .replace(/\x26lt;/g, '<').replace(/\x26gt;/g, '>').replace(/\x26quot;/g, '"').replace(/\x26apos;/g, "'").replace(/\x26amp;/g, '&');
 }
 function xAttr(tag, n) { const m = tag.match(new RegExp('(?:^|[\\s<])' + n + '="([^"]*)"')); return m ? xmlDec(m[1]) : ''; }
 async function docxToText(d) {
@@ -999,7 +999,7 @@ function addSpent(rub) { if (rub) { S.spent[S.service] = (S.spent[S.service] || 
 /* ---------- чат: рендер ---------- */
 const msgsEl = $('#msgs'), inp = $('#inp'), btnSend = $('#btnSend');
 function footHtml(m) {
-  const cost = m.cost === null || m.cost === undefined ? '<span class="cost nop">цена не задана</span>' : '<span class="cost">+' + (m.approx ? '~' : '') + fmtRub(m.cost) + '&nbsp;₽</span>';
+  const cost = m.cost === null || m.cost === undefined ? '<span class="cost nop">цена не задана</span>' : '<span class="cost">+' + (m.approx ? '~' : '') + fmtRub(m.cost) + '\u00a0₽</span>';
   return '<div class="foot"><div class="fl"><span class="mn">' + esc(m.model || '') + '</span>' + cost + '</div><div class="fb">' +
     '<button class="cbtn btn-tts" data-act="tts">' + ICON.speak + '<span>Озвучить</span></button>' +
     '<button class="cbtn btn-speed" data-act="speed">x' + S.tts.rate + '</button>' +

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src blob: https://cdn.jsdelivr.net https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob: https://mixmedia.tech; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src blob: https://cdn.jsdelivr.net https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.6.3 -->
+<!-- chat-preview-ver: 0.6.4 -->
 <!-- CSP 0.5.8: connect-src keeps https: so a confirmed custom HTTPS API host still works; official MixMedia and the two CDNs are named first. Custom HTTP is rejected in JS. -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
@@ -418,6 +418,66 @@ html.kb{--sab:0px}
 .vtr{margin:0 0 6px;font-size:13px;color:var(--muted)}.vtr summary{cursor:pointer;font-weight:700;color:#6d28d9}.vtr p{margin:6px 0 0;white-space:pre-wrap}
 .modal .acts.col{flex-direction:column;align-items:stretch}.modal .acts.col button{width:100%}
 @media (min-width:520px){#app{height:min(var(--app-h,100dvh),900px);margin-top:max(0px,calc((100dvh - 900px)/2));border-radius:0}}
+
+/* 0.6.4: «Создать изображение» */
+#pnImage .pb.ig{padding:2px 16px 18px}
+.igsub{margin:6px 2px 4px;color:var(--muted);font-size:14px}
+.igl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 2px 8px;font-size:14px;font-weight:600}
+.igl.hh{margin-top:24px}.igc{color:var(--muted);font-weight:500;font-size:13px;flex:none}.igreq{color:var(--red)}
+.ign{margin:6px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.35}.ign.c{text-align:center;margin:10px 0 2px}
+.igmodel{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);text-align:left}
+.igmi{width:36px;height:36px;border-radius:10px;background:var(--teal-bg);color:var(--teal);display:grid;place-items:center;flex:none}.igmi svg{width:20px;height:20px}
+.igmn{flex:1;min-width:0;font-weight:700;font-size:15px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.igbadge{font-size:10.5px;font-weight:700;letter-spacing:.3px;color:var(--teal-d);background:var(--teal-bg);border-radius:6px;padding:2px 6px;text-transform:uppercase}
+.igmp{flex:none;text-align:right;font-weight:700;font-size:14px;color:var(--text);display:flex;flex-direction:column;line-height:1.2}.igmp small{font-weight:500;color:var(--muted);font-size:11.5px}
+.igch{flex:none;color:var(--muted)}.igch svg{width:18px;height:18px}
+.igdesc{margin:6px 2px 0;font-size:13px;color:var(--muted);line-height:1.35}.igerr{color:var(--red)}
+.iglink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:44px;border-radius:12px;background:var(--bg2);color:var(--teal-d);font-weight:600;font-size:14px}
+.iglink svg{width:18px;height:18px}.iglink.in{display:inline-flex;width:auto;min-height:32px;margin:0;padding:0 10px;background:none;flex:none}
+.igdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:118px;border:2px dashed #b9d7f5;border-radius:14px;background:#f7fbff;color:var(--text)}
+.igdrop svg{width:26px;height:26px;color:var(--teal)}.igdrop b{font-size:14.5px}.igdrop small{font-size:12px;color:var(--muted)}
+.igdrop.off{border-color:var(--line);background:var(--bg2);opacity:.85}.igdrop.off svg{color:var(--muted)}
+.igthumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.igth{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--bg3)}.igth img{width:100%;height:100%;object-fit:cover;display:block}
+.igth.add{border:2px dashed #b9d7f5;background:#f7fbff;color:var(--teal);font-size:28px;font-weight:300}
+.igrm{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}.igrm svg{width:14px;height:14px}
+.igta{width:100%;min-height:104px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px;font:inherit;font-size:15px;color:var(--text);line-height:1.4}
+.igta:focus{outline:none;border-color:var(--teal);background:#fff}
+.iggrid{display:grid;gap:8px}.iggrid.g3{grid-template-columns:repeat(3,1fr)}.iggrid.g4{grid-template-columns:repeat(4,1fr)}
+.igopt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--text)}
+.igopt.sm{min-height:46px}.igopt b{font-size:14px}.igopt small{font-size:11.5px;color:var(--muted);line-height:1.15;text-align:center}
+.igopt.sel{border:2px solid #3390EC;background:var(--teal-bg);padding:7px 3px;box-shadow:0 0 0 3px rgba(51,144,236,.15)}.igopt.sel small{color:var(--teal-d)}
+.igar{display:block;border:2px solid currentColor;border-radius:3px;color:var(--muted);margin-bottom:2px}.igopt.sel .igar{color:var(--teal)}
+.igar.auto{width:20px;height:20px;border:none;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center}
+.igbar{flex:none;padding:10px 16px calc(10px + var(--sab));border-top:1px solid var(--line);background:var(--bg)}
+.iggo{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--teal);color:#fff;font-size:16px;font-weight:700}
+.iggo:disabled{opacity:.6}.iggo:active{background:var(--teal-d)}
+.ighint{display:none;text-align:center;color:var(--red);font-size:13px;font-weight:600;margin-top:6px}.ighint.show{display:block}
+.ighint.shake{animation:igsh .35s}@keyframes igsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.igent{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:#fff}
+.igeh{display:flex;align-items:flex-start;gap:6px}.igep{flex:1;min-width:0;font-size:14px;line-height:1.35;word-break:break-word}
+.igem{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.igitems{display:grid;gap:8px;grid-template-columns:1fr}.igitems.n2{grid-template-columns:1fr 1fr}
+.igres{position:relative;border-radius:12px;overflow:hidden;background:var(--bg3);display:flex;align-items:center;justify-content:center;max-height:70vh}
+.igres span{padding:10px;font-size:12.5px;text-align:center;color:var(--muted);line-height:1.35}
+.igres.bad{background:var(--red-bg)}.igres.bad span{color:var(--red)}
+.igres.wait{flex-direction:column;gap:8px}.igspin{width:28px;height:28px;border:3px solid #b9d7f5;border-top-color:var(--teal);border-radius:50%;animation:rot .9s linear infinite}
+.igimgb{display:block;width:100%;height:100%;padding:0}.igimgb img{width:100%;height:100%;object-fit:cover;display:block}
+.igacts{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
+.igacts button{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}.igacts svg{width:18px;height:18px}
+.igs{max-height:calc(100% - 40px - var(--sat))}
+.igsh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 6px 10px;position:sticky;top:-8px;z-index:2;background:var(--bg)}.igsh b{flex:1;min-width:0;font-size:17px;line-height:1.25}.igs .igsh .ib{flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}
+.igml{display:flex;flex-direction:column;gap:8px;padding:0 4px}
+.igs .igmc{position:relative;min-height:0;font-weight:400;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);text-align:left}
+.igs .igmc.sel{border:2px solid #3390EC;padding:9px 11px;background:var(--teal-bg);box-shadow:0 0 0 3px rgba(51,144,236,.15)}
+.igmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.igmt b{font-size:15px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.igmt small{font-size:12.5px;color:var(--muted);line-height:1.3}
+.igok{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:#3390EC;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}.igok svg{width:14px;height:14px;stroke-width:3}
+.igtips{list-style:none;margin:4px 0 14px;padding:0 6px;display:flex;flex-direction:column;gap:12px}
+.igtips li{display:flex;flex-direction:column;gap:2px;padding-left:30px;position:relative}
+.igtips li::before{content:'✓';position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--green-bg);color:var(--green);font-weight:800;font-size:13px;display:grid;place-items:center}
+.igtips b{font-size:15px}.igtips span{font-size:13px;color:var(--muted)}
+#ovImgTips .iggo{margin:0 4px 4px;width:calc(100% - 8px);justify-content:center;text-align:center;padding:0;font-weight:700}
+#ovImgTips .iggo:active{background:var(--teal-d)}
 </style>
 </head>
 <body>
@@ -451,13 +511,16 @@ html.kb{--sab:0px}
 </div>
  <div class="ov" id="ovDrawer"><div class="scrim" data-close="ovDrawer"></div><aside class="drawer">
    <div class="dh"><div class="prof"><button class="ava" id="profAva" aria-label="Фото профиля"></button><button class="login" id="profLogin" aria-label="Изменить логин"><b id="profName">Гость</b><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg></button><button class="ib" data-close="ovDrawer" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="bal" id="bal" aria-label="Обновить баланс"></button></div>
-   <div class="mrows"><button class="mrow" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button><button class="mrow" id="btnTopup"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg><span>Пополнить</span></button></div>
+   <div class="mrows"><button class="mrow" id="btnImg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg><span>Создать изображение</span></button><button class="mrow" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button><button class="mrow" id="btnTopup"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg><span>Пополнить</span></button></div>
    <button class="btn-new" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>НОВЫЙ ЧАТ</button>
    <div class="dl" id="chatList"></div>
  </aside></div>
- <div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки</h2><button class="svcbtn" id="btnSvc">Сервис</button></div><div class="pb st" id="stBody"></div></div>
+ <div class="panel" id="pnImage"><div class="ph"><button class="ib" data-close="pnImage" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Создать изображение</h2></div><div class="pb ig" id="igBody"></div><div class="igbar"><button type="button" class="iggo" id="igGo">Создать</button><div class="ighint" id="igHint"></div></div></div>
+<div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки</h2><button class="svcbtn" id="btnSvc">Сервис</button></div><div class="pb st" id="stBody"></div></div>
  <div class="panel sheetish" id="pnPicker" style="z-index:35"><div class="agrab" aria-hidden="true"><i></i></div><div class="ph"><button class="ib" data-close="pnPicker" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pkTitle">Выбор модели</h2></div><div class="pb" id="pkBody"></div></div>
  <div class="ov top2" id="ovAttach"><div class="scrim" data-close="ovAttach"></div><div class="asheet" id="aSheet"><div class="agrab"><i></i></div><button class="aitem" data-pick="photo"><span class="aic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="atx"><b>Сделать фото</b><small>Камера телефона</small></span></button><button class="aitem" data-pick="video"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="atx"><b>Снять видео</b><small>Кадры каждые 2–3 с, без звука</small></span></button><button class="aitem" data-pick="gallery"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></span><span class="atx"><b>Фото и видео из галереи</b><small>Можно выбрать несколько</small></span></button><button class="aitem" data-pick="file"><span class="aic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/></svg></span><span class="atx"><b>Файл</b><small>PDF, Word, Excel, csv, txt, код</small></span></button><button class="aitem" data-pick="paste"><span class="aic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></span><span class="atx"><b>Вставить из буфера</b><small>Текст, который ты скопировал</small></span></button></div></div>
+ <div class="ov top2" id="ovImgModel"><div class="scrim" data-close="ovImgModel"></div><div class="sheet igs" id="igModelSheet"></div></div>
+ <div class="ov top2" id="ovImgTips"><div class="scrim" data-close="ovImgTips"></div><div class="sheet igs"><div class="igsh"><b>Какое фото лучше загрузить?</b><button type="button" class="ib" data-close="ovImgTips" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><ul class="igtips"><li><b>Чёткое лицо</b><span>Фото не размытое, лицо крупно и в фокусе</span></li><li><b>Хорошее освещение</b><span>Дневной свет, без резких теней и пересвета</span></li><li><b>Лицо прямо</b><span>Смотрит в камеру, голова не сильно повёрнута</span></li><li><b>Один человек</b><span>На фото только тот, кого нужно изменить</span></li><li><b>Без масок и очков</b><span>Лицо ничем не закрыто: ни рукой, ни маской, ни тёмными очками</span></li></ul><button type="button" class="iggo" data-close="ovImgTips">Понятно</button></div></div>
  <div class="ov top2" id="ovSheet"><div class="scrim" data-close="ovSheet"></div><div class="sheet" id="sheet"></div></div>
  <div class="ov top2" id="ovModal"><div class="scrim"></div><div class="modal" id="modal"></div></div>
  <div class="ov top2" id="ovService"><div class="scrim" data-close="ovService"></div><div class="bsheet st" id="svcSheet"></div></div>
@@ -477,8 +540,11 @@ html.kb{--sab:0px}
 const BUDGETS = { short: 4000, normal: 16000, long: 48000 };
 function est(t) { return Math.ceil(String(t || '').length / 3); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '\x26amp;', '<': '\x26lt;', '>': '\x26gt;', '"': '\x26quot;', "'": '\x26#39;' }[c])); }
+/* НАЦЕНКА — одно место для всех цен. Тестовая сборка: 0 (честная цена МиксМедиа).
+   В релизе: MARKUP = { image: 0.70, chat: 0.50 } — +70% на картинки, +50% на чат. */
+const MARKUP = { image: 0, chat: 0 };
 function costUsd(pin, pout, tin, tout) { return ((tin || 0) * pin + (tout || 0) * pout) / 1e6; }
-function avgRub(pin, pout, rate) { return costUsd(pin, pout, 2000, 500) * rate; }
+function avgRub(pin, pout, rate) { return costUsd(pin, pout, 2000, 500) * rate * (1 + (MARKUP.chat || 0)); }
 function tagOf(rub) { if (rub === null || rub === undefined || isNaN(rub)) return 'none'; if (rub <= 0) return 'free'; if (rub < 0.3) return 'cheap'; if (rub <= 1.5) return 'mid'; return 'high'; }
 const TAGTXT = { free: 'БЕСПЛАТНО', cheap: 'ДЕШЕВО', mid: 'СРЕДНЕ', high: 'ДОРОГО', none: 'ЦЕНА НЕ ЗАДАНА' };
 function fmtRub(x) {
@@ -789,7 +855,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.6.3';
+const APP_VER = '0.6.4';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1238,9 +1304,9 @@ async function completeOnce(svc, model, messages, maxTokens) {
   return { text: (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '', usage: j.usage };
 }
 function costRub(svc, modelId, usage, tin, tout) {
-  if (svc === 'openrouter' && usage && typeof usage.cost === 'number') return usage.cost * S.rate;
+  if (svc === 'openrouter' && usage && typeof usage.cost === 'number') return usage.cost * S.rate * (1 + (MARKUP.chat || 0));
   const p = priceOf(svc, modelId); if (!p) return null;
-  return costUsd(p.pin, p.pout, tin, tout) * S.rate;
+  return costUsd(p.pin, p.pout, tin, tout) * S.rate * (1 + (MARKUP.chat || 0));
 }
 function addSpent(rub) { if (rub) { S.spent[S.service] = (S.spent[S.service] || 0) + rub; sessionSpent += rub; } }
 
@@ -3428,6 +3494,7 @@ function openCodeView(label, code) { $('#cvLabel').textContent = label; $('#cvCo
 $('#cvClose').onclick = () => closeOv('ovCode');
 $('#vDl').onclick = () => {
   if (!vCur || !vCur.url) { toast('Нечего скачивать'); return; }
+  if (/^https:/i.test(vCur.url)) { window.open(vCur.url, '_blank', 'noopener'); toast('Открываю картинку — сохраните её долгим нажатием', 4000); return; }
   const a = document.createElement('a'); a.href = vCur.url; a.download = vCur.name || 'file'; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); toast('Скачиваю «' + (vCur.name || 'файл') + '»');
 };
@@ -3607,6 +3674,450 @@ if (!apiKey()) setTimeout(showWelcome, 350);
 refreshBalance();
 if (apiKey() && baseUrl()) fetchModels(S.service, false).then(() => { updateCtx(); renderBalance(); }).catch(() => { });
 window.addEventListener('beforeunload', () => { try { speechSynthesis.cancel(); } catch (e) { } });
+/* ===== 0.6.4: страница «Создать изображение» (API картинок МиксМедиа) =====
+   Каталог: GET https://mixmedia.tech/api/v1/models (публичный, без ключа) → модели category "image", цены за 1 картинку по разрешению.
+   Генерация: POST /api/v1/jobs/createTask → taskId; GET /api/v1/jobs/recordInfo?taskId= раз в 4–6 с до success/fail.
+   Одна задача = одна картинка; «Количество» 1–4 = 1–4 задачи. Фото-референсы: POST /api/v1/files/upload (multipart).
+   Ключ уходит только на фиксированный адрес https://mixmedia.tech/api/v1 (IMG_API), Base URL чата не участвует. */
+const IMG_API = 'https://mixmedia.tech/api/v1';
+const IG_PAIR = { 'gpt-image-2.6-text-to-image': 'gpt-image-2.6-image-to-image', 'gpt-image-2.5-text-to-image': 'gpt-image-2.5-image-to-image', 'google/nano-banana': 'google/nano-banana-edit', 'nano-banana-lite': 'nano-banana-lite-edit' };
+const IG_HIDE = new Set(Object.values(IG_PAIR).concat(['kling-v4-long-image']));
+const IG_DESC = {
+  'seedream-5.5': 'ByteDance: картинки до 2K, прозрачный PNG, до 10 референсов',
+  'flux-3-image': 'Black Forest Labs: фотореализм, точный текст и правка фото, до 4K',
+  'gpt-image-2.6-text-to-image': 'Модель ChatGPT: реализм, вёрстка и правки фото',
+  'gpt-image-2.5-text-to-image': 'Модель ChatGPT: реалистичные фото, аккуратные надписи, правка фото',
+  'flux-dev': 'Быстрые картинки по описанию — фотореализм и иллюстрации (без фото)',
+  'flux-3-image-klein': 'Быстрая и недорогая Black Forest Labs: картинки и правка фото до 4K',
+  'grok-imagine-image-2.0': 'xAI: картинки 1K и 2K по описанию и правка до 5 фото',
+  'kling-v4-image': 'Kling: картинки 2K, 4K и 8K, до 10 фото-референсов',
+  'minimax-h3-image': 'Картинки до 4K, правка по референсам, точный текст',
+  'minimax-h3-image-highspeed': 'То же, что MiniMax H3 Image, но быстрее',
+  'mai-image-2.7': 'Microsoft: картинки до 2K, правка и объединение до 5 фото',
+  'mai-image-2.7-flash': 'Быстрая и недорогая MAI Image 2.7 — до 2K и правка фото',
+  'nano-banana-2': 'Главная модель Google: быстрые картинки, правка фото, точные надписи',
+  'nano-banana-pro': 'Старшая модель Google: лучшее качество, сложные сцены, постеры',
+  'google/nano-banana': 'Google: картинки по описанию, с фото — правка',
+  'nano-banana-lite': 'Самая быстрая и недорогая Nano Banana: картинки и правка фото',
+  'seedream-pro': 'ByteDance: точный текст, до 2K, генерация и правка в одной модели',
+  'seedream-flash': 'Быстрая Seedream до 2K — для черновиков и правок'
+};
+const IG_AR = [['1:1', 'Квадрат'], ['2:3', 'Высокий'], ['3:2', 'Горизонт.'], ['3:4', 'Портрет'], ['4:3', 'Стандарт'], ['4:5', 'Пост'], ['5:4', 'Альбом'], ['9:16', 'Сторис'], ['16:9', 'Широкий'], ['21:9', 'Кино'], ['auto', 'Авто']];
+const IG_MAXREF = 4, IG_HIST_MAX = 30, IG_LS = 'chatai.img.v1', IG_CAT_LS = 'chatai.imgcat.v1', IG_URL_TTL = 23 * 3600e3;
+const IG_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IG = { noBlob: new Set(), models: null, loading: false, err: '', refs: [], busy: false, cfg: {}, hist: [], urls: {}, polling: new Set(), built: false, status: '' };
+(function igLoad() {
+  try { const o = JSON.parse(lsGet(IG_LS) || '{}'); IG.cfg = o.cfg || {}; IG.hist = Array.isArray(o.hist) ? o.hist : []; } catch (e) { }
+  try { const c = JSON.parse(lsGet(IG_CAT_LS) || 'null'); if (c && Array.isArray(c.list) && c.list.length) IG.models = c.list; } catch (e) { }
+})();
+function igStore() { lsSet(IG_LS, JSON.stringify({ cfg: IG.cfg, hist: IG.hist.slice(0, IG_HIST_MAX) })); }
+function igNorm(list) {
+  const byId = {}; list.forEach(m => { if (m && m.id) byId[m.id] = m; });
+  const refOf = m => { const ps = {}; (m && m.params || []).forEach(p => ps[p.name] = p); const p = ps.image_urls || ps.input_urls || ps.image_input; return p ? { f: p.name, max: +p.max || 1 } : null; };
+  const out = [];
+  list.forEach(m => {
+    if (!m || m.category !== 'image' || IG_HIDE.has(m.id)) return;
+    const ps = {}; (m.params || []).forEach(p => ps[p.name] = p);
+    const edit = IG_PAIR[m.id] && byId[IG_PAIR[m.id]] ? IG_PAIR[m.id] : null;
+    const r = edit ? refOf(byId[edit]) : refOf(m);
+    const prices = {}; Object.keys(m.prices || {}).forEach(k => { const v = +m.prices[k]; if (isFinite(v) && v >= 0) prices[k] = v; });
+    const price = +m.price;
+    if (!isFinite(price) && !Object.keys(prices).length) return;
+    out.push({
+      id: m.id, name: String(m.name || m.id), vendor: String(m.vendor || ''), edit,
+      refF: r ? r.f : null, refMax: r ? Math.min(IG_MAXREF, r.max) : 0,
+      ars: ps.aspect_ratio && Array.isArray(ps.aspect_ratio.options) ? ps.aspect_ratio.options.map(String) : [], arDef: ps.aspect_ratio ? ps.aspect_ratio.default : null,
+      res: ps.resolution && Array.isArray(ps.resolution.options) ? ps.resolution.options.map(String) : [], resDef: ps.resolution ? ps.resolution.default : null,
+      pmax: ps.prompt && +ps.prompt.max ? Math.min(3000, +ps.prompt.max) : 3000,
+      price: isFinite(price) ? price : Math.min.apply(null, Object.values(prices)), prices,
+      rr: isFinite(+m.priceRub) && price > 0 ? +m.priceRub / price : 0
+    });
+  });
+  return out;
+}
+async function igLoadCat(force) {
+  if (IG.loading || (IG.models && !force && IG.catAt)) return;
+  IG.loading = true; IG.err = ''; igUpd();
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  try {
+    const r = await fetch(IMG_API + '/models', { method: 'GET', signal: c.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(); const list = igNorm(Array.isArray(j) ? j : (j && j.data) || []);
+    if (!list.length) throw new Error('в каталоге нет моделей картинок');
+    IG.models = list; IG.catAt = Date.now(); lsSet(IG_CAT_LS, JSON.stringify({ ts: Date.now(), list }));
+  } catch (e) { IG.err = e && e.name === 'AbortError' ? 'каталог не ответил' : (e instanceof TypeError ? 'нет связи с МиксМедиа' : ((e && e.message) || 'ошибка')); }
+  finally { clearTimeout(t); IG.loading = false; igUpd(); }
+}
+function igModel() {
+  const L = IG.models || []; if (!L.length) return null;
+  return L.find(m => m.id === IG.cfg.model) || L.find(m => m.id === 'nano-banana-2') || L[0];
+}
+function igRate(m) { return (m && m.rr) || S.rate || RATE; }
+function igUnitUsd(m, res) { if (!m) return 0; const v = res && m.prices[res] != null ? m.prices[res] : m.price; return (+v || 0) * (1 + (MARKUP.image || 0)); }
+function igMinUsd(m) { const v = Object.values(m.prices || {}); return (v.length ? Math.min.apply(null, v) : m.price) * (1 + (MARKUP.image || 0)); }
+function igArs(m) { return m ? IG_AR.filter(a => m.ars.indexOf(a[0]) >= 0) : []; }
+function igFix() {
+  const m = igModel(); if (!m) return;
+  IG.cfg.model = m.id;
+  const ars = igArs(m).map(a => a[0]);
+  if (ars.length && ars.indexOf(IG.cfg.ar) < 0) IG.cfg.ar = ars.indexOf(m.arDef) >= 0 ? m.arDef : (ars.indexOf('1:1') >= 0 ? '1:1' : ars[0]);
+  if (m.res.length && m.res.indexOf(IG.cfg.res) < 0) IG.cfg.res = m.res.indexOf(m.resDef) >= 0 ? m.resDef : m.res[0];
+  if (!(IG.cfg.n >= 1 && IG.cfg.n <= 4)) IG.cfg.n = 1;
+  if (IG.refs.length > m.refMax) { IG.refs.splice(m.refMax).forEach(r => { try { URL.revokeObjectURL(r.thumb); } catch (e) { } }); }
+}
+function igPriceTxt(usd, m) { return fmtRub(usd * igRate(m)) + ' ₽'; }
+const IG_IC = {
+  img: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>',
+  chev: '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+};
+function igBuild() {
+  if (IG.built) return; IG.built = true;
+  const b = $('#igBody');
+  b.innerHTML = '<p class="igsub">Создайте или измените фото по описанию</p>' +
+    '<div class="igl">Модель</div><button type="button" class="igmodel" id="igModel"></button><div class="igdesc" id="igDesc"></div>' +
+    '<button type="button" class="iglink" id="igTipsBtn">' + IG_IC.eye + '<span>Какое фото лучше загрузить?</span></button>' +
+    '<div class="igl"><span>Фото для изменения или примера (необязательно)</span><span class="igc" id="igRefCnt">0/4</span></div><div id="igRefs"></div>' +
+    '<p class="ign">Загрузите фото, если нужно его изменить или использовать как пример</p>' +
+    '<div class="igl"><span>Запрос <b class="igreq">*</b></span><span class="igc" id="igPCnt">0/3000</span></div>' +
+    '<textarea class="igta" id="igPrompt" rows="4" maxlength="3000" placeholder="Опишите, что вы хотите создать…"></textarea>' +
+    '<div id="igArWrap"><div class="igl">Соотношение сторон</div><div class="iggrid g3" id="igAr"></div></div>' +
+    '<div id="igResWrap"><div class="igl">Качество</div><div class="iggrid g3" id="igRes"></div></div>' +
+    '<div class="igl">Количество изображений</div><div class="iggrid g4" id="igN"></div><p class="ign">Каждое изображение считается отдельной генерацией</p>' +
+    '<div id="igOut"></div><input type="file" id="igFile" accept="image/jpeg,image/png,image/webp" multiple hidden>';
+  const ta = $('#igPrompt'); ta.value = IG.cfg.prompt || '';
+  ta.oninput = () => { IG.cfg.prompt = ta.value; igCnt(); igBtn(); clearTimeout(IG.saveT); IG.saveT = setTimeout(igStore, 400); };
+  $('#igModel').onclick = igOpenModels;
+  $('#igTipsBtn').onclick = () => openOv('ovImgTips');
+  $('#igFile').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; igAddFiles(fs); };
+  b.addEventListener('click', igClick);
+}
+function igCnt() { const m = igModel(), ta = $('#igPrompt'); const mx = m ? m.pmax : 3000; if (ta.maxLength !== mx) ta.maxLength = mx; if (ta.value.length > mx) { ta.value = ta.value.slice(0, mx); IG.cfg.prompt = ta.value; } $('#igPCnt').textContent = ta.value.length + '/' + mx; }
+function igBtn() {
+  const m = igModel(), go = $('#igGo'), h = $('#igHint'), empty = !String(IG.cfg.prompt || '').trim();
+  const tot = m ? igUnitUsd(m, IG.cfg.res) * (IG.cfg.n || 1) : 0;
+  go.textContent = IG.busy ? (IG.status || 'Отправляю…') : ('Создать' + (m ? ' — ' + igPriceTxt(tot, m) : ''));
+  go.disabled = IG.busy || !m;
+  h.textContent = !m ? '' : (empty ? 'Заполните «Запрос»' : '');
+  h.classList.toggle('show', !!h.textContent);
+}
+function igUpd() {
+  if (!IG.built) return;
+  igFix();
+  const m = igModel(), mb = $('#igModel');
+  if (!m) {
+    mb.innerHTML = '<span class="igmn">' + (IG.loading ? 'Загружаю модели…' : 'Модели не загружены') + '</span>';
+    $('#igDesc').innerHTML = IG.err ? '<span class="igerr">Не удалось загрузить каталог: ' + esc(IG.err) + '</span> <button type="button" class="iglink in" data-ig="reload">Повторить</button>' : '';
+  } else {
+    mb.innerHTML = '<span class="igmi">' + IG_IC.img + '</span><span class="igmn">' + esc(m.name) + (m.vendor ? '<span class="igbadge">' + esc(m.vendor) + '</span>' : '') + '</span><span class="igmp">от ' + igPriceTxt(igMinUsd(m), m) + '<small>$' + fmtUsd(igMinUsd(m)) + '</small></span><span class="igch">' + IG_IC.chev + '</span>';
+    $('#igDesc').textContent = (IG_DESC[m.id] || m.vendor || '') + (m.refMax ? ' · до ' + m.refMax + ' фото' : '');
+  }
+  // фото
+  const mx = m ? m.refMax : IG_MAXREF, rb = $('#igRefs');
+  $('#igRefCnt').textContent = IG.refs.length + '/' + (m ? m.refMax : IG_MAXREF);
+  if (m && !m.refMax) rb.innerHTML = '<div class="igdrop off">' + IG_IC.cam + '<b>Эта модель не принимает фото</b><small>Выберите другую модель, чтобы изменить фото</small></div>';
+  else if (!IG.refs.length) rb.innerHTML = '<button type="button" class="igdrop" data-ig="add">' + IG_IC.cam + '<b>Загрузите от 1 до ' + mx + ' фото</b><small>JPEG, PNG, WebP до 30 МБ</small></button>';
+  else rb.innerHTML = '<div class="igthumbs">' + IG.refs.map((r, i) => '<div class="igth"><img src="' + esc(r.thumb) + '" alt=""><button type="button" class="igrm" data-ig="rm" data-i="' + i + '" aria-label="Убрать">' + IG_IC.x + '</button></div>').join('') + (IG.refs.length < mx ? '<button type="button" class="igth add" data-ig="add" aria-label="Добавить фото">+</button>' : '') + '</div>';
+  // соотношение
+  const ars = igArs(m); $('#igArWrap').style.display = ars.length ? '' : 'none';
+  $('#igAr').innerHTML = ars.map(a => {
+    let ic = '<i class="igar auto">A</i>';
+    if (a[0] !== 'auto') { const p = a[0].split(':'), w = +p[0], h = +p[1], k = 20 / Math.max(w, h); ic = '<i class="igar" style="width:' + Math.round(w * k) + 'px;height:' + Math.round(h * k) + 'px"></i>'; }
+    return '<button type="button" class="igopt' + (IG.cfg.ar === a[0] ? ' sel' : '') + '" data-ig="ar" data-v="' + a[0] + '">' + ic + '<b>' + (a[0] === 'auto' ? 'Авто' : a[0]) + '</b><small>' + (a[0] === 'auto' ? 'как у фото' : a[1]) + '</small></button>';
+  }).join('');
+  // качество
+  const rs = m ? m.res : []; $('#igResWrap').style.display = rs.length ? '' : 'none';
+  $('#igRes').innerHTML = rs.map(r => '<button type="button" class="igopt' + (IG.cfg.res === r ? ' sel' : '') + '" data-ig="res" data-v="' + esc(r) + '"><b>' + esc(r) + '</b><small>' + igPriceTxt(igUnitUsd(m, r), m) + '</small></button>').join('');
+  $('#igN').innerHTML = [1, 2, 3, 4].map(n => '<button type="button" class="igopt sm' + (IG.cfg.n === n ? ' sel' : '') + '" data-ig="n" data-v="' + n + '"><b>' + n + '</b></button>').join('');
+  igCnt(); igBtn(); igOut();
+}
+function igClick(e) {
+  const b = e.target.closest('[data-ig]'); if (!b) return;
+  const a = b.dataset.ig, v = b.dataset.v;
+  if (a === 'reload') { igLoadCat(true); return; }
+  if (a === 'add') { if (IG.busy) return; $('#igFile').click(); return; }
+  if (a === 'rm') { const r = IG.refs.splice(+b.dataset.i, 1)[0]; if (r) try { URL.revokeObjectURL(r.thumb); } catch (x) { } igUpd(); return; }
+  if (a === 'ar') { IG.cfg.ar = v; igStore(); igUpd(); return; }
+  if (a === 'res') { IG.cfg.res = v; igStore(); igUpd(); return; }
+  if (a === 'n') { IG.cfg.n = +v; igStore(); igUpd(); return; }
+  if (a === 'clear') { igClearHist(); return; }
+  const ent = IG.hist.find(x => x.id === b.dataset.e), it = ent && ent.items[+b.dataset.i];
+  if (!it) return;
+  if (a === 'view') igView(ent, it);
+  else if (a === 'save') igSaveImg(ent, it);
+  else if (a === 'share') igShareImg(ent, it);
+  else if (a === 'again') { IG.cfg.prompt = ent.prompt; $('#igPrompt').value = ent.prompt; if ((IG.models || []).some(m => m.id === ent.model)) IG.cfg.model = ent.model; igStore(); igUpd(); $('#igBody').scrollTop = 0; toast('Запрос подставлен'); }
+}
+async function igAddFiles(files) {
+  const m = igModel(); if (!m || !m.refMax) return;
+  let room = m.refMax - IG.refs.length, skipped = 0;
+  for (const f of files) {
+    if (room <= 0) { skipped++; continue; }
+    const ext = (String(f.name || '').split('.').pop() || '').toLowerCase();
+    const okType = IG_TYPES.indexOf(f.type) >= 0 || (!f.type && /^(jpe?g|png|webp)$/.test(ext));
+    if (!okType) { toast('Можно только JPEG, PNG или WebP'); continue; }
+    if (f.size > 30 * 1048576) { toast('Фото больше 30 МБ'); continue; }
+    try {
+      const raw = new Blob([await f.arrayBuffer()], { type: f.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg') });
+      const blob = await igShrink(raw);
+      IG.refs.push({ blob, name: String(f.name || 'photo').slice(0, 80), thumb: URL.createObjectURL(blob) }); room--;
+    } catch (e) { toast('Не удалось прочитать фото — выберите его ещё раз'); }
+  }
+  if (skipped) toast('Можно не больше ' + m.refMax + ' фото');
+  igUpd();
+}
+// Большие фото уменьшаем до 2048 px по длинной стороне (меньше трафика по LTE, меньше обрывов связи)
+async function igShrink(blob) {
+  if (blob.size <= 3 * 1048576 && blob.type !== 'image/webp') {
+    try { const bm = await createImageBitmap(blob); const big = Math.max(bm.width, bm.height) > 2048; bm.close && bm.close(); if (!big) return blob; } catch (e) { return blob; }
+  }
+  try {
+    const bm = await createImageBitmap(blob); const k = Math.min(1, 2048 / Math.max(bm.width, bm.height));
+    const w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bm, 0, 0, w, h); bm.close && bm.close();
+    const out = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
+    return out && out.size ? out : blob;
+  } catch (e) { return blob; }
+}
+function igKey() { const k = apiKey('mixmedia'); if (!k) return { err: 'Нужен API-ключ МиксМедиа — добавьте его в Настройках' }; if (keyBad(k)) return { err: 'В ключе недопустимые символы — проверьте его в Настройках' }; return { k }; }
+function igErrText(st, j) {
+  const msg = j && (j.msg || (j.error && (j.error.message || j.error)) || j.message);
+  const d = j && j.data || {};
+  if (st === 401 || st === 403) return 'МиксМедиа не принял API-ключ — проверьте его в Настройках';
+  if (st === 402) return 'Не хватает денег на балансе МиксМедиа' + (d.required != null ? ' (нужно $' + fmtUsd(+d.required) + (d.balance != null ? ', есть $' + fmtUsd(+d.balance) : '') + ')' : '');
+  if (st === 429) return 'Слишком много запросов — подождите немного';
+  if (st === 505) return 'Эта модель сейчас отключена у МиксМедиа — выберите другую';
+  if (st >= 500) return 'Сервер МиксМедиа ответил ошибкой (' + st + ')' + (msg ? ': ' + String(msg).slice(0, 160) : '');
+  return (msg ? String(msg).slice(0, 200) : 'Ошибка ' + st);
+}
+const igSleep = ms => new Promise(r => setTimeout(r, ms));
+async function igReq(path, init, tries) {
+  let last = null;
+  for (let a = 0; a < (tries || 3); a++) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), init.timeout || 30000);
+    try {
+      const r = await fetch(IMG_API + path, Object.assign({}, init, { signal: c.signal, cache: 'no-store' }));
+      let j = null; try { j = await r.json(); } catch (e) { }
+      const st = r.ok ? ((j && +j.code && +j.code !== 200) ? +j.code : r.status) : r.status;
+      if (st === 429 && a < (tries || 3) - 1) { const ra = +(r.headers.get('retry-after') || 0); await igSleep(Math.min(15, Math.max(2, ra || 3)) * 1000); continue; }
+      if (st < 200 || st >= 300) { const e = new Error(igErrText(st, j)); e.status = st; throw e; }
+      return j || {};
+    } catch (e) {
+      last = e;
+      if (e.status) throw e;
+      if (a < (tries || 3) - 1) { await igSleep(1500 * (a + 1)); continue; }
+    } finally { clearTimeout(t); }
+  }
+  const e = new Error(last && last.name === 'AbortError' ? 'МиксМедиа долго не отвечает' : 'Нет связи с МиксМедиа'); e.net = true; throw e;
+}
+function igMultipart(blob, name) {
+  return blob.arrayBuffer().then(buf => {
+    const bnd = '----chatai' + uid() + uid();
+    const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const fn = ('photo-' + uid() + '.' + ext);
+    const enc = new TextEncoder();
+    const head = enc.encode('--' + bnd + '\r\nContent-Disposition: form-data; name="file"; filename="' + fn + '"\r\nContent-Type: ' + (blob.type || 'image/jpeg') + '\r\n\r\n'), tail = enc.encode('\r\n--' + bnd + '--\r\n');
+    const body = new Uint8Array(head.length + buf.byteLength + tail.length);
+    body.set(head, 0); body.set(new Uint8Array(buf), head.length); body.set(tail, head.length + buf.byteLength);
+    return { body, type: 'multipart/form-data; boundary=' + bnd };
+  });
+}
+async function igUpload(ref, key) {
+  if (ref.up && Date.now() - ref.up.ts < 45 * 60e3) return ref.up.url;
+  const mp = await igMultipart(ref.blob, ref.name);
+  const j = await igReq('/files/upload', { method: 'POST', headers: safeHeaders({ Authorization: 'Bearer ' + key, 'Content-Type': mp.type }), body: mp.body, timeout: 120000 }, 2);
+  const u = j && j.data && (j.data.url || j.data.fileUrl || j.data.downloadUrl);
+  if (!u || !/^https:\/\//i.test(u)) throw new Error('МиксМедиа не вернул ссылку на фото');
+  ref.up = { url: u, ts: Date.now() };
+  return u;
+}
+async function igGo() {
+  if (IG.busy) return;
+  const m = igModel(); if (!m) { igLoadCat(true); return; }
+  const prompt = String(IG.cfg.prompt || '').trim();
+  if (!prompt) { const h = $('#igHint'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); $('#igPrompt').focus(); return; }
+  const kk = igKey(); if (kk.err) { toast(kk.err, 4000); return; }
+  const key = kk.k, n = IG.cfg.n || 1, res = m.res.length ? IG.cfg.res : null, ar = igArs(m).length ? IG.cfg.ar : null;
+  IG.busy = true; IG.status = ''; igBtn();
+  let urls = [];
+  try {
+    for (let i = 0; i < IG.refs.length; i++) { IG.status = 'Загружаю фото ' + (i + 1) + '/' + IG.refs.length + '…'; igBtn(); urls.push(await igUpload(IG.refs[i], key)); }
+  } catch (e) { IG.busy = false; igBtn(); toast('Фото не загрузилось: ' + ((e && e.message) || 'ошибка'), 5000); return; }
+  const mid = urls.length && m.edit ? m.edit : m.id;
+  const input = { prompt };
+  if (ar) input.aspect_ratio = ar;
+  if (res) input.resolution = res;
+  if (urls.length && m.refF) input[m.refF] = urls;
+  const unit = igUnitUsd(m, res);
+  const ent = { id: uid(), ts: Date.now(), model: m.id, mid, mname: m.name, prompt: prompt.slice(0, 3000), ar, res, refs: urls.length, usd: unit, rub: unit * igRate(m) * n, items: [] };
+  for (let i = 0; i < n; i++) ent.items.push({ st: 'new', t0: Date.now() });
+  IG.hist.unshift(ent); igTrim(); igStore(); igOut();
+  for (let i = 0; i < n; i++) {
+    const it = ent.items[i];
+    IG.status = n > 1 ? 'Отправляю ' + (i + 1) + '/' + n + '…' : 'Отправляю…'; igBtn();
+    try {
+      const j = await igReq('/jobs/createTask', { method: 'POST', headers: safeHeaders({ Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', 'Idempotency-Key': 'chatai-' + ent.id + '-' + i }), body: JSON.stringify({ model: mid, input }) }, 3);
+      const tid = j && j.data && (j.data.taskId || j.data.task_id || j.data.id);
+      if (!tid) throw new Error('МиксМедиа не вернул номер задачи');
+      it.tid = String(tid); it.st = 'run'; it.t0 = Date.now();
+      igPoll(ent, it);
+    } catch (e) {
+      it.st = 'fail'; it.err = (e && e.message) || 'ошибка';
+      if (e && (e.status === 401 || e.status === 402 || e.status === 403 || e.status === 505)) { for (let k = i + 1; k < n; k++) { ent.items[k].st = 'fail'; ent.items[k].err = it.err; } igStore(); igOut(); break; }
+    }
+    igStore(); igOut();
+  }
+  IG.busy = false; IG.status = ''; igBtn();
+}
+function igTrim() {
+  while (IG.hist.length > IG_HIST_MAX) { const old = IG.hist.pop(); (old.items || []).forEach(it => { if (it.tid) { idbDel('img:' + it.tid); if (IG.urls[it.tid]) { try { URL.revokeObjectURL(IG.urls[it.tid]); } catch (e) { } delete IG.urls[it.tid]; } } }); }
+}
+async function igPoll(ent, it) {
+  if (!it.tid || IG.polling.has(it.tid)) return;
+  IG.polling.add(it.tid);
+  let fails = 0;
+  try {
+    while (true) {
+      const age = Date.now() - (it.t0 || ent.ts);
+      if (age > 15 * 60e3) { it.st = 'fail'; it.err = 'Слишком долго нет результата. Если деньги списались, а картинки нет — МиксМедиа вернёт их сам.'; break; }
+      await igSleep(age < 60e3 ? 4000 : 6000);
+      const kk = igKey(); if (kk.err) { it.st = 'fail'; it.err = kk.err; break; }
+      let j;
+      try { j = await igReq('/jobs/recordInfo?taskId=' + encodeURIComponent(it.tid), { method: 'GET', headers: safeHeaders({ Authorization: 'Bearer ' + kk.k }), timeout: 20000 }, 2); fails = 0; }
+      catch (e) { if (e.net && ++fails < 8) continue; if (e.status === 429) continue; it.st = 'fail'; it.err = (e && e.message) || 'ошибка'; break; }
+      const d = (j && j.data) || {}, st = String(d.state || d.status || '').toLowerCase();
+      if (st === 'success' || st === 'succeeded' || st === 'completed') {
+        let rj = d.resultJson; try { if (typeof rj === 'string') rj = JSON.parse(rj); } catch (e) { rj = null; }
+        const list = (rj && (rj.resultUrls || rj.result_urls)) || d.resultUrls || [];
+        const url = list.find(u => typeof u === 'string' && /^https:\/\//i.test(u));
+        if (!url) { it.st = 'fail'; it.err = 'Задача готова, но ссылки на картинку нет'; break; }
+        it.st = 'ok'; it.url = url; it.done = Date.now(); if (isFinite(+d.creditsConsumed)) it.cost = +d.creditsConsumed;
+        try { S.spent.mixmedia = (S.spent.mixmedia || 0) + (ent.rub / (ent.items.length || 1)); save(); } catch (e) { }
+        igStore(); igOut();   // igOut сам скачивает новую картинку в память телефона
+        break;
+      }
+      if (st === 'fail' || st === 'failed' || st === 'error') { it.st = 'fail'; it.err = (d.failMsg ? String(d.failMsg).slice(0, 200) : 'Модель не смогла создать картинку') + (d.failCode ? ' (' + d.failCode + ')' : '') + '. Деньги за неё МиксМедиа возвращает.'; break; }
+      it.ph = st; igOutItem(ent, it);
+    }
+  } finally { IG.polling.delete(it.tid); igStore(); igOut(); if (typeof refreshBalance === 'function' && !IG.polling.size) try { refreshBalance(); } catch (e) { } }
+}
+// Скачиваем картинку сразу (ссылки МиксМедиа живут сутки) и кладём в память телефона (IndexedDB)
+async function igBlob(it) {
+  if (it.tid && IG.blobs && IG.blobs[it.tid]) return IG.blobs[it.tid];
+  const rec = it.tid ? await idbGet('img:' + it.tid) : null;
+  if (rec && rec.blob) { IG.blobs = IG.blobs || {}; IG.blobs[it.tid] = rec.blob; return rec.blob; }
+  if (!it.url || Date.now() - (it.done || 0) > IG_URL_TTL) return null;
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
+    const r = await fetch(it.url, { method: 'GET', signal: c.signal });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const b = await r.blob(); if (!b.size || !/^image\//.test(b.type || 'image/')) return null;
+    const blob = b.type ? b : new Blob([b], { type: 'image/png' });
+    IG.blobs = IG.blobs || {}; IG.blobs[it.tid] = blob; idbPut('img:' + it.tid, blob, igName(it, blob));
+    return blob;
+  } catch (e) { return null; }
+}
+async function igCache(ent, it) {
+  const b = await igBlob(it);
+  if (b && it.tid && !IG.urls[it.tid]) IG.urls[it.tid] = URL.createObjectURL(b);
+  else if (!b && it.tid) IG.noBlob.add(it.tid);   // не скачалась (нет CORS у ссылки) — покажем по прямой ссылке
+  igOutItem(ent, it);
+}
+function igName(it, blob) {
+  const t = (blob && blob.type) || '', ext = /png/.test(t) ? 'png' : /webp/.test(t) ? 'webp' : /jpe?g/.test(t) ? 'jpg' : ((String(it.url || '').match(/\.(png|jpe?g|webp)(\?|$)/i) || [])[1] || 'png');
+  const d = new Date(it.done || Date.now()), p = x => String(x).padStart(2, '0');
+  return 'chat-ai-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + String(it.tid || '').slice(-4) + '.' + ext.replace('jpeg', 'jpg');
+}
+function igSrc(it) { return (it.tid && IG.urls[it.tid]) || (it.url && Date.now() - (it.done || 0) < IG_URL_TTL ? it.url : ''); }
+function igPend(it) { return it.tid && !IG.urls[it.tid] && !IG.noBlob.has(it.tid); }
+const IG_PH = { waiting: 'В очереди…', queuing: 'В очереди…', pending: 'В очереди…', generating: 'Рисую…', processing: 'Рисую…', running: 'Рисую…' };
+function igItemHtml(ent, it, i) {
+  const ratio = ent.ar && ent.ar !== 'auto' ? ent.ar.replace(':', '/') : '1/1';
+  if (it.st === 'ok') {
+    if (igPend(it)) return '<div class="igres wait" style="aspect-ratio:' + ratio + '"><i class="igspin"></i><span>Загружаю картинку…</span></div>';
+    const src = igSrc(it);
+    if (!src) return '<div class="igres gone" style="aspect-ratio:' + ratio + '"><span>Ссылка устарела (МиксМедиа хранит сутки)</span></div>';
+    return '<div class="igres" style="aspect-ratio:' + ratio + '"><button type="button" class="igimgb" data-ig="view" data-e="' + ent.id + '" data-i="' + i + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button><div class="igacts"><button type="button" data-ig="save" data-e="' + ent.id + '" data-i="' + i + '" aria-label="Сохранить">' + IG_IC.dl + '</button><button type="button" data-ig="share" data-e="' + ent.id + '" data-i="' + i + '" aria-label="Поделиться">' + IG_IC.share + '</button></div></div>';
+  }
+  if (it.st === 'fail') return '<div class="igres bad" style="aspect-ratio:' + ratio + '"><span>' + esc(it.err || 'Ошибка') + '</span></div>';
+  const sec = Math.max(0, Math.round((Date.now() - (it.t0 || ent.ts)) / 1000));
+  return '<div class="igres wait" style="aspect-ratio:' + ratio + '" data-wait="' + ent.id + '-' + i + '"><i class="igspin"></i><span>' + (it.st === 'new' ? 'Отправляю…' : (IG_PH[it.ph] || 'Рисую…')) + ' ' + sec + ' с</span></div>';
+}
+function igOutItem(ent, it) {
+  const i = ent.items.indexOf(it), el = document.querySelector('#igOut [data-ent="' + ent.id + '"] .igitems');
+  if (!el || i < 0) return;
+  const cell = el.children[i]; if (!cell) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = igItemHtml(ent, it, i); cell.replaceWith(tmp.firstChild);
+}
+function igOut() {
+  const o = $('#igOut'); if (!o) return;
+  if (!IG.hist.length) { o.innerHTML = ''; return; }
+  o.innerHTML = '<div class="igl hh"><span>История</span><button type="button" class="iglink in" data-ig="clear">Очистить</button></div>' + IG.hist.map(ent => {
+    const d = new Date(ent.ts), p = x => String(x).padStart(2, '0');
+    const when = p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return '<div class="igent" data-ent="' + ent.id + '"><div class="igeh"><span class="igep">' + esc(ent.prompt.length > 140 ? ent.prompt.slice(0, 140) + '…' : ent.prompt) + '</span><button type="button" class="iglink in" data-ig="again" data-e="' + ent.id + '" data-i="0">Повторить</button></div>' +
+      '<div class="igem">' + esc(ent.mname) + (ent.res ? ' · ' + esc(ent.res) : '') + (ent.ar ? ' · ' + esc(ent.ar === 'auto' ? 'авто' : ent.ar) : '') + (ent.refs ? ' · фото: ' + ent.refs : '') + ' · ≈ ' + fmtRub(ent.rub) + ' ₽ · ' + when + '</div>' +
+      '<div class="igitems n' + Math.min(ent.items.length, 2) + '">' + ent.items.map((it, i) => igItemHtml(ent, it, i)).join('') + '</div></div>';
+  }).join('');
+  // картинки из памяти телефона для старых записей
+  IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'ok' && it.tid && !IG.urls[it.tid] && !(IG.tried || (IG.tried = new Set())).has(it.tid)) { IG.tried.add(it.tid); igCache(ent, it); } }));
+}
+setInterval(() => {
+  if (!$('#pnImage') || !$('#pnImage').classList.contains('show')) return;
+  IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'run' || it.st === 'new') igOutItem(ent, it); }));
+}, 1000);
+async function igClearHist() {
+  if (!(await dialog({ title: 'Очистить историю?', text: 'Картинки пропадут со страницы. Уже сохранённые в «Загрузки» останутся.', ok: 'Очистить', danger: true }))) return;
+  IG.hist.forEach(ent => ent.items.forEach(it => { if (it.tid && !IG.polling.has(it.tid)) { idbDel('img:' + it.tid); if (IG.urls[it.tid]) { try { URL.revokeObjectURL(IG.urls[it.tid]); } catch (e) { } delete IG.urls[it.tid]; } } }));
+  IG.hist = IG.hist.filter(ent => ent.items.some(it => IG.polling.has(it.tid))); igStore(); igOut();
+}
+function igView(ent, it) { const s = igSrc(it); if (!s) return; showImage(igName(it), s, false); }
+async function igSaveImg(ent, it) {
+  toast('Сохраняю…');
+  const b = await igBlob(it);
+  if (b) { await downloadRec({ blob: b, name: igName(it, b), mime: b.type }); return; }
+  if (it.url) { toast('Открываю картинку — сохраните её долгим нажатием', 4000); window.open(it.url, '_blank', 'noopener'); }
+  else toast('Картинка недоступна');
+}
+async function igShareImg(ent, it) {
+  const b = await igBlob(it);
+  try {
+    if (b && window.__chataiShareBlob) { await window.__chataiShareBlob(b, igName(it, b)); return; }
+    if (b && navigator.share && navigator.canShare) { const f = new File([b], igName(it, b), { type: b.type }); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } }
+    if (it.url && navigator.share) { await navigator.share({ url: it.url, title: 'Картинка' }); return; }
+    if (it.url && navigator.clipboard) { await navigator.clipboard.writeText(it.url); toast('Ссылка скопирована (живёт сутки)'); return; }
+    toast('Поделиться не получилось');
+  } catch (e) { if (!(e && e.name === 'AbortError')) toast('Поделиться не получилось'); }
+}
+function igOpenModels() {
+  const L = IG.models || []; if (!L.length) { igLoadCat(true); return; }
+  const cur = igModel();
+  $('#igModelSheet').innerHTML = '<div class="igsh"><b>Выберите модель</b><button type="button" class="ib" data-close="ovImgModel" aria-label="Закрыть">' + IG_IC.x + '</button></div>' +
+    '<div class="igml">' + L.map(m => '<button type="button" class="igmc' + (cur && cur.id === m.id ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"><span class="igmi">' + IG_IC.img + '</span><span class="igmt"><b>' + esc(m.name) + (m.vendor ? '<span class="igbadge">' + esc(m.vendor) + '</span>' : '') + '</b><small>' + esc((IG_DESC[m.id] || m.vendor) + (m.refMax ? ' · до ' + m.refMax + ' фото' : ' · без фото')) + '</small></span><span class="igmp">от ' + igPriceTxt(igMinUsd(m), m) + '<small>$' + fmtUsd(igMinUsd(m)) + '</small></span>' + (cur && cur.id === m.id ? '<span class="igok">' + IG_IC.ok + '</span>' : '') + '</button>').join('') + '</div>' +
+    '<p class="ign c">Цены — из каталога МиксМедиа, за 1 картинку' + (MARKUP.image ? '' : ', без наценки') + '</p>';
+  openOv('ovImgModel');
+  requestAnimationFrame(() => { const s = $('#igModelSheet'), c = s.querySelector('.igmc.sel'); if (c) s.scrollTop = Math.max(0, c.offsetTop - s.clientHeight / 2 + c.offsetHeight / 2); });
+}
+$('#igModelSheet').addEventListener('click', e => {
+  const c = e.target.closest('.igmc'); if (!c) return;
+  IG.cfg.model = c.dataset.mid; igStore(); closeOv('ovImgModel'); igUpd();
+});
+function openImage() {
+  igBuild(); openOv('pnImage'); igUpd();
+  if (!IG.catAt) igLoadCat();
+  IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'run' && it.tid) igPoll(ent, it); }));
+}
+$('#btnImg').onclick = () => { closeOv('ovDrawer'); openImage(); };
+$('#igGo').onclick = igGo;
+// продолжаем незавершённые задачи после перезапуска приложения
+setTimeout(() => { IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'run' && it.tid) igPoll(ent, it); else if (it.st === 'new') { it.st = 'fail'; it.err = 'Отправка прервалась'; } })); igStore(); }, 1500);
 </script>
 </body>
 </html>

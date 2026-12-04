@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src blob: https://cdn.jsdelivr.net https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.5.7 -->
+<!-- chat-preview-ver: 0.5.8 -->
+<!-- CSP 0.5.8: connect-src keeps https: so a confirmed custom HTTPS API host still works; official MixMedia and the two CDNs are named first. Custom HTTP is rejected in JS. -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
   The app is edge-to-edge: the page may be drawn under the status bar, notch and
@@ -279,6 +281,7 @@ textarea.in{min-height:96px;resize:vertical}
 .modal .acts button.p{background:var(--teal);color:#fff}.modal .acts button.d{background:var(--red);color:#fff}
 .modal .ico{width:56px;height:56px;border-radius:18px;background:var(--teal-bg);color:var(--teal);display:grid;place-items:center;margin-bottom:12px}
 .ov.top2{z-index:40}
+#ovModal{z-index:55}
 #toast{position:absolute;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:60;max-width:88%;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.show{opacity:1}
 #insecure{background:#FFF6D8;color:#6B4E00;padding:10px 14px;font-size:13px;line-height:1.4;border-bottom:1px solid #F0E0A0}
@@ -628,11 +631,20 @@ function normBase(raw) {
   let s = String(raw || '').replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '').replace(/\s+/g, '');
   if (!s) return '';
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
-  s = s.replace(/^http:\/\/(?!localhost|127\.|192\.168\.|10\.)/i, 'https://');
   s = s.replace(/[?#].*$/, '').replace(/\/+$/, '');
   s = s.replace(/\/(chat\/completions|completions|models)$/i, '').replace(/\/+$/, '');
   s = s.replace(/(\/v1)(\/v1)+$/i, '$1');
   return s;
+}
+const MM_BASE = 'https://api.mixmedia.tech/v1';
+function isOfficialBase(b) {
+  try {
+    const u = new URL(normBase(b) || MM_BASE);
+    return u.protocol === 'https:' && (u.hostname === 'api.mixmedia.tech' || u.hostname === 'mixmedia.tech');
+  } catch (e) { return false; }
+}
+function isHttpsBase(b) {
+  try { return new URL(b).protocol === 'https:'; } catch (e) { return false; }
 }
 function cleanKey(k) { return String(k || '').replace(/^\s*bearer\s+/i, '').replace(/[\s\u200B-\u200D\uFEFF]/g, ''); }
 function cleanId(id) { return String(id || '').replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '').trim(); }
@@ -772,7 +784,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.5.7';
+const APP_VER = '0.5.8';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -815,7 +827,8 @@ const SERV = { openrouter: 'OpenRouter', mixmedia: 'МиксМедиа', custom:
 function baseUrl(svc) {
   svc = svc || S.service; if (svc === 'openrouter') return 'https://openrouter.ai/api/v1';
   let b = normBase(S.bases[svc] || '');
-  if (svc === 'mixmedia') { if (!b) b = 'https://api.mixmedia.tech/v1'; else if (/^https:\/\/api\.mixmedia\.tech$/i.test(b)) b += '/v1'; }
+  if (svc === 'mixmedia' && (!b || isOfficialBase(b))) return MM_BASE;
+  if (!isHttpsBase(b)) return svc === 'mixmedia' ? MM_BASE : '';
   return b;
 }
 const apiKey = svc => cleanKey(S.keys[svc || S.service] || '');
@@ -1601,12 +1614,38 @@ function lastUserText(c) {
   for (let i = conv.length - 1; i >= 0; i--) if (conv[i].role === 'user') return (conv[i].show || '') + '\n' + (conv[i].content || '');
   return '';
 }
+const CDN_SRI = {
+  'pdfmake.min.js': 'sha384-PLaX7k4F4YVdUVAJKxtWURYhFKyvexLM/uv+VrBJPNluuvTrh2meFg4HNi8TDlmN',
+  'vfs_fonts.js': 'sha384-XVR3gHYz6FEUgHjf/cwpc7D8vspX/UeLi4U9tEAXKA+4cI9XqCxai33WL9TctdbG',
+  'pptxgen.bundle.js': 'sha384-Cck14aA9cifjYolcnjebXRfWGkz5ltHMBiG4px/j8GS+xQcb7OhNQWZYyWjQ+UwQ',
+  'pdf.min.mjs': 'sha384-+0ti2moQlmLN7WZHE2RHIf5lV8hHxhxEalN0il3YZceG26fUPyOkR0hp9daxk1i7',
+  'pdf.worker.min.mjs': 'sha384-ToeVvShCxKc6CEvhHeMt0Q8A06pSPDbAlngO9nokrDmh914gk/pYd0N7D0a4Lz2o'
+};
+function sriFor(url) { return CDN_SRI[String(url).split('?')[0].split('/').pop()] || ''; }
 function loadScript(src) {
   return new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = src; s.async = true;
+    const sri = sriFor(src);
+    if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; }
     s.onload = () => res(); s.onerror = () => rej(new Error('cdn'));
     document.head.appendChild(s);
   });
+}
+function b64OfBuf(buf) {
+  const u8 = new Uint8Array(buf); let t = '', i = 0, step = 0x8000;
+  for (; i < u8.length; i += step) t += String.fromCharCode.apply(null, u8.subarray(i, i + step));
+  return btoa(t);
+}
+async function loadCdnVerified(url) {
+  const sri = sriFor(url);
+  const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
+  if (!r.ok) throw new Error('cdn');
+  const buf = await r.arrayBuffer();
+  if (sri) {
+    const dig = await crypto.subtle.digest('SHA-384', buf);
+    if (sri !== 'sha384-' + b64OfBuf(dig)) throw new Error('integrity');
+  }
+  return new Blob([buf], { type: 'text/javascript' });
 }
 async function loadFirst(urls) {
   let last = null;
@@ -2173,7 +2212,7 @@ function renderProf() {
   const a = $('#profAva'), n = $('#profName'); if (!a) return;
   const login = (prof.login || '').trim() || 'Гость';
   n.textContent = login;
-  if (prof.avatar && /^data:image\/jpeg;base64,/.test(prof.avatar)) { a.style.backgroundImage = 'url("' + prof.avatar + '")'; a.textContent = ''; }
+  if (prof.avatar && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(prof.avatar)) { a.style.backgroundImage = 'url("' + prof.avatar + '")'; a.textContent = ''; }
   else { a.style.backgroundImage = ''; a.textContent = (Array.from(login)[0] || 'Г').toUpperCase(); }
 }
 $('#profLogin').onclick = async () => {
@@ -2477,28 +2516,58 @@ function openService() {
   const svc = S.service;
   $('#svcSheet').innerHTML = '<div class="agrab"><i></i></div><h3 class="bh">Сервис</h3>' +
     '<label class="l">Base URL</label><input class="in" id="fBase" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://…/v1" value="' + esc(baseUrl(svc)) + '">' +
-    '<label class="l">API-ключ</label><div class="kr"><input class="in" id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="вставь ключ" value="' + esc(S.keys[svc] || '') + '"><button id="btnShow">ПОКАЗАТЬ</button></div>' +
+    '<label class="l">API-ключ</label><div class="kr"><input class="in" id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (apiKey(svc) ? 'ключ сохранён' : 'вставь ключ') + '" value=""><button id="btnShow">ПОКАЗАТЬ</button></div>' +
     '<button class="btn-save" id="btnSave">СОХРАНИТЬ</button>' +
     '<button class="btn2 full" id="btnDiag">Проверить соединение</button><div class="diag" id="diagOut"></div>';
   openOv('ovService');
 }
-function commitService() {
+async function commitService() {
   const svc = S.service;
-  if ($('#fKey')) S.keys[svc] = cleanKey($('#fKey').value);
-  if ($('#fBase')) S.bases[svc] = normBase($('#fBase').value);
+  if ($('#fKey')) {
+    const v = cleanKey($('#fKey').value);
+    if (v) S.keys[svc] = v;
+  }
+  if ($('#fBase')) {
+    const b = normBase($('#fBase').value) || (svc === 'mixmedia' ? MM_BASE : '');
+    if (b && !isHttpsBase(b)) {
+      toast('Адрес API должен начинаться с https://');
+      $('#fBase').value = baseUrl(svc);
+      return false;
+    }
+    if (b && !isOfficialBase(b)) {
+      let host = b;
+      try { host = new URL(b).host; } catch (e) { }
+      const ok = await dialog({
+        title: 'Чужой адрес API',
+        text: 'Ключ будет отправлен на «' + host + '», это не официальный сервер МиксМедиа. Сохраняйте только если доверяете этому адресу.',
+        ok: 'ВСЁ РАВНО СОХРАНИТЬ',
+        cancel: 'Отмена',
+        danger: true
+      });
+      if (!ok) { $('#fBase').value = baseUrl(svc); return false; }
+      S.bases[svc] = b;
+    } else {
+      S.bases[svc] = svc === 'mixmedia' ? MM_BASE : b;
+    }
+  }
+  return true;
 }
 $('#svcSheet').addEventListener('click', e => {
   const t = e.target;
-  if (t.closest('#btnShow')) { const k = $('#fKey'), b = $('#btnShow'); const sh = k.type === 'password'; k.type = sh ? 'text' : 'password'; b.textContent = sh ? 'СКРЫТЬ' : 'ПОКАЗАТЬ'; return; }
-  if (t.closest('#btnDiag')) { commitService(); save(); const fb = $('#fBase'); if (fb) fb.value = baseUrl(); runDiag(); return; }
+  if (t.closest('#btnShow')) { const k = $('#fKey'), b = $('#btnShow'); if (!k.value) { toast(apiKey() ? 'Сохранённый ключ не показывается — вставь заново, чтобы увидеть' : 'Сначала вставь ключ'); return; } const sh = k.type === 'password'; k.type = sh ? 'text' : 'password'; b.textContent = sh ? 'СКРЫТЬ' : 'ПОКАЗАТЬ'; return; }
+  if (t.closest('#btnDiag')) { (async () => { if (!await commitService()) return; save(); const fb = $('#fBase'); if (fb) fb.value = baseUrl(); runDiag(); })(); return; }
   if (t.closest('#btnSave')) {
-    commitService(); save();
-    const bad = keyBad(apiKey());
-    toast(bad ? 'Сохранено, но ключ содержит недопустимые символы' : 'Сохранено', bad ? 5000 : 2600);
-    const fb = $('#fBase'); if (fb) fb.value = baseUrl();
-    updateCtx(); renderChat(); refreshBalance();
-    if (apiKey() && baseUrl()) fetchModels(S.service, true).then(() => { if ($('#pnSettings').classList.contains('show')) renderSettings(); updateCtx(); }).catch(() => { });
-    if (!bad && apiKey()) closeOv('ovService');
+    (async () => {
+      if (!await commitService()) return;
+      save();
+      const bad = keyBad(apiKey());
+      toast(bad ? 'Сохранено, но ключ содержит недопустимые символы' : 'Сохранено', bad ? 5000 : 2600);
+      const fb = $('#fBase'); if (fb) fb.value = baseUrl();
+      const fk = $('#fKey'); if (fk) { fk.value = ''; fk.type = 'password'; fk.placeholder = apiKey() ? 'ключ сохранён' : 'вставь ключ'; const bs = $('#btnShow'); if (bs) bs.textContent = 'ПОКАЗАТЬ'; }
+      updateCtx(); renderChat(); refreshBalance();
+      if (apiKey() && baseUrl()) fetchModels(S.service, true).then(() => { if ($('#pnSettings').classList.contains('show')) renderSettings(); updateCtx(); }).catch(() => { });
+      if (!bad && apiKey()) closeOv('ovService');
+    })();
     return;
   }
 });
@@ -2649,7 +2718,26 @@ function fileBlock(name, text, truncated) { return '[Файл «' + name + '»' 
 const PDFJS_V = '4.10.38';
 let pdfjsP = null;
 function loadPdfJs() {
-  if (!pdfjsP) pdfjsP = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.worker.min.mjs'; return m; }).catch(e => { pdfjsP = null; throw new Error('не удалось загрузить модуль чтения PDF (нужен интернет и свежий Chrome)'); });
+  if (!pdfjsP) pdfjsP = (async () => {
+    const mains = [
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.min.mjs',
+      'https://unpkg.com/pdfjs-dist@' + PDFJS_V + '/build/pdf.min.mjs'
+    ];
+    const workers = [
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.worker.min.mjs',
+      'https://unpkg.com/pdfjs-dist@' + PDFJS_V + '/build/pdf.worker.min.mjs'
+    ];
+    let last = null;
+    for (let i = 0; i < mains.length; i++) {
+      try {
+        const mb = await loadCdnVerified(mains[i]), wb = await loadCdnVerified(workers[i]);
+        const m = await import(URL.createObjectURL(mb));
+        m.GlobalWorkerOptions.workerSrc = URL.createObjectURL(wb);
+        return m;
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('не удалось загрузить модуль чтения PDF (нужен интернет и свежий Chrome)');
+  })().catch(e => { pdfjsP = null; throw e; });
   return pdfjsP;
 }
 async function pdfOpen(buf) { const pdfjs = await loadPdfJs(); return pdfjs.getDocument({ data: new Uint8Array(buf) }).promise; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.5.6 -->
+<!-- chat-preview-ver: 0.5.7 -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
   The app is edge-to-edge: the page may be drawn under the status bar, notch and
@@ -303,7 +303,7 @@ textarea.in{min-height:96px;resize:vertical}
 .bal .bt{font-size:11px;letter-spacing:1px;font-weight:700;color:var(--teal-d)}
 .bal .bv{font-size:20px;font-weight:800;margin:1px 0}
 .bal .bs{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bal{overflow:visible}.bal .br{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--teal-d);box-shadow:0 1px 3px rgba(27,36,48,.08)}.bal .br svg{width:20px;height:20px;display:block;stroke-width:2}
+.bal{overflow:visible}.bal .br{flex:none;display:block;width:44px;height:44px;border-radius:50%;background:#eceef1;color:var(--teal);overflow:hidden}.bal .br svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:6.4;stroke-linecap:round;stroke-linejoin:round}
 .bal.load .br svg{animation:rot .9s linear infinite}
 .mrows{flex:none;margin-top:0;padding:0 8px 2px}
 .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 10px;border-radius:12px;text-align:left;font-size:16px;font-weight:600;color:var(--text)}
@@ -374,7 +374,11 @@ mark.hl{background:#FFE58A;color:inherit;border-radius:3px;padding:0 1px}
 mark.hl.cur{background:#FFB020}
 .bal{flex-direction:row;align-items:center;gap:10px}
 .bal .bm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-.ci .cs{display:flex;flex-direction:column;gap:0;line-height:1.35}
+.ci{align-items:center;padding:10px 6px 10px 12px;border-radius:14px;text-align:left}
+.ci .cm{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.ci .cn{max-width:100%;font-size:15px;line-height:1.3}
+.ci .cs{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.35;margin-top:2px}
+.ci .cs span{display:block}
 .bub .code{margin-left:-8px;margin-right:-8px}
 .code .ch{padding:2px 2px 2px 8px}
 .code pre{padding:2px 8px 8px;overflow-x:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}.code pre code{display:block;margin:0;padding:0;white-space:inherit;overflow-wrap:anywhere;word-break:break-word}
@@ -768,7 +772,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.5.6';
+const APP_VER = '0.5.7';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -883,7 +887,6 @@ const ICON = {
   key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></svg>',
   play: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
   regen: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>',
-  doc: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
   like: '<svg viewBox="0 0 24 24" class="thumb"><rect x="3.5" y="11.4" width="4.4" height="8.6" rx=".7"/><path d="M7.9 11.4 11 5A1.5 1.5 0 0 1 13.8 5.2L14.9 9.4H18.8A1.2 1.2 0 0 1 20 10.6V18.8A1.2 1.2 0 0 1 18.8 20H7.9"/></svg>',
   dislike: '<svg viewBox="0 0 24 24" class="thumb"><g transform="rotate(180 12 12)"><rect x="3.5" y="11.4" width="4.4" height="8.6" rx=".7"/><path d="M7.9 11.4 11 5A1.5 1.5 0 0 1 13.8 5.2L14.9 9.4H18.8A1.2 1.2 0 0 1 20 10.6V18.8A1.2 1.2 0 0 1 18.8 20H7.9"/></g></svg>'
 };
@@ -1183,7 +1186,6 @@ function footHtml(m) {
     '<button type="button" class="ibtn btn-speed' + (on ? '' : ' hide') + '" data-act="speed" aria-label="Скорость">x' + S.tts.rate + '</button>' +
     ibtn('copymsg', ICON.copy, 'Копировать') +
     ibtn('regen', ICON.regen, 'Другой ответ') +
-    ibtn('makefile', ICON.doc, 'Сделать файл') +
     ibtn('like', ICON.like, 'Нравится', ' like' + (m.vote === 'up' ? ' on' : '')) +
     ibtn('dislike', ICON.dislike, 'Не нравится', ' dislike' + (m.vote === 'down' ? ' on' : '')) +
     '</div></div>';
@@ -1441,29 +1443,31 @@ function showWelcome() {
   dialog({ icon: ICON.key, title: 'Вставь API-ключ', text: 'Чтобы чат заработал, нажми «Сервис» и вставь API-ключ МиксМедиа.', ok: 'ОТКРЫТЬ «СЕРВИС»', cancel: 'Позже' }).then(v => { if (v) openService(); });
 }
 /* ---------- файлы из чата (0.5.5) ---------- */
-const FILE_FMTS = { pdf: 1, xlsx: 1, docx: 1, csv: 1, txt: 1, md: 1, html: 1, json: 1 };
-const FILE_MIME = { pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', csv: 'text/csv;charset=utf-8', txt: 'text/plain;charset=utf-8', md: 'text/markdown;charset=utf-8', html: 'text/html;charset=utf-8', json: 'application/json;charset=utf-8' };
-const FILE_LABEL = { pdf: 'PDF', xlsx: 'Excel', docx: 'Word', csv: 'CSV', txt: 'Текст', md: 'Markdown', html: 'HTML', json: 'JSON' };
-const FILE_SYS = 'Если пользователь просит файл (PDF, Excel, Word, CSV, текст и т.п.), после короткого ответа человеку добавь ровно один блок:\n```chatfile\n{"fmt":"pdf","name":"имя.pdf","title":"Заголовок","blocks":[{"t":"h","v":"Заголовок"},{"t":"p","v":"абзац"},{"t":"ul","v":["пункт"]},{"t":"ol","v":["пункт"]},{"t":"table","h":["Кол1","Кол2"],"r":[["а","б"]]}],"sheets":[{"name":"Лист1","h":["Кол1"],"r":[["а"]]}],"text":""}\n```\nfmt только: pdf, xlsx, docx, csv, txt, md, html, json. Для Excel заполни sheets, для pdf/docx — blocks, для текстовых — text. Текст на языке пользователя. Если файл не просили — блок не пиши.';
+const FILE_FMTS = { pdf: 1, xlsx: 1, docx: 1, pptx: 1, csv: 1, txt: 1, md: 1, html: 1, json: 1 };
+const FILE_MIME = { pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', csv: 'text/csv;charset=utf-8', txt: 'text/plain;charset=utf-8', md: 'text/markdown;charset=utf-8', html: 'text/html;charset=utf-8', json: 'application/json;charset=utf-8' };
+const FILE_LABEL = { pdf: 'PDF', xlsx: 'Excel', docx: 'Word', pptx: 'PPTX', csv: 'CSV', txt: 'Текст', md: 'Markdown', html: 'HTML', json: 'JSON' };
+const FILE_SYS = 'Пользователь просит сделать файл. Сам составь полноценное содержание документа по его запросу — по теме, вопросу или промту. Используй свои знания; делай структуру: заголовки, абзацы, списки и таблицы (например, таблицы допусков, размеров, параметров, сравнений). Это самостоятельный документ, а не пересказ переписки (пересказ — только если об этом прямо попросили). Формат ответа: 1–2 коротких предложения человеку, затем ровно один блок:\n```chatfile\n{"fmt":"pdf","name":"имя.pdf","title":"Заголовок","blocks":[{"t":"h","v":"Раздел"},{"t":"p","v":"абзац"},{"t":"ul","v":["пункт"]},{"t":"ol","v":["пункт"]},{"t":"table","h":["Кол1","Кол2"],"r":[["а","б"]]}]}\n```\nfmt только: pdf, docx, xlsx, pptx, csv, txt, md, html, json. Для pdf и docx заполни blocks. Для xlsx — "sheets":[{"name":"Лист1","h":["Кол1"],"r":[["а"]]}]. Для pptx (презентация) — "subtitle":"…" и "slides":[{"title":"Слайд","bullets":["пункт"]},{"title":"Таблица","table":{"h":["Кол1"],"r":[["а"]]}}]: 6–12 слайдов, до 6 коротких пунктов на слайд, таблицы до 8 строк. Для csv/txt/md/html/json — "text" (для csv можно sheets). JSON строго валидный, без комментариев. Содержимое документа пиши только внутри блока, в видимой части его не повторяй. Язык — язык пользователя.';
 function weakForFiles(id) { return /deepseek.*flash|flash-lite|gemma-2-2|qwen.*0\.5|mini-instruct/i.test(String(id || '')); }
 function detectFileReq(text) {
   const t = String(text || '').toLowerCase().replace(/ё/g, 'е');
   if (!t.trim()) return null;
+  const B = '(?:^|[^a-zа-я0-9_])';
+  const has = alts => new RegExp(B + '(?:' + alts + ')').test(t);
   const fmt =
-    (/\b(xlsx|xls|excel|эксел[ья]?|таблиц[ауиеу]\s+в\s+эксел|таблиц[ауиеу]\s+excel)\b/.test(t) && 'xlsx') ||
-    (/\b(docx|word|ворд)\b/.test(t) && 'docx') ||
-    (/\b(pptx|powerpoint|презентац)/.test(t) && 'pptx') ||
-    (/\b(csv)\b/.test(t) && 'csv') ||
-    (/\b(markdown|\.md\b)\b/.test(t) && 'md') ||
-    (/\b(json)\b/.test(t) && 'json') ||
-    (/\b(html)\b/.test(t) && 'html') ||
-    (/\b(pdf|пдф)\b/.test(t) && 'pdf') ||
-    (/\b(txt|текстов(ый|ого)\s+файл)\b/.test(t) && 'txt') ||
-    (/\b(документ|файл|таблиц[ауиеу])\b/.test(t) && 'file') || null;
+    (has('xlsx|xls|excel|эксел|иксел') && 'xlsx') ||
+    (has('docx|word|ворд') && 'docx') ||
+    (has('pptx|ppt|powerpoint|пауэрпоинт|презентац|слайд') && 'pptx') ||
+    (has('csv') && 'csv') ||
+    (has('markdown|маркдаун') && 'md') ||
+    (has('json') && 'json') ||
+    (has('html') && 'html') ||
+    (has('pdf|пдф') && 'pdf') ||
+    (has('txt') || /текстов\S*\s+файл/.test(t) ? 'txt' : '') ||
+    (has('файл|документ') && 'file') || null;
   if (!fmt) return null;
-  const want = /сделай|сделайте|создай|создайте|выгрузи|сохрани|сформируй|собери|подготовь|подготовьте|скинь|пришли|нужен|нужно|экспорт|export|generate|create|make me|save as|сохранить|выведи|оформи/;
-  const asFmt = /(?:в|как|формате|файлом)\s+(pdf|пдф|excel|эксел|xlsx|word|ворд|docx|csv|pptx|файл|документ)/;
-  if (want.test(t) || asFmt.test(t) || (fmt !== 'file' && /(итог|сводк|отчет|отчёт|выгрузк)/.test(t))) return fmt;
+  if (has('сдела|созда|состав|напиш|сгенерир|сформир|собер|собрать|подготов|оформ|выгруз|сохран|скинь|пришли|кинь|нужен|нужна|нужно|хочу|экспорт|export|generate|create|make|save|запиши|перевед|конверт')) return fmt;
+  if (new RegExp('(?:в|как|формате|файлом|виде)\\s+(?:pdf|пдф|excel|эксел|xlsx|word|ворд|docx|csv|pptx|презентац|файл|документ)').test(t)) return fmt;
+  if (fmt !== 'file' && has('итог|сводк|отчет|выгрузк')) return fmt;
   return null;
 }
 function suggestFileModel(failedId) {
@@ -1495,19 +1499,57 @@ function normalizeFileSpec(o) {
   let fmt = String(o.fmt || o.format || o.type || '').toLowerCase().replace(/^\./, '');
   if (fmt === 'xls' || fmt === 'excel') fmt = 'xlsx';
   if (fmt === 'doc' || fmt === 'word') fmt = 'docx';
-  if (fmt === 'ppt' || fmt === 'pptx' || fmt === 'powerpoint') fmt = 'pdf';
+  if (fmt === 'ppt' || fmt === 'powerpoint' || fmt === 'presentation') fmt = 'pptx';
   if (fmt === 'text') fmt = 'txt';
   if (!FILE_FMTS[fmt]) return null;
   const blocks = Array.isArray(o.blocks) ? o.blocks.map(normBlock).filter(Boolean) : [];
   const sheets = Array.isArray(o.sheets) ? o.sheets.map(normSheet).filter(Boolean) : [];
   let text = o.text != null ? String(o.text) : '';
   const title = String(o.title || o.heading || '').trim();
-  if (!blocks.length && !sheets.length && !text && title) text = title;
-  if (!blocks.length && !sheets.length && !text) return null;
+  const subtitle = String(o.subtitle || '').trim();
+  let slides = Array.isArray(o.slides) ? o.slides.map(normSlide).filter(Boolean) : [];
+  if (fmt === 'pptx' && !slides.length) slides = blocksToSlides(blocks.length ? blocks : sheets.map(x => ({ t: 'table', h: x.h, r: x.r })), title);
+  if (!blocks.length && !sheets.length && !text && !slides.length && title) text = title;
+  if (fmt === 'pptx' && !slides.length && text) slides = [{ title: title || 'Слайд', bullets: text.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 8) }];
+  if (!blocks.length && !sheets.length && !text && !slides.length) return null;
   let name = String(o.name || o.filename || o.file || title || 'document').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'document';
   if (!/\.[a-z0-9]{2,5}$/i.test(name)) name += '.' + fmt;
   else name = name.replace(/\.[a-z0-9]{2,5}$/i, '.' + fmt);
-  return { fmt, name: name.slice(0, 80), title, blocks, sheets, text };
+  return { fmt, name: name.slice(0, 80), title, subtitle, blocks, sheets, text, slides };
+}
+function normSlide(x) {
+  if (!x) return null;
+  if (typeof x === 'string') return x.trim() ? { title: x.trim(), bullets: [] } : null;
+  if (typeof x !== 'object') return null;
+  const title = String(x.title || x.h || x.heading || '').trim();
+  const src = x.bullets || x.items || x.points || x.v || x.ul;
+  const bullets = Array.isArray(src) ? src.map(v => String(v == null ? '' : v).trim()).filter(Boolean) : (typeof src === 'string' && src.trim() ? src.split(/\n+/).map(v => v.trim()).filter(Boolean) : []);
+  const tb = x.table && typeof x.table === 'object' ? normBlock(Object.assign({ t: 'table' }, x.table)) : null;
+  const text = String(x.text || x.p || x.body || '').trim();
+  if (!title && !bullets.length && !tb && !text) return null;
+  return { title, bullets, table: tb, text, notes: String(x.notes || '').trim() };
+}
+function blocksToSlides(blocks, title) {
+  const out = []; let cur = null;
+  (blocks || []).forEach(b => {
+    if (b.t === 'h') { cur = { title: b.v, bullets: [], table: null, text: '' }; out.push(cur); return; }
+    if (!cur || (b.t === 'table' && cur.table)) { cur = { title: cur ? cur.title : (title || ''), bullets: [], table: null, text: '' }; out.push(cur); }
+    if (b.t === 'ul' || b.t === 'ol') cur.bullets = cur.bullets.concat(b.v);
+    else if (b.t === 'table') cur.table = b;
+    else cur.bullets.push(b.v);
+  });
+  return out.filter(x => x.title || x.bullets.length || x.table);
+}
+function slidesToBlocks(spec) {
+  const out = [];
+  if (spec.subtitle) out.push({ t: 'p', v: spec.subtitle });
+  (spec.slides || []).forEach(x => {
+    if (x.title) out.push({ t: 'h', v: x.title });
+    if (x.text) out.push({ t: 'p', v: x.text });
+    if (x.bullets && x.bullets.length) out.push({ t: 'ul', v: x.bullets });
+    if (x.table) out.push(x.table);
+  });
+  return out;
 }
 function normBlock(b) {
   if (!b || typeof b !== 'object') { if (typeof b === 'string' && b.trim()) return { t: 'p', v: b }; return null; }
@@ -1777,8 +1819,57 @@ function makeTextual(spec) {
   else text = blocksToMd(spec).replace(/^## /gm, '').replace(/^\- /gm, '• ');
   return new Blob([text], { type: FILE_MIME[fmt] || 'text/plain;charset=utf-8' });
 }
+let pptxP = null;
+function loadPptx() {
+  if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
+  if (!pptxP) pptxP = loadFirst([
+    'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+    'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+  ]).then(() => { if (!window.PptxGenJS) throw new Error('библиотека презентаций не загрузилась'); return window.PptxGenJS; }).catch(e => { pptxP = null; throw e; });
+  return pptxP;
+}
+async function makePptx(spec) {
+  const Pptx = await loadPptx();
+  const p = new Pptx();
+  p.layout = 'LAYOUT_WIDE';
+  p.title = spec.title || spec.name;
+  const F = 'Arial', BLUE = '2A8BE6', INK = '1B2430', MUTED = '6B7684';
+  let slides = (spec.slides || []).slice();
+  const ttl = spec.title || (slides[0] && slides[0].title) || spec.name.replace(/\.[a-z0-9]+$/i, '');
+  if (slides.length && slides[0].title === ttl && !slides[0].bullets.length && !slides[0].table) { if (!spec.subtitle && slides[0].text) spec.subtitle = slides[0].text; slides.shift(); }
+  const t0 = p.addSlide(); t0.background = { color: 'FFFFFF' };
+  t0.addShape(p.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.18, fill: { color: BLUE }, line: { color: BLUE } });
+  t0.addText(ttl, { x: 0.8, y: 2.3, w: 11.7, h: 1.6, fontFace: F, fontSize: 40, bold: true, color: INK, valign: 'bottom', fit: 'shrink' });
+  if (spec.subtitle) t0.addText(spec.subtitle, { x: 0.8, y: 4.05, w: 11.7, h: 1.0, fontFace: F, fontSize: 20, color: MUTED, valign: 'top', fit: 'shrink' });
+  slides.forEach((x, i) => {
+    const sl = p.addSlide(); sl.background = { color: 'FFFFFF' };
+    sl.addShape(p.ShapeType.rect, { x: 0, y: 0, w: 0.18, h: 7.5, fill: { color: BLUE }, line: { color: BLUE } });
+    sl.addText(x.title || ttl, { x: 0.6, y: 0.35, w: 12.1, h: 0.9, fontFace: F, fontSize: 28, bold: true, color: INK, valign: 'middle', fit: 'shrink' });
+    let y = 1.45;
+    if (x.text) { sl.addText(x.text, { x: 0.6, y, w: 12.1, h: 0.8, fontFace: F, fontSize: 16, color: MUTED, valign: 'top', fit: 'shrink' }); y += 0.9; }
+    const hasT = !!(x.table && (x.table.h.length || x.table.r.length));
+    if (x.bullets && x.bullets.length) {
+      const bh = hasT ? Math.min(2.2, 0.45 * x.bullets.length + 0.2) : 7.0 - y;
+      sl.addText(x.bullets.map(b => ({ text: b, options: { bullet: { indent: 18 }, breakLine: true } })), { x: 0.6, y, w: 12.1, h: bh, fontFace: F, fontSize: hasT ? 16 : 20, color: INK, valign: 'top', paraSpaceAfter: 6, fit: 'shrink' });
+      y += bh + 0.15;
+    }
+    if (hasT) {
+      const tb = x.table, cols = Math.max(tb.h.length, ...tb.r.map(r => r.length), 1);
+      const pad = row => Array.from({ length: cols }, (_, k) => String(row[k] == null ? '' : row[k]));
+      const rows = [];
+      if (tb.h.length) rows.push(pad(tb.h).map(v => ({ text: v, options: { bold: true, fill: { color: 'E8EEF5' }, color: INK } })));
+      tb.r.forEach(r => rows.push(pad(r).map(v => ({ text: v, options: { color: INK } }))));
+      sl.addTable(rows, { x: 0.6, y, w: 12.1, colW: Array(cols).fill(12.1 / cols), fontFace: F, fontSize: rows.length > 9 ? 11 : 13, border: { type: 'solid', pt: 0.75, color: 'D5DCE4' }, valign: 'middle', autoPage: true, autoPageRepeatHeader: true, autoPageHeaderRows: tb.h.length ? 1 : 0, newSlideStartY: 0.6 });
+    }
+    sl.addText(String(i + 2), { x: 12.2, y: 6.95, w: 0.8, h: 0.35, fontFace: F, fontSize: 11, color: MUTED, align: 'right' });
+    if (x.notes) sl.addNotes(x.notes);
+  });
+  const blob = await p.write({ outputType: 'blob' });
+  return blob.type === FILE_MIME.pptx ? blob : new Blob([blob], { type: FILE_MIME.pptx });
+}
 async function fileToBlob(spec) {
   const fmt = spec.fmt;
+  if (fmt === 'pptx') return makePptx(spec);
   if (fmt === 'pdf') return makePdf(spec);
   if (fmt === 'xlsx') return makeXlsx(spec);
   if (fmt === 'docx') return makeDocx(spec);
@@ -1790,7 +1881,18 @@ async function blobOfMsg(m) {
   if (!m || !m.file) throw new Error('нет файла');
   const hit = fileCache.get(m.id);
   if (hit) return hit;
-  const blob = await fileToBlob(m.file);
+  let blob;
+  try { blob = await fileToBlob(m.file); }
+  catch (e) {
+    if (m.file.fmt !== 'pptx') throw e;
+    const f = m.file;
+    m.file = normalizeFileSpec({ fmt: 'pdf', name: f.name.replace(/\.pptx$/i, '.pdf'), title: f.title, blocks: slidesToBlocks(f) }) || f;
+    save();
+    blob = await fileToBlob(m.file);
+    toast('Презентацию собрать не удалось — сохранил как PDF');
+    const card = document.querySelector('.fcard[data-fid="' + m.id + '"]');
+    if (card) { const lab = FILE_LABEL[m.file.fmt]; card.querySelector('.fico').textContent = lab; card.querySelector('.fn').textContent = m.file.name; }
+  }
   const rec = { blob, name: m.file.name, mime: blob.type };
   fileCache.set(m.id, rec);
   return rec;
@@ -1830,66 +1932,6 @@ async function handleFileAct(act, m) {
     if (act === 'filedl') await downloadRec(rec);
     else previewFile(m.file.fmt === 'md' || m.file.fmt === 'json' || m.file.fmt === 'html' || m.file.fmt === 'txt' ? 'file' : m.file.fmt, rec.name, rec.blob);
   } catch (e) { toast('Не удалось собрать файл: ' + (e && e.message || 'ошибка')); }
-}
-function textToBlocks(src) {
-  const lines = String(src || '').replace(/\r/g, '').split('\n'), blocks = [];
-  let para = [], list = null, table = null;
-  function flushP() { const t = para.join('\n').trim(); if (t) blocks.push({ t: 'p', v: t }); para = []; }
-  function flushL() { if (list && list.v.length) blocks.push(list); list = null; }
-  function flushT() { if (table) blocks.push(table); table = null; }
-  lines.forEach(raw => {
-    const line = raw.replace(/\s+$/, '');
-    const hm = /^(#{1,3})\s+(.+)/.exec(line);
-    if (hm) { flushP(); flushL(); flushT(); blocks.push({ t: 'h', v: hm[2].trim() }); return; }
-    const tm = /^\|(.+)\|\s*$/.exec(line);
-    if (tm) {
-      const cells = tm[1].split('|').map(x => x.trim());
-      if (/^\s*\|?\s*:?-{3,}/.test(line)) return;
-      flushP(); flushL();
-      if (!table) table = { t: 'table', h: cells, r: [] };
-      else { if (!table.r.length && table.h && table.h.every((h, i) => h === cells[i])) { } else table.r.push(cells); }
-      return;
-    }
-    const lm = /^\s*(?:[-*•]|(\d+)[.)])\s+(.+)/.exec(line);
-    if (lm) { flushP(); flushT(); const k = lm[1] ? 'ol' : 'ul'; if (!list || list.t !== k) { flushL(); list = { t: k, v: [] }; } list.v.push(lm[2]); return; }
-    if (!line.trim()) { flushP(); flushL(); flushT(); return; }
-    flushL(); flushT(); para.push(line);
-  });
-  flushP(); flushL(); flushT();
-  return blocks;
-}
-function chatToSpec(fmt, whole, m) {
-  let blocks, title;
-  if (whole) {
-    title = 'Переписка';
-    blocks = [];
-    convOf(chat()).forEach(x => {
-      blocks.push({ t: 'h', v: x.role === 'user' ? 'Вы' : (x.model || 'Ассистент') });
-      textToBlocks(x.role === 'user' ? (x.show != null ? x.show : x.content) : (parseFileEnvelope(x.content, false).visible || x.content)).forEach(b => blocks.push(b));
-    });
-  } else {
-    title = (chat().title || 'Ответ').slice(0, 60);
-    blocks = textToBlocks(m && (parseFileEnvelope(m.content, false).visible || m.content) || '');
-  }
-  if (!blocks.length) blocks = [{ t: 'p', v: 'Пусто.' }];
-  return normalizeFileSpec({ fmt, name: title, title, blocks });
-}
-function openMakeFile(m, whole) {
-  const items = ['pdf', 'xlsx', 'docx', 'csv', 'txt', 'md'].map(f => ({
-    label: FILE_LABEL[f], fn: async () => {
-      try {
-        toast('Собираю файл…');
-        const spec = chatToSpec(f, whole, m);
-        const blob = await fileToBlob(spec);
-        spec.sz = blob.size;
-        const c = chat();
-        c.messages.push({ id: uid(), role: 'assistant', content: (whole ? 'Файл по всей переписке' : 'Файл по этому ответу') + ' готов.', model: 'Файл', modelId: '', cost: 0, approx: true, tin: 0, tout: 0, ts: Date.now(), file: spec });
-        c.updated = Date.now(); save(); renderChat();
-        fileCache.set(c.messages[c.messages.length - 1].id, { blob, name: spec.name, mime: blob.type });
-      } catch (e) { toast('Не удалось собрать файл: ' + (e && e.message || 'ошибка')); }
-    }
-  }));
-  sheet(whole ? 'Файл по всей переписке' : 'Сделать файл из ответа', items.concat([{ label: whole ? 'Только этот ответ' : 'Вся переписка', fn: () => openMakeFile(m, !whole) }]));
 }
 async function send() {
   if (gen) { if (gen.chatId === curId) { gen.ctrl.abort(); return; } toast('Идёт ответ в другом чате'); return; }
@@ -1954,7 +1996,7 @@ async function generate(c) {
     }
     if (S.system.trim()) payload.push({ role: 'system', content: S.system.trim() });
     fileReq = detectFileReq(lastUserText(c));
-    if (fileReq) payload.push({ role: 'system', content: FILE_SYS + (fileReq === 'pptx' ? '\nНужный формат: pdf. Презентации пока сохраняем как PDF.' : (fileReq !== 'file' ? '\nНужный формат: ' + (fileReq === 'pptx' ? 'pdf' : fileReq) + '.' : '')) });
+    if (fileReq) payload.push({ role: 'system', content: FILE_SYS + (fileReq === 'pptx' ? '\nНужный формат: pptx (презентация, заполни slides).' : (fileReq !== 'file' ? '\nНужный формат: ' + fileReq + '.' : '\nФормат не указан — выбери pdf (или xlsx, если это в основном таблица).')) });
     if (c.summary && (c.summaryUpto || 0) > 0) payload.push({ role: 'system', content: 'Краткое содержание предыдущей переписки:\n' + c.summary });
     const vis = hasVision(usedModel) !== false;
     conv.slice(plan.start).forEach(m => { const ct = contentFor(m, vis); if (Array.isArray(ct)) withImgs = true; payload.push({ role: m.role, content: ct }); });
@@ -2074,7 +2116,6 @@ msgsEl.addEventListener('click', e => {
   else if (act === 'retry') retryLast();
   else if (act === 'gosettings') openService();
   else if (act === 'gomodel') openPicker('main');
-  else if (act === 'makefile' && m) openMakeFile(m, false);
   else if ((act === 'fileopen' || act === 'filedl') && m) handleFileAct(act, m);
   else if (act === 'switchfile') {
     const id = b.dataset.mid; if (id) { switchToModel(id); toast('Модель сменена на «' + nameOf(S.service, id) + '»'); retryLast(); }
@@ -2118,7 +2159,7 @@ function renderBalance() {
   else sub = 'загружаю…';
   if (bal.loading && bal.state !== 'ok') sub = 'обновляю…';
   el.classList.toggle('load', !!bal.loading);
-  el.innerHTML = '<span class="bm"><span class="bt">БАЛАНС</span><span class="bv">' + esc(v) + '</span><span class="bs">' + esc(sub) + '</span></span><span class="br"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4.5v4h-4"/></svg></span>';
+  el.innerHTML = '<span class="bm"><span class="bt">БАЛАНС</span><span class="bv">' + esc(v) + '</span><span class="bs">' + esc(sub) + '</span></span><span class="br"><svg viewBox="16.5 14.5 120 120" aria-hidden="true"><path d="M95.4 82.2A20.7 20.7 0 1 1 91.8 61.5"/><path d="M98 55.2V68.4H82.6"/></svg></span>';
 }
 $('#bal').onclick = () => refreshBalance();
 $('#btnTopup').onclick = () => dialog({ icon: '<svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg>', title: 'Пополнение', text: 'Скоро будет доступно: пополнение по СБП.', ok: 'Понятно', cancel: false });

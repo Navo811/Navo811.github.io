@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.5.5 -->
+<!-- chat-preview-ver: 0.5.6 -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
   The app is edge-to-edge: the page may be drawn under the status bar, notch and
@@ -110,13 +110,13 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .empty{text-align:center;color:var(--muted);padding:40px 20px}
 .empty .big{font-size:22px;font-weight:800;color:var(--text);margin-bottom:6px}
 .empty .chip{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:14px;background:var(--teal-bg);color:var(--teal-d);font-weight:600;font-size:14px}
-#dock{flex:none;position:relative;background:var(--bg);padding:0 calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));}
-#ctxbar{padding:2px 8px 0}
+#dock{flex:none;position:relative;z-index:3;background:var(--bg);padding:0 calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));}
+#ctxbar{padding:2px 8px 0;background:var(--bg)}
 .bar{height:2px;background:var(--bg3);border-radius:1px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:1px;transition:width .3s}
 .bar i.warn{background:#d9a406}.bar i.full{background:var(--red)}
 #ctxHint{position:absolute;left:calc(10px + var(--sal));right:calc(10px + var(--sar));top:4px;height:22px;font-size:11px;color:var(--muted);padding:0 12px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:56px;line-height:1.2;pointer-events:none;z-index:1}
-#ctxHint span{min-width:0;max-width:calc(50% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctxHint span{background:var(--bg);min-width:0;max-width:calc(50% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:359px){#ctxHint{font-size:10px;padding:0 4px;gap:48px}#ctxHint span{max-width:calc(50% - 24px)}}
 #ctxL{order:2;text-align:right}
 #ctxR{order:1}
@@ -303,7 +303,7 @@ textarea.in{min-height:96px;resize:vertical}
 .bal .bt{font-size:11px;letter-spacing:1px;font-weight:700;color:var(--teal-d)}
 .bal .bv{font-size:20px;font-weight:800;margin:1px 0}
 .bal .bs{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bal{overflow:visible}.bal .br{flex:none;display:grid;place-items:center;width:28px;height:28px;color:var(--teal-d)}.bal .br svg{width:18px;height:18px;overflow:visible;display:block}
+.bal{overflow:visible}.bal .br{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--teal-d);box-shadow:0 1px 3px rgba(27,36,48,.08)}.bal .br svg{width:20px;height:20px;display:block;stroke-width:2}
 .bal.load .br svg{animation:rot .9s linear infinite}
 .mrows{flex:none;margin-top:0;padding:0 8px 2px}
 .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 10px;border-radius:12px;text-align:left;font-size:16px;font-weight:600;color:var(--text)}
@@ -347,7 +347,8 @@ textarea.in{min-height:96px;resize:vertical}
 .caret{display:inline-block;width:8px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--teal);border-radius:1px;animation:cb 1s steps(1) infinite}
 @keyframes cb{50%{opacity:0}}
 .code .ch .cr{display:inline-flex;align-items:center;gap:8px}
-.bub:has(.code){width:88%}
+.a .bub:has(.code){width:100%;max-width:100%;min-width:0}
+.bub .code{min-width:0}
 .ibtn svg.thumb{stroke-width:1.6}
 .ibtn.on.like,.ibtn.on.dislike{color:#fff;border-color:var(--teal);background:var(--teal)}
 .ibtn.on svg.thumb{color:#fff}
@@ -371,27 +372,26 @@ textarea.in{min-height:96px;resize:vertical}
 .srch .ib{width:40px;height:40px}
 mark.hl{background:#FFE58A;color:inherit;border-radius:3px;padding:0 1px}
 mark.hl.cur{background:#FFB020}
-.bal{flex-direction:column;align-items:stretch;gap:2px}
-.bal .b1,.bal .b2{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
-.bal .b2{align-items:baseline}
-.bal .b2 .bs{min-width:0;text-align:right}
-.ci .cs{display:flex;justify-content:space-between;gap:10px;padding-right:4px}
+.bal{flex-direction:row;align-items:center;gap:10px}
+.bal .bm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.ci .cs{display:flex;flex-direction:column;gap:0;line-height:1.35}
 .bub .code{margin-left:-8px;margin-right:-8px}
 .code .ch{padding:2px 2px 2px 8px}
-.code pre{padding:2px 8px 8px}.code pre code{display:block;margin:0;padding:0}
+.code pre{padding:2px 8px 8px;overflow-x:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}.code pre code{display:block;margin:0;padding:0;white-space:inherit;overflow-wrap:anywhere;word-break:break-word}
 .code .cbt{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;color:var(--teal-d);padding:0}
 .code .cbt:active{background:rgba(0,0,0,.06)}
 .code .cbt svg{width:18px;height:18px}
 .code .cbt.ok{color:var(--teal)}
 .code .ch .cr{gap:0}
-.code.folded pre{max-height:calc(5 * 1.45 * 13px + 18px);overflow-y:hidden}
+.code.folded pre{max-height:calc(5 * 1.45 * 13px + 10px);overflow-y:hidden}
 .ovc{z-index:45;background:#fff}
 .ovc.show{display:flex;flex-direction:column}
 .cvbar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 8px calc(14px + var(--sal));border-bottom:1px solid var(--line);background:var(--bg3)}
 .cvl{flex:1;min-width:0;font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--muted)}
 .cvclose{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--teal-d);font-weight:700;font-size:14px}
 .cvclose svg{width:18px;height:18px}
-.cvpre{flex:1;min-height:0;margin:0;overflow:auto;padding:12px calc(14px + var(--sar)) calc(20px + var(--sab)) calc(14px + var(--sal));font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#cvCode{white-space:inherit;overflow-wrap:anywhere;word-break:break-word}
+.cvpre{flex:1;min-height:0;margin:0;overflow-x:hidden;overflow-y:auto;padding:12px calc(14px + var(--sar)) calc(20px + var(--sab)) calc(14px + var(--sal));font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .fcard{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 10px 10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .fico{flex:none;min-width:42px;height:42px;padding:0 6px;border-radius:10px;background:var(--teal-bg);color:var(--teal-d);font-weight:800;font-size:11px;letter-spacing:.3px;display:grid;place-items:center}
 .fmeta{flex:1;min-width:0}
@@ -768,7 +768,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.5.5';
+const APP_VER = '0.5.6';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -2118,7 +2118,7 @@ function renderBalance() {
   else sub = 'загружаю…';
   if (bal.loading && bal.state !== 'ok') sub = 'обновляю…';
   el.classList.toggle('load', !!bal.loading);
-  el.innerHTML = '<span class="b1"><span class="bt">БАЛАНС</span><span class="br"><svg viewBox="0 0 24 24"><path d="M16.7 7.2A6.5 6.5 0 1 0 18 12"/><path d="M16.5 4.2V8.8H21"/></svg></span></span><span class="b2"><span class="bv">' + esc(v) + '</span><span class="bs">' + esc(sub) + '</span></span>';
+  el.innerHTML = '<span class="bm"><span class="bt">БАЛАНС</span><span class="bv">' + esc(v) + '</span><span class="bs">' + esc(sub) + '</span></span><span class="br"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4.5v4h-4"/></svg></span>';
 }
 $('#bal').onclick = () => refreshBalance();
 $('#btnTopup').onclick = () => dialog({ icon: '<svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></svg>', title: 'Пополнение', text: 'Скоро будет доступно: пополнение по СБП.', ok: 'Понятно', cancel: false });

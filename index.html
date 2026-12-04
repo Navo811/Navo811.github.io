@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src blob: https://cdn.jsdelivr.net https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.5.9 -->
+<!-- chat-preview-ver: 0.6.0 -->
 <!-- CSP 0.5.8: connect-src keeps https: so a confirmed custom HTTPS API host still works; official MixMedia and the two CDNs are named first. Custom HTTP is rejected in JS. -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
@@ -412,6 +412,10 @@ mark.hl.cur{background:#FFB020}
 @media (display-mode:fullscreen){:root{--min-t:24px;--min-b:16px}}
 html.safe-min{--min-t:24px;--min-b:16px}
 html.kb{--sab:0px}
+.vnote{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:#f3e8ff;color:#5b21b6;font-size:13px;line-height:1.35}
+.vnote b{font-weight:700}.vnote .eb{margin-top:6px}.vnote .eb button{min-height:34px;padding:0 12px;border-radius:17px;background:#fff;border:1px solid #d8b4fe;color:#6d28d9;font-weight:700;font-size:13px}
+.vtr{margin:0 0 6px;font-size:13px;color:var(--muted)}.vtr summary{cursor:pointer;font-weight:700;color:#6d28d9}.vtr p{margin:6px 0 0;white-space:pre-wrap}
+.modal .acts.col{flex-direction:column;align-items:stretch}.modal .acts.col button{width:100%}
 @media (min-width:520px){#app{height:min(var(--app-h,100dvh),900px);margin-top:max(0px,calc((100dvh - 900px)/2));border-radius:0}}
 </style>
 </head>
@@ -784,7 +788,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.5.9';
+const APP_VER = '0.6.0';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -954,11 +958,11 @@ function dialog(o) {
     const m = $('#modal');
     m.innerHTML = (o.icon ? '<div class="ico">' + o.icon + '</div>' : '') + '<h3>' + esc(o.title || '') + '</h3>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') +
       (o.input !== undefined ? '<input class="in" id="dlgIn" value="' + esc(o.input) + '" maxlength="80">' : '') +
-      '<div class="acts">' + (o.cancel === false ? '' : '<button data-r="0">' + esc(o.cancel || 'Отмена') + '</button>') + '<button class="' + (o.danger ? 'd' : 'p') + '" data-r="1">' + esc(o.ok || 'ОК') + '</button></div>';
+      '<div class="acts' + (o.alt ? ' col' : '') + '">' + (o.alt ? '<button class="p" data-r="1">' + esc(o.ok || 'ОК') + '</button><button data-r="2">' + esc(o.alt) + '</button>' : '') + (o.cancel === false ? '' : '<button data-r="0">' + esc(o.cancel || 'Отмена') + '</button>') + (o.alt ? '' : '<button class="' + (o.danger ? 'd' : 'p') + '" data-r="1">' + esc(o.ok || 'ОК') + '</button>') + '</div>';
     const ov = $('#ovModal'); ov.classList.add('show');
     const inp = $('#dlgIn'); if (inp) { setTimeout(() => { inp.focus(); inp.select(); }, 50); }
     const done = v => { ov.classList.remove('show'); m.onclick = null; res(v); };
-    m.onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; if (b.dataset.r === '1') done(inp ? inp.value : true); else done(null); };
+    m.onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; if (b.dataset.r === '1') done(inp ? inp.value : true); else if (b.dataset.r === '2') done('alt'); else done(null); };
     if (inp) inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value); };
   });
 }
@@ -1210,7 +1214,7 @@ function msgEl(m) {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
       '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть «Сервис»</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Поменять модель</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
-  } else { row.className = 'row a'; row.innerHTML = '<div class="bub md">' + renderMd(m.content || '') + '</div>' + fileCardHtml(m) + fileErrHtml(m) + footHtml(m); }
+  } else { row.className = 'row a'; row.innerHTML = vnoteHtml(m) + '<div class="bub md">' + renderMd(m.content || '') + '</div>' + fileCardHtml(m) + fileErrHtml(m) + footHtml(m); }
   return row;
 }
 function renderChat() {
@@ -2023,6 +2027,20 @@ async function send() {
       switchToModel(sug.id); toast('Модель: «' + sug.name + '»');
     }
   }
+  const vidIt = pending.find(i => i.kind === 'video' && i.file);
+  if (vidIt) {
+    const m1 = curModel(), cp = modelCaps(m1.id);
+    if (cp.photo !== false && !cp.native) {
+      const sug = suggestVisionModel(true, m1.id);
+      if (sug && modelCaps(sug.id).native) {
+        sendLock = true;
+        const r = await dialog({ title: 'Эта модель не слышит видео', text: '«' + m1.name + '» не смотрит ролик целиком: она получит только кадры и расшифровку речи. Видео целиком — картинку и звук — смотрит «' + sug.name + '».', ok: 'Переключиться на «' + sug.name + '»', alt: 'Оставить: кадры + расшифровка речи', cancel: 'Отмена' });
+        sendLock = false;
+        if (!r) return;
+        if (r === true) { switchToModel(sug.id); toast('Модель: «' + sug.name + '»'); }
+      }
+    }
+  }
   let imgsSend = imgsAll;
   if (imgsAll.length > MAX_IMGS) { imgsSend = Array.from({ length: MAX_IMGS }, (_, i) => imgsAll[Math.floor(i * imgsAll.length / MAX_IMGS)]); toast('Картинок и кадров больше ' + MAX_IMGS + ' — отправлю ' + MAX_IMGS + ' равномерно', 4000); }
   const c = chat();
@@ -2034,6 +2052,10 @@ async function send() {
   const msg = { id: uid(), role: 'user', content, ts: Date.now() };
   if (atts.length) { msg.show = text; msg.atts = atts; }
   if (imgsSend.length) liveImgs.set(msg.id, imgsSend);
+  if (vidIt) {
+    videoMem.set(msg.id, { file: vidIt.file, name: vidIt.name, type: vidIt.type || '', size: vidIt.size, dur: vidIt.dur || 0, times: vidIt.times || [], frames: (vidIt.imgs || []).slice(), wav: vidIt.wav || null, why: vidIt.audioWhy || '' });
+    msg.vid = { name: vidIt.name, dur: Math.round(vidIt.dur || 0), size: vidIt.size };
+  }
   c.messages.push(msg);
   if (c.auto && c.messages.filter(m => m.role === 'user').length === 1) { const base = text || (atts[0] && atts[0].name) || 'Вложение'; const t = base.replace(/\s+/g, ' ').slice(0, 40); c.title = t + (base.length > 40 ? '…' : ''); }
   c.updated = Date.now(); save();
@@ -2059,7 +2081,7 @@ async function generate(c) {
   const svc = S.service, mdl = curModel();
   gen = { chatId: c.id, ctrl: new AbortController(), text: '', row: null };
   updateBusy(); if (curId === c.id) { if (msgsEl.querySelector('.empty')) renderChat(); else attachLive(); msgsEl.scrollTop = msgsEl.scrollHeight; }
-  let payload = [], usedModel = cleanId(mdl.id), res = null, err = null, withImgs = false, fileReq = null, liteTried = false;
+  let payload = [], usedModel = cleanId(mdl.id), res = null, err = null, withImgs = false, fileReq = null, liteTried = false, vctx = null;
   try {
     const conv = convOf(c), budget = BUDGETS[S.memory], sysTok = est(S.system);
     const toks = conv.map(m => est(m.content));
@@ -2074,12 +2096,32 @@ async function generate(c) {
     if (fileReq) payload.push({ role: 'system', content: FILE_SYS + (fileReq === 'pptx' ? '\nНужный формат: pptx (презентация, заполни slides).' : (fileReq !== 'file' ? '\nНужный формат: ' + fileReq + '.' : '\nФормат не указан — выбери pdf (или xlsx, если это в основном таблица).')) });
     if (c.summary && (c.summaryUpto || 0) > 0) payload.push({ role: 'system', content: 'Краткое содержание предыдущей переписки:\n' + c.summary });
     const vis = hasVision(usedModel) !== false;
-    conv.slice(plan.start).forEach(m => { const ct = contentFor(m, vis); if (Array.isArray(ct)) withImgs = true; payload.push({ role: m.role, content: ct }); });
+    const convPart = conv.slice(plan.start), basePayload = payload.slice(), signal = gen.ctrl.signal;
+    vctx = vis ? await prepVideo(convPart, usedModel, svc, signal) : null;
+    const build = () => { const p = basePayload.slice(); convPart.forEach(m => { const ct = contentFor(m, vis, vctx); if (Array.isArray(ct)) withImgs = true; p.push({ role: m.role, content: ct }); }); return p; };
+    payload = build();
     const onDelta = t => { gen.text += t; liveUpdate(); };
-    try { res = await streamChat(svc, usedModel, payload, gen.ctrl.signal, onDelta); }
+    const vWhole = () => vctx && (vctx.mode === 'video' || vctx.mode === 'av');
+    const runOnce = pl => vWhole() && vctx.via === 'gemini' ? streamGemini(svc, usedModel, pl, signal, onDelta) : streamChat(svc, usedModel, pl, signal, onDelta);
+    const runVideoAware = async () => {
+      for (let guard = 0; ; guard++) {
+        try { return await runOnce(payload); }
+        catch (e0) {
+          const rej = e0 instanceof HttpError && [400, 403, 404, 413, 415, 422].indexOf(e0.status) >= 0;
+          if (signal.aborted || gen.text || !vWhole() || !rej || guard > 3) throw e0;
+          vctx.rejected = (vctx.rejected ? vctx.rejected + '; ' : '') + shortErr(e0);
+          if (vctx.via === 'chat' && vctx.part === 'file') { vctx.part = 'video_url'; payload = build(); continue; }
+          if (vctx.mode === 'video' && e0.status === 413 && vctx.v.wav) { vctx.mode = 'av'; vctx.mime = 'audio/wav'; vctx.b64 = b64OfBuf(vctx.v.wav); vctx.why = 'сервис не принял файл такого размера'; payload = build(); continue; }
+          if (vctx.via === 'chat') S.vidNoInline = true;
+          toast('Сервис не принял видео целиком — отправляю кадры + расшифровку речи', 5000);
+          await toTranscript(vctx, svc, signal); payload = build();
+        }
+      }
+    };
+    try { res = await runVideoAware(); }
     catch (e1) {
       const retryable = netFail(e1) || (e1 instanceof HttpError && [400, 413, 415, 422, 500, 502, 503, 504].indexOf(e1.status) >= 0);
-      if (!withImgs || !retryable || gen.ctrl.signal.aborted || gen.text) throw e1;
+      if (!withImgs || !retryable || gen.ctrl.signal.aborted || gen.text || vWhole()) throw e1;
       toast('Запрос с вложением не прошёл — отправляю облегчённо (меньше кадров и размер)', 4000);
       liteTried = true;
       const lite = await litePayload(payload);
@@ -2096,7 +2138,8 @@ async function generate(c) {
     const tin = real ? usage.prompt_tokens : payload.reduce((a, m) => a + msgTok(m.content), 0);
     const tout = real && usage.completion_tokens != null ? usage.completion_tokens : est(text);
     const approx = !real || !!err;
-    const rub = costRub(svc, usedModel, real ? usage : null, tin, tout);
+    const rub0 = costRub(svc, usedModel, real ? usage : null, tin, tout), xr = vctx && vctx.extraRub || 0;
+    const rub = rub0 == null && !xr ? null : (rub0 || 0) + xr;
     let vis = text, file = null, fileErr = null;
     if (fileReq) {
       const p = parseFileEnvelope(text, false);
@@ -2108,7 +2151,12 @@ async function generate(c) {
         if (!vis.trim()) vis = 'Не получилось собрать файл из ответа модели.';
       }
     }
-    c.messages.push({ id: uid(), role: 'assistant', content: vis, model: nameOf(svc, usedModel), modelId: usedModel, cost: rub, approx, tin, tout, ts: Date.now(), file: file || undefined, fileErr: fileErr || undefined });
+    let vmode;
+    if (vctx) {
+      if ((vctx.mode === 'video' || vctx.mode === 'av') && VMARK_RE.test(vis)) { vis = vis.replace(VMARK_RE, '').trim() || 'Модель сообщила, что видео не получила.'; vctx.missed = true; if (vctx.via === 'chat') S.vidNoInline = true; }
+      vmode = { mode: vctx.mode, n: (vctx.v.frames || []).length, why: vctx.why || '', tr: vctx.tr ? vctx.tr.slice(0, 6000) : '', missed: !!vctx.missed, rejected: vctx.rejected || '', via: vctx.via || '' };
+    }
+    c.messages.push({ id: uid(), role: 'assistant', content: vis, model: nameOf(svc, usedModel), modelId: usedModel, cost: rub, approx, tin, tout, ts: Date.now(), file: file || undefined, fileErr: fileErr || undefined, vmode: vmode });
   } else if (fileReq && !aborted) {
     const sug = suggestFileModel(usedModel);
     c.messages.push({ id: uid(), role: 'assistant', content: 'Не получилось собрать файл из ответа модели.', model: nameOf(svc, usedModel), modelId: usedModel, cost: 0, approx: true, tin: 0, tout: 0, ts: Date.now(), fileErr: { suggestId: sug && sug.id, suggestName: sug ? sug.name : '' } });
@@ -2132,7 +2180,7 @@ async function generate(c) {
 function retryLast() {
   if (gen) return; const c = chat();
   c.messages = c.messages.filter(m => m.role !== 'error');
-  while (c.messages.length && c.messages[c.messages.length - 1].role === 'assistant' && c.messages[c.messages.length - 1].fileErr) c.messages.pop();
+  while (c.messages.length && c.messages[c.messages.length - 1].role === 'assistant' && (c.messages[c.messages.length - 1].fileErr || (c.messages[c.messages.length - 1].vmode && c.messages[c.messages.length - 1].vmode.missed))) c.messages.pop();
   if (!c.messages.length || c.messages[c.messages.length - 1].role !== 'user') { renderChat(); return; }
   if (needSetup()) return; renderChat(); generate(c);
 }
@@ -2518,10 +2566,14 @@ function hasVision(id) { const m = modelList().find(x => x.id === id); if (m && 
    МиксМедиа /v1/models не отдаёт модальности (проверено 04.12.2026: только id, имя, цены), поэтому правила ведутся вручную
    по открытым данным провайдеров. Первое совпавшее правило побеждает.
    photo  — понимает картинки (Claude, GPT, Gemini, Grok);
-   video  — видео: приложение само нарезает ролик на кадры и шлёт их как картинки, поэтому видео смотрят все модели с photo;
-            native — модель умеет видео и сама (Gemini), но через МиксМедиа из браузера нативный путь закрыт (403 Bad origin), шлём кадры;
-   docs   — PDF, Word, Excel, PowerPoint, CSV, TXT: текст достаёт приложение, поэтому документы читают все модели;
-            картинки внутри документов видят только модели с photo.
+   native — видео СО ЗВУКОМ целиком (Gemini). Как уходит видео:
+            • в APK — нативным запросом в Gemini API МиксМедиа (/v1beta/...:streamGenerateContent, inline_data video/mp4);
+              из браузера этот адрес МиксМедиа закрыт (403 Bad origin, проверено curl 04.12.2026);
+            • на сайте — через /v1/chat/completions частью {type:'file'} или {type:'video_url'} (МиксМедиа это не документирует;
+              если сервис отклонит или модель скажет, что видео не видит, — автоматически кадры + расшифровка речи);
+            • видео больше VIDEO_INLINE_MAX — кадры + полная звуковая дорожка (WAV 16 кГц).
+   Модели с photo, но без native, получают кадры + расшифровку речи (расшифровку делает модель Gemini Flash).
+   docs   — PDF, Word, Excel, PowerPoint, CSV, TXT: текст достаёт приложение, поэтому документы читают все модели.
    Модель без правила (например Kimi) — возможности неизвестны: фото/видео не запрещаем, но и значок не ставим. */
 const MODEL_CAPS = [
   { re: /deepseek|qwq|o1-mini|o3-mini|codestral|text-only/i, photo: false },
@@ -2532,18 +2584,18 @@ function modelCaps(id) {
   const m = modelList().find(x => x.id === id);
   let photo = m && typeof m.img === 'boolean' ? m.img : null, native = false;
   const r = MODEL_CAPS.find(x => x.re.test(String(id || '')));
-  if (r) { if (photo === null) photo = r.photo; native = !!r.native; }
+  if (r) { if (photo === null) photo = r.photo; native = !!r.native && photo !== false; }
   return { photo, video: photo, native, docs: true };
 }
 function capsHtml(id) {
   const c = modelCaps(id), b = [];
   if (c.photo === false) b.push('<span class="vis n">ТОЛЬКО ТЕКСТ</span>');
-  if (c.photo === true) b.push('<span class="vis y">ФОТО</span>', '<span class="vis v">ВИДЕО</span>');
+  if (c.photo === true) b.push('<span class="vis y">ФОТО</span>', c.native ? '<span class="vis v">ВИДЕО СО ЗВУКОМ</span>' : '<span class="vis v k">ВИДЕО: КАДРЫ</span>');
   b.push('<span class="vis d">ДОКУМЕНТЫ</span>');
   return '<div class="mcaps">' + b.join('') + '</div>';
 }
 function visBadge(id) { return capsHtml(id); }
-const CAP_LEGEND = '<p class="capleg"><span class="vis y">ФОТО</span>понимает картинки · <span class="vis v">ВИДЕО</span>смотрит ролик по кадрам · <span class="vis d">ДОКУМЕНТЫ</span>PDF, Word, Excel — текст достаёт приложение</p>';
+const CAP_LEGEND = '<p class="capleg"><span class="vis y">ФОТО</span>понимает картинки · <span class="vis v">ВИДЕО СО ЗВУКОМ</span>смотрит ролик целиком и слушает звук · <span class="vis v k">ВИДЕО: КАДРЫ</span>видит кадры, речь получает расшифровкой · <span class="vis d">ДОКУМЕНТЫ</span>PDF, Word, Excel — текст достаёт приложение</p>';
 function suggestVisionModel(wantVideo, failedId) {
   const list = modelList(S.service) || [], fail = String(failedId || '');
   const ok = m => m && m.id && m.id !== fail && modelCaps(m.id).photo === true;
@@ -2861,7 +2913,14 @@ async function pdfPageCanvas(doc, i, maxW) {
 async function processItem(it, f) {
   const k = it.kind;
   if (k === 'image') { const r = await procImage(f); it.imgs = [r.full]; it.thumb = r.thumb; it.note = '[Фото: ' + it.name + ']'; return; }
-  if (k === 'video') { const r = await procVideo(f); it.imgs = r.frames; it.thumb = r.thumb; it.note = '[Видео «' + it.name + '», длительность ≈ ' + Math.round(r.dur) + ' с. Приложены ' + r.frames.length + ' кадров по порядку (моменты, с: ' + r.times.map(x => x.toFixed(1).replace('.', ',')).join('; ') + '). Это кадры из одного видео, а не отдельные фото. Звук не передаётся — опиши происходящее по кадрам.]'; if (r.dur > 30) toast('Видео длинное — взял ' + r.frames.length + ' кадров равномерно по ролику', 4000); return; }
+  if (k === 'video') {
+    const r = await procVideo(f); it.imgs = r.frames; it.thumb = r.thumb; it.dur = r.dur; it.times = r.times;
+    const au = await extractAudio(f, r.dur); it.wav = au.wav; it.audioWhy = au.why || '';
+    it.note = '[Видео «' + it.name + '», длительность ≈ ' + Math.round(r.dur) + ' с.]';
+    if (f.size > VIDEO_INLINE_MAX) toast('Видео ' + fmtSize(f.size) + ' — больше ' + fmtSize(VIDEO_INLINE_MAX) + ', целиком не уйдёт: Gemini получит кадры и весь звук, другие модели — кадры и расшифровку речи', 7000);
+    else if (!it.wav) toast('Звук из видео не извлечь: ' + it.audioWhy, 5000);
+    return;
+  }
   if (k === 'pdf') {
     if (f.size > 40 * 1048576) throw new Error('PDF больше 40 МБ');
     const r = await pdfToText(await f.arrayBuffer(), MAX_TEXT);
@@ -2948,10 +3007,199 @@ async function litePayload(payload) {
   }
   return out;
 }
-function contentFor(m, vis) {
-  const imgs = liveImgs.get(m.id);
-  if (vis !== false && m.role === 'user' && imgs && imgs.length) return [{ type: 'text', text: m.content }].concat(imgs.map(u => ({ type: 'image_url', image_url: { url: u } })));
-  return m.content;
+/* ---------- видео для моделей (0.6.0) ----------
+   mode: video — сам файл со звуком (Gemini); av — кадры + вся звуковая дорожка (Gemini, большое видео);
+         tr — кадры + расшифровка речи (модели без видео); fr — только кадры (звука нет или расшифровка не удалась). */
+const VIDEO_INLINE_MAX = 12 * 1048576;          // лимит Gemini на запрос ~20 МБ, base64 раздувает файл на треть
+const MAX_AUDIO_S = 600;                        // звук извлекаем из видео до 10 минут (память телефона)
+const VMARK_RE = /^\s*\[ВИДЕО НЕ ПОЛУЧЕНО\]\s*/;
+const VHINT = '\n(Если видео или звук к этому сообщению на самом деле не приложены и ты их не видишь — начни ответ ровно со строки [ВИДЕО НЕ ПОЛУЧЕНО].)';
+const videoMem = new Map();
+function shortErr(e) {
+  if (e instanceof HttpError) return 'код ' + e.status + (e.detail ? ': ' + String(e.detail).slice(0, 120) : '');
+  return String((e && e.message) || e || 'ошибка').slice(0, 140);
+}
+function videoMime(v) {
+  const t = String(v.type || '').toLowerCase(), ext = String(v.name || '').split('.').pop().toLowerCase();
+  const ok = ['video/mp4', 'video/mpeg', 'video/quicktime', 'video/webm', 'video/3gpp', 'video/x-msvideo', 'video/avi', 'video/wmv', 'video/x-flv', 'video/mpg'];
+  if (ok.indexOf(t) >= 0) return t;
+  return { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', avi: 'video/x-msvideo', mpeg: 'video/mpeg', mpg: 'video/mpeg' }[ext] || '';
+}
+function encodeWav(d, rate) {
+  const n = d.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0, o = 44; i < n; i++, o += 2) { const x = Math.max(-1, Math.min(1, d[i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7FFF, true); }
+  return buf;
+}
+/* звуковая дорожка видео → WAV моно 16 кГц (8 кГц для роликов длиннее 5 минут) */
+async function extractAudio(f, dur) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !window.OfflineAudioContext) return { wav: null, why: 'браузер не умеет извлекать звук' };
+  if (dur > MAX_AUDIO_S) return { wav: null, why: 'видео длиннее 10 минут — звук из него не извлечь в телефоне' };
+  if (f.size > 200 * 1048576) return { wav: null, why: 'видео больше 200 МБ — звук из него не извлечь в телефоне' };
+  let ab;
+  const ac = new AC();
+  try { ab = await ac.decodeAudioData(await f.arrayBuffer()); }
+  catch (e) { return { wav: null, why: 'в видео нет звуковой дорожки (или её формат не читается)' }; }
+  finally { try { ac.close(); } catch (_) { } }
+  const secs = Math.min(ab.duration, MAX_AUDIO_S), rate = secs > 300 ? 8000 : 16000;
+  const oc = new OfflineAudioContext(1, Math.max(1, Math.ceil(secs * rate)), rate);
+  const src = oc.createBufferSource(); src.buffer = ab; src.connect(oc.destination); src.start(0);
+  const out = await oc.startRendering(), d = out.getChannelData(0);
+  let peak = 0; for (let i = 0; i < d.length; i += 5) { const x = Math.abs(d[i]); if (x > peak) peak = x; }
+  if (peak < 0.003) return { wav: null, why: 'в видео тишина — звука нет' };
+  return { wav: encodeWav(d, rate), secs, rate };
+}
+function geminiNativeOK(svc) { return svc === 'mixmedia' && !!(window.__CHATAI_NATIVE__ && window.__chataiNative && !window.__chataiNativeHttpOff); }
+function videoVia(svc) { if (geminiNativeOK(svc)) return 'gemini'; if (S.vidNoInline) return null; return 'chat'; }
+function pickGeminiModel(svc) { const l = modelList(svc) || []; return l.find(m => /gemini/i.test(m.id) && /flash/i.test(m.id)) || l.find(m => /gemini/i.test(m.id)) || null; }
+function setGenStatus(t) { try { const ty = gen && gen.row && gen.row.parentNode && gen.row.parentNode.querySelector('.typing'); if (ty && ty.lastChild) ty.lastChild.textContent = t || 'печатает…'; } catch (e) { } }
+/* Gemini API МиксМедиа (/v1beta, формат Google): принимает inline_data — видео и звук. Сообщения в формате chat/completions
+   переводятся в contents/parts. Из браузера МиксМедиа этот адрес закрывает (403 Bad origin), поэтому только в APK (нативный запрос). */
+function geminiParts(content) {
+  if (typeof content === 'string') return content ? [{ text: content }] : [];
+  const out = [];
+  (content || []).forEach(p => {
+    if (p.type === 'text') { if (p.text) out.push({ text: p.text }); }
+    else if (p.type === 'x_inline') out.push({ inline_data: { mime_type: p.mime, data: p.data } });
+    else if (p.type === 'image_url') { const m = /^data:([^;]+);base64,(.*)$/.exec(p.image_url && p.image_url.url || ''); if (m) out.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
+  });
+  return out;
+}
+async function streamGemini(svc, model, messages, signal, onDelta) {
+  const key = apiKey(svc); model = cleanId(model);
+  if (keyBad(key)) { const ke = new Error('bad key'); ke.code = 'KEYBAD'; throw ke; }
+  const url = new URL(baseUrl(svc)).origin + '/v1beta/models/' + encodeURIComponent(model) + ':streamGenerateContent?alt=sse';
+  const sys = messages.filter(m => m.role === 'system').map(m => typeof m.content === 'string' ? m.content : '').filter(Boolean).join('\n\n');
+  const contents = [];
+  messages.filter(m => m.role !== 'system').forEach(m => {
+    const role = m.role === 'assistant' ? 'model' : 'user', parts = geminiParts(m.content);
+    if (!parts.length) return;
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) last.parts = last.parts.concat(parts); else contents.push({ role, parts });
+  });
+  const body = { contents };
+  if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+  const raw = JSON.stringify(body);
+  lastReq = { svc: svc, method: 'POST', url: url.replace(/\?.*$/, ''), mode: 'gemini', model: model, nMsg: contents.length, sizeKb: +(raw.length / 1024).toFixed(2), online: navigator.onLine, steps: ['Gemini API (видео/звук целиком)'] };
+  let r;
+  try { r = await fetch(url, { method: 'POST', signal: signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: raw }); }
+  catch (e) { if (signal && signal.aborted) throw e; throw attachMeta(e, lastReq); }
+  if (!r.ok) throw attachMeta(new HttpError(r.status, await readErr(r)), lastReq);
+  let text = '', usage = null;
+  const take = j => {
+    if (!j) return;
+    if (Array.isArray(j)) { j.forEach(take); return; }
+    if (j.error) throw new HttpError(+j.error.code || 500, j.error.message || '');
+    const c = j.candidates && j.candidates[0], ps = (c && c.content && c.content.parts) || [];
+    ps.forEach(p => { if (p && typeof p.text === 'string' && !p.thought && p.text) { text += p.text; onDelta(p.text); } });
+    const u = j.usageMetadata; if (u) usage = { prompt_tokens: u.promptTokenCount || 0, completion_tokens: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) };
+  };
+  const ct = r.headers.get('content-type') || '';
+  if (ct.indexOf('application/json') >= 0) { take(await r.json()); return { text, usage, model, via: 'gemini' }; }
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+  const line = l => { l = l.trim(); if (l.slice(0, 5) !== 'data:') return; const d = l.slice(5).trim(); if (!d || d === '[DONE]') return; let j; try { j = JSON.parse(d); } catch (e) { return; } take(j); };
+  for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { line(buf.slice(0, i)); buf = buf.slice(i + 1); } }
+  if (buf) line(buf);
+  return { text, usage, model, via: 'gemini' };
+}
+/* расшифровка речи из звуковой дорожки — моделью Gemini Flash (у МиксМедиа нет /v1/audio/transcriptions: 404, проверено 04.12.2026) */
+async function transcribeWav(svc, wav, signal) {
+  const tm = pickGeminiModel(svc);
+  if (!tm) throw new Error('в списке моделей нет Gemini для расшифровки');
+  const b64 = b64OfBuf(wav);
+  const prompt = 'Дословно расшифруй всю речь из этой аудиозаписи на языке оригинала. Выведи только текст речи, без пояснений. Если речи нет — ответь ровно: [РЕЧИ НЕТ]';
+  const cost = r => { const u = r && r.usage, real = u && u.prompt_tokens != null; return real ? (costRub(svc, tm.id, u, u.prompt_tokens, u.completion_tokens || 0) || 0) : 0; };
+  if (geminiNativeOK(svc)) {
+    const r = await streamGemini(svc, tm.id, [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'x_inline', mime: 'audio/wav', data: b64 }] }], signal, () => { });
+    return { text: r.text, rub: cost(r), model: tm.name || tm.id };
+  }
+  let last = null;
+  const parts = [{ type: 'input_audio', input_audio: { data: b64, format: 'wav' } }, { type: 'file', file: { filename: 'audio.wav', file_data: 'data:audio/wav;base64,' + b64 } }];
+  for (const part of parts) {
+    try {
+      const r = await streamChat(svc, tm.id, [{ role: 'user', content: [{ type: 'text', text: prompt + ' Если аудио к сообщению не приложено — ответь ровно: [АУДИО НЕ ПОЛУЧЕНО]' }, part] }], signal, () => { });
+      if (/\[АУДИО НЕ ПОЛУЧЕНО\]/.test(r.text || '')) { last = new Error('сервис не передал звук модели'); continue; }
+      return { text: r.text, rub: cost(r), model: tm.name || tm.id };
+    } catch (e) {
+      if (signal && signal.aborted) throw e;
+      last = e;
+      if (!(e instanceof HttpError && [400, 415, 422].indexOf(e.status) >= 0)) break;
+    }
+  }
+  throw last || new Error('расшифровка не получилась');
+}
+async function prepVideo(convPart, modelId, svc, signal) {
+  let m = null;
+  for (let i = convPart.length - 1; i >= 0; i--) { const x = convPart[i]; if (x.role === 'user' && videoMem.has(x.id)) { m = x; break; } }
+  if (!m) return null;
+  const v = videoMem.get(m.id), caps = modelCaps(modelId);
+  const ctx = { msgId: m.id, msg: m, v, mode: 'fr', via: null, part: null, b64: '', mime: '', why: '', tr: '', extraRub: 0 };
+  const via = caps.native ? videoVia(svc) : null;
+  if (via) {
+    ctx.via = via; ctx.part = svc === 'openrouter' ? 'video_url' : 'file';
+    const mime = videoMime(v);
+    if (mime && v.size <= VIDEO_INLINE_MAX) { ctx.mode = 'video'; ctx.mime = mime; ctx.b64 = b64OfBuf(await v.file.arrayBuffer()); return ctx; }
+    if (v.wav) { ctx.mode = 'av'; ctx.mime = 'audio/wav'; ctx.b64 = b64OfBuf(v.wav); ctx.why = mime ? 'больше ' + fmtSize(VIDEO_INLINE_MAX) : 'такой формат видео модель не принимает'; return ctx; }
+    ctx.mode = 'fr'; ctx.via = null; ctx.why = v.why || 'звука нет'; return ctx;
+  }
+  return toTranscript(ctx, svc, signal);
+}
+async function toTranscript(ctx, svc, signal) {
+  const v = ctx.v; ctx.via = null; ctx.b64 = ''; ctx.mime = '';
+  if (ctx.msg.vtr) { ctx.mode = 'tr'; ctx.tr = ctx.msg.vtr; return ctx; }
+  if (!v.wav) { ctx.mode = 'fr'; ctx.why = v.why || 'в видео нет звука'; return ctx; }
+  setGenStatus('расшифровываю речь из видео…');
+  try {
+    const r = await transcribeWav(svc, v.wav, signal), t = String(r.text || '').trim();
+    ctx.extraRub += r.rub || 0;
+    if (!t || /\[РЕЧИ НЕТ\]/.test(t)) { ctx.mode = 'fr'; ctx.why = 'речи в видео не слышно'; }
+    else { ctx.mode = 'tr'; ctx.tr = t.slice(0, 20000); ctx.msg.vtr = ctx.tr; }
+  } catch (e) {
+    if (signal && signal.aborted) throw e;
+    ctx.mode = 'fr'; ctx.why = 'расшифровка речи не удалась (' + shortErr(e) + ')';
+  }
+  setGenStatus('');
+  return ctx;
+}
+function vidPart(ctx) {
+  if (ctx.via === 'gemini') return { type: 'x_inline', mime: ctx.mime, data: ctx.b64 };
+  if (ctx.mode === 'av') return { type: 'input_audio', input_audio: { data: ctx.b64, format: 'wav' } };
+  const url = 'data:' + ctx.mime + ';base64,' + ctx.b64;
+  return ctx.part === 'video_url' ? { type: 'video_url', video_url: { url } } : { type: 'file', file: { filename: ctx.v.name || 'video.mp4', file_data: url } };
+}
+function contentFor(m, vis, vctx) {
+  const imgs = liveImgs.get(m.id) || [], img = u => ({ type: 'image_url', image_url: { url: u } });
+  if (m.role !== 'user') return m.content;
+  let text = m.content;
+  if (vctx && vctx.msgId === m.id && vis !== false) {
+    const v = vctx.v, fr = new Set(v.frames), frames = imgs.filter(u => fr.has(u)), other = imgs.filter(u => !fr.has(u));
+    const nm = '«' + (v.name || 'видео') + '»', tl = ' (моменты, с: ' + (v.times || []).slice(0, frames.length).map(x => x.toFixed(1).replace('.', ',')).join('; ') + ')';
+    if (vctx.mode === 'video') return [{ type: 'text', text: text + '\n[К сообщению приложено само видео ' + nm + ' со звуком. Посмотри и послушай его целиком: и картинку, и речь.]' + VHINT }].concat(other.map(img), [vidPart(vctx)]);
+    if (vctx.mode === 'av') return [{ type: 'text', text: text + '\n[Видео ' + nm + ' большое, поэтому вместо файла приложены ' + frames.length + ' кадров по порядку' + tl + ' и полная звуковая дорожка ролика. Это одно видео: смотри кадры и слушай звук вместе.]' + VHINT }].concat(imgs.map(img), [vidPart(vctx)]);
+    if (vctx.mode === 'tr') text += '\n[Сам ролик этой модели не передаётся. Приложены ' + frames.length + ' кадров из видео ' + nm + ' по порядку' + tl + ' и расшифровка речи из видео:\n«' + vctx.tr + '»]';
+    else text += '\n[Приложены ' + frames.length + ' кадров из видео ' + nm + ' по порядку' + tl + '. Это кадры одного видео, а не отдельные фото. Звук не передан: ' + (vctx.why || 'нет звука') + '.]';
+    return [{ type: 'text', text }].concat(imgs.map(img));
+  }
+  if (m.vtr) text += '\n[Расшифровка речи из видео: «' + m.vtr + '»]';
+  if (vis !== false && imgs.length) return [{ type: 'text', text }].concat(imgs.map(img));
+  return text;
+}
+function vnoteHtml(m) {
+  const v = m.vmode; if (!v) return '';
+  const T = {
+    video: 'модель получила видео целиком — картинку и звук',
+    av: 'видео большое (' + esc(v.why || '') + '): модель получила ' + v.n + ' кадров и весь звук',
+    tr: 'эта модель не смотрит видео — она получила кадры + расшифровку речи',
+    fr: 'модель получила только кадры, без звука' + (v.why ? ' — ' + esc(v.why) : '')
+  };
+  let h = '<div class="vnote"><b>Видео:</b> ' + (v.missed ? 'отправлено ' + (v.mode === 'av' ? 'кадрами со звуком' : 'целиком') + ', но модель ответила, что его не получила. Похоже, сервис не передаёт видео этим способом' : (T[v.mode] || '')) + (v.rejected ? '. Сервис не принял видео целиком (' + esc(v.rejected) + ')' : '') + '.';
+  if (v.missed) h += '<div class="eb"><button type="button" data-act="retry">Повторить: кадры + расшифровка речи</button></div>';
+  h += '</div>';
+  if (v.tr) h += '<details class="vtr"><summary>Расшифровка речи из видео</summary><p>' + esc(v.tr) + '</p></details>';
+  return h;
 }
 var sendBusy = false;
 function updateSendState() {

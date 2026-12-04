@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src blob: https://cdn.jsdelivr.net https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.6.1 -->
+<!-- chat-preview-ver: 0.6.2 -->
 <!-- CSP 0.5.8: connect-src keeps https: so a confirmed custom HTTPS API host still works; official MixMedia and the two CDNs are named first. Custom HTTP is rejected in JS. -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
@@ -788,7 +788,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.6.1';
+const APP_VER = '0.6.2';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1051,6 +1051,13 @@ function lastUserOnly(messages) {
   return messages.slice(-1);
 }
 function netFail(e) { return e instanceof TypeError; }
+function fileReadFail(e) { return !!e && (e.code === 'FILEREAD' || e.name === 'NotReadableError' || (e.name === 'NotFoundError' && /file|файл/i.test(String(e.message || '')))); }
+function fileReadErr(e, kindWord, name) {
+  const fe = new Error('Не удалось прочитать ' + kindWord + ' «' + (name || 'файл') + '»' + (e && e.name ? ' (' + e.name + ')' : ''));
+  fe.code = 'FILEREAD'; fe.name = (e && e.name) || 'NotReadableError'; fe.kindWord = kindWord; fe.attName = name || ''; fe.cause = e;
+  fe.meta = { steps: ['чтение файла ' + kindWord + ' «' + (name || '') + '» в телефоне'] };   // не подставлять данные прошлого запроса
+  return fe;
+}
 function attachMeta(e, meta) { if (e && typeof e === 'object') e.meta = Object.assign({}, e.meta, meta); return e; }
 function safeHeaders(h) {
   const out = {};
@@ -1092,6 +1099,7 @@ function errInfo(e) {
     return { text, detail: dumpReq(e), action };
   }
   const detail = dumpReq(e);
+  if (fileReadFail(e)) return { text: 'Не удалось прочитать ' + (e.kindWord || 'файл') + (e.attName ? ' «' + e.attName + '»' : '') + ': телефон закрыл приложению доступ к файлу (так бывает с файлами из галереи спустя время). Интернет и модель тут ни при чём — прикрепите файл заново кнопкой ниже.', detail, action: 'reattach' };
   if (e && e.code === 'KEYBAD') return { text: 'API-ключ содержит недопустимые символы (русские буквы, «…» и т.п.). Вставь ключ заново, только латиница, цифры и дефисы.', detail: '', action: 'settings' };
   if (typeof isInsecurePage === 'function' && isInsecurePage()) {
     return { text: 'Запрос заблокирован: прототип открыт как файл на телефоне, а браузер не пускает такие страницы в сеть. Открой его по ссылке https (GitHub Pages), и всё заработает.', detail, action: 'settings' };
@@ -1235,7 +1243,7 @@ function msgEl(m) {
   else if (m.role === 'error') {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
-      '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть «Сервис»</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Поменять модель</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
+      '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть «Сервис»</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Поменять модель</button>' : '') + (m.action === 'reattach' ? '<button data-act="reattach">Прикрепить заново</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
   } else { row.className = 'row a'; row.innerHTML = vnoteHtml(m) + '<div class="bub md">' + renderMd(m.content || '') + '</div>' + fileCardHtml(m) + fileErrHtml(m) + footHtml(m); }
   return row;
 }
@@ -2101,7 +2109,7 @@ async function summarize(c, conv, keepStart) {
 }
 async function generate(c) {
   const svc = S.service, mdl = curModel();
-  gen = { chatId: c.id, ctrl: new AbortController(), text: '', row: null };
+  gen = { chatId: c.id, ctrl: new AbortController(), text: '', row: null }; lastReq = null;
   updateBusy(); if (curId === c.id) { if (msgsEl.querySelector('.empty')) renderChat(); else attachLive(); msgsEl.scrollTop = msgsEl.scrollHeight; }
   let payload = [], usedModel = cleanId(mdl.id), res = null, err = null, withImgs = false, fileReq = null, liteTried = false, vctx = null;
   try {
@@ -2120,7 +2128,7 @@ async function generate(c) {
     const vis = hasVision(usedModel) !== false;
     const convPart = conv.slice(plan.start), basePayload = payload.slice(), signal = gen.ctrl.signal;
     vctx = vis ? await prepVideo(convPart, usedModel, svc, signal) : null;
-    const build = () => { const p = basePayload.slice(); convPart.forEach(m => { const ct = contentFor(m, vis, vctx); if (Array.isArray(ct)) withImgs = true; p.push({ role: m.role, content: ct }); }); return p; };
+    const build = () => { const p = basePayload.slice(); const curU = (convPart.slice().reverse().find(x => x.role === 'user') || {}).id; convPart.forEach(m => { const ct = contentFor(m, vis, vctx, curU); if (Array.isArray(ct)) withImgs = true; p.push({ role: m.role, content: ct }); }); return p; };
     payload = build();
     const onDelta = t => { gen.text += t; liveUpdate(); };
     const vWhole = () => vctx && (vctx.mode === 'video' || vctx.mode === 'av');
@@ -2186,7 +2194,9 @@ async function generate(c) {
   if (err && !aborted) {
     const i = errInfo(err);
     const lastU = c.messages.slice().reverse().find(m => m.role === 'user'), kinds = attKindsOf(lastU);
-    if (withImgs || kinds.video || kinds.image || kinds.file) {
+    if (fileReadFail(err)) {
+      i.action = 'reattach';
+    } else if (withImgs || kinds.video || kinds.image || kinds.file) {
       const what = attWordOf(kinds), caps = modelCaps(usedModel), mName = nameOf(svc, usedModel);
       const sug = (kinds.video || kinds.image) ? suggestVisionModel(kinds.video, usedModel) : null;
       const alt = sug ? ' Можно попробовать «' + sug.name + '».' : '';
@@ -2202,7 +2212,7 @@ async function generate(c) {
         i.action = modal || err.status >= 400 && err.status !== 413 ? 'model' : null;
       }
     }
-    c.messages.push({ id: uid(), role: 'error', content: i.text, detail: i.detail, action: i.action, ts: Date.now(), v: APP_VER });
+    c.messages.push({ id: uid(), role: 'error', content: i.text, detail: i.detail, action: i.action, ts: Date.now(), v: APP_VER, rk: fileReadFail(err) ? (err.kindWord === 'видео' ? 'video' : err.kindWord === 'фото' ? 'image' : 'file') : undefined });
   }
   c.updated = Date.now(); save();
   if (curId === c.id) renderChat(); else updateBusy();
@@ -2289,6 +2299,7 @@ msgsEl.addEventListener('click', e => {
   else if ((act === 'like' || act === 'dislike') && m) { const v = act === 'like' ? 'up' : 'down'; m.vote = m.vote === v ? '' : v; save(); const like = row.querySelector('[data-act=like]'), dis = row.querySelector('[data-act=dislike]'); if (like) like.classList.toggle('on', m.vote === 'up'); if (dis) dis.classList.toggle('on', m.vote === 'down'); }
   else if (act === 'speed') cycleRate();
   else if (act === 'retry') retryLast();
+  else if (act === 'reattach') { const rk = m && m.rk; $(rk === 'video' ? '#fVideo' : rk === 'image' ? '#fPhoto' : '#fAny').click(); }
   else if (act === 'gosettings') openService();
   else if (act === 'gomodel') openPicker('main');
   else if ((act === 'fileopen' || act === 'filedl') && m) handleFileAct(act, m);
@@ -2978,6 +2989,17 @@ function attachMsg(kind) {
   if (kind === 'bin') return 'Такой тип файла (архив, аудио, программа) не поддерживается. Можно: фото, видео, PDF, текст, docx, xlsx, pptx, csv.';
   return 'Формат не поддерживается';
 }
+/* 0.6.2: в Android WebView файл из галереи — ссылка на content://, доступ к которой со временем пропадает
+   (NotReadableError при отправке/повторе). Поэтому сразу читаем файл целиком и дальше работаем только с копией. */
+const COPY_MAX = 120 * 1048576;
+async function ownCopy(f, it) {
+  if (f.size > COPY_MAX) return f;   // огромное видео целиком не уходит; кадры и звук берём сразу при выборе
+  let buf;
+  try { buf = await f.arrayBuffer(); }
+  catch (e) { const ke = it.kind === 'video' ? 'видео' : it.kind === 'image' ? 'фото' : 'файл'; const x = new Error('телефон не дал прочитать ' + ke + ' (' + (e && e.name || 'ошибка') + ') — выберите его заново'); x.code = 'FILEREAD'; throw x; }
+  try { return new File([buf], f.name || it.name, { type: f.type || '', lastModified: f.lastModified || Date.now() }); }
+  catch (e) { const b = new Blob([buf], { type: f.type || '' }); try { b.name = f.name || it.name; } catch (_) { } return b; }
+}
 function addFiles(files) {
   const list = Array.from(files || []); if (!list.length) return;
   list.forEach(f => {
@@ -2988,7 +3010,7 @@ function addFiles(files) {
     if (kind === 'image' && f.size > 60 * 1048576) { toast('Картинка слишком большая'); return; }
     const it = { id: uid(), kind, name: f.name || (kind === 'image' ? 'photo.jpg' : kind === 'video' ? 'video.mp4' : 'file'), size: f.size, type: f.type || '', file: f, status: 'loading' };
     pending.push(it); renderChips();
-    processItem(it, f).then(() => { it.status = 'ready'; }).catch(e => {
+    ownCopy(f, it).then(mf => { it.file = mf; return processItem(it, mf); }).then(() => { it.status = 'ready'; }).catch(e => {
       pending = pending.filter(x => x !== it); toast('Не удалось добавить «' + it.name + '»: ' + (e && e.message || 'ошибка'), 6000);
     }).then(() => { renderChips(); updateCtx(); updateSendState(); });
   });
@@ -3163,16 +3185,26 @@ async function transcribeWav(svc, wav, signal) {
   throw last || new Error('расшифровка не получилась');
 }
 async function prepVideo(convPart, modelId, svc, signal) {
+  // 0.6.2: видео уходит только с текущим сообщением; ролики из старых сообщений не читаем и не шлём заново
   let m = null;
-  for (let i = convPart.length - 1; i >= 0; i--) { const x = convPart[i]; if (x.role === 'user' && videoMem.has(x.id)) { m = x; break; } }
-  if (!m) return null;
+  for (let i = convPart.length - 1; i >= 0; i--) { if (convPart[i].role === 'user') { m = convPart[i]; break; } }
+  if (!m || !videoMem.has(m.id)) return null;
   const v = videoMem.get(m.id), caps = modelCaps(modelId);
   const ctx = { msgId: m.id, msg: m, v, mode: 'fr', via: null, part: null, b64: '', mime: '', why: '', tr: '', extraRub: 0 };
   const via = caps.native ? videoVia(svc) : null;
   if (via) {
     ctx.via = via; ctx.part = svc === 'openrouter' ? 'video_url' : 'file';
     const mime = videoMime(v);
-    if (mime && v.size <= VIDEO_INLINE_MAX) { ctx.mode = 'video'; ctx.mime = mime; ctx.b64 = b64OfBuf(await v.file.arrayBuffer()); return ctx; }
+    if (mime && v.size <= VIDEO_INLINE_MAX) {
+      let buf = null;
+      try { buf = await v.file.arrayBuffer(); }
+      catch (e) {
+        if (!v.wav) throw fileReadErr(e, 'видео', v.name);
+        toast('Файл видео больше недоступен — отправляю кадры и весь звук из него', 5000);
+      }
+      if (buf) { ctx.mode = 'video'; ctx.mime = mime; ctx.b64 = b64OfBuf(buf); return ctx; }
+      ctx.mode = 'av'; ctx.mime = 'audio/wav'; ctx.b64 = b64OfBuf(v.wav); ctx.why = 'файл видео стал недоступен'; return ctx;
+    }
     if (v.wav) { ctx.mode = 'av'; ctx.mime = 'audio/wav'; ctx.b64 = b64OfBuf(v.wav); ctx.why = mime ? 'больше ' + fmtSize(VIDEO_INLINE_MAX) : 'такой формат видео модель не принимает'; return ctx; }
     ctx.mode = 'fr'; ctx.via = null; ctx.why = v.why || 'звука нет'; return ctx;
   }
@@ -3201,10 +3233,16 @@ function vidPart(ctx) {
   const url = 'data:' + ctx.mime + ';base64,' + ctx.b64;
   return ctx.part === 'video_url' ? { type: 'video_url', video_url: { url } } : { type: 'file', file: { filename: ctx.v.name || 'video.mp4', file_data: url } };
 }
-function contentFor(m, vis, vctx) {
-  const imgs = liveImgs.get(m.id) || [], img = u => ({ type: 'image_url', image_url: { url: u } });
+function contentFor(m, vis, vctx, curId) {
+  let imgs = liveImgs.get(m.id) || [];
+  const img = u => ({ type: 'image_url', image_url: { url: u } });
   if (m.role !== 'user') return m.content;
   let text = m.content;
+  if (curId && m.id !== curId && m.vid) {   // видео из прошлых сообщений: кадры и файл повторно не отправляем
+    const vm = videoMem.get(m.id), fr = new Set((vm && vm.frames) || []);
+    imgs = vm ? imgs.filter(u => !fr.has(u)) : imgs.filter(() => !(m.atts || []).some(a => a.k === 'video'));
+    text += '\n[Видео «' + ((m.vid && m.vid.name) || 'видео') + '» было приложено к этому сообщению раньше и уже обсуждалось; сам ролик повторно не отправляется.]';
+  }
   if (vctx && vctx.msgId === m.id && vis !== false) {
     const v = vctx.v, fr = new Set(v.frames), frames = imgs.filter(u => fr.has(u)), other = imgs.filter(u => !fr.has(u));
     const nm = '«' + (v.name || 'видео') + '»', tl = ' (моменты, с: ' + (v.times || []).slice(0, frames.length).map(x => x.toFixed(1).replace('.', ',')).join('; ') + ')';

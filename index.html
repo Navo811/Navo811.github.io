@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src blob: https://cdn.jsdelivr.net https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.6.0 -->
+<!-- chat-preview-ver: 0.6.1 -->
 <!-- CSP 0.5.8: connect-src keeps https: so a confirmed custom HTTPS API host still works; official MixMedia and the two CDNs are named first. Custom HTTP is rejected in JS. -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
@@ -788,7 +788,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.6.0';
+const APP_VER = '0.6.1';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -805,6 +805,27 @@ const DEF = () => ({
 });
 const RATE = 83; // внутренний курс ₽/$ для расчёта цен (без UI)
 let S = DEF(), chats = [], curId = null, sessionSpent = 0, credits = null, gen = null;
+/* Ошибки, сохранённые старыми версиями (до 0.5.9), писали «Запрос с картинками… модель не умеет читать изображения»
+   даже для видео и даже когда запрос вообще не дошёл до сервера. Переписываем их по сохранённым подробностям. */
+function fixOldErrors(list) {
+  (list || []).forEach(c => {
+    const ms = (c && c.messages) || [];
+    ms.forEach((m, idx) => {
+      if (!m || m.role !== 'error' || m.v) return;
+      const txt = String(m.content || ''), det = String(m.detail || '');
+      if (!/картинк|изображени|со зрением/i.test(txt)) return;
+      let u = null; for (let k = idx - 1; k >= 0; k--) if (ms[k].role === 'user') { u = ms[k]; break; }
+      const kinds = attKindsOf(u), what = attWordOf(kinds);
+      const net = /Failed to fetch|TypeError|сеть \(/i.test(det + ' ' + txt);
+      const mm = /Модель:\s*([^\n]+)/.exec(det), mName = mm ? mm[1].trim() : 'модели';
+      m.content = net
+        ? 'Запрос с ' + what + ' не дошёл до сервера: соединение оборвалось (Failed to fetch). Это сбой сети или сервера — до ' + (mm ? 'модели «' + mName + '»' : 'модели') + ' запрос не добрался, так что дело не в модели. Нажмите «Повторить». История чата сохранена.'
+        : 'Сервис отклонил запрос с ' + what + '. Подробности ниже. Можно нажать «Повторить» или выбрать другую модель. История чата сохранена.';
+      if (net) m.action = null;
+      m.v = 'fixed';
+    });
+  });
+}
 function loadState() {
   try {
     const j = JSON.parse(lsGet(KEY) || '{}');
@@ -814,6 +835,7 @@ function loadState() {
     S.tts = Object.assign(DEF().tts, j.S && j.S.tts);
     S.stream = Object.assign({}, j.S && j.S.stream);
     chats = Array.isArray(j.chats) ? j.chats : []; curId = j.curId || null;
+    fixOldErrors(chats);
   } catch (e) { S = DEF(); chats = []; }
   S.service = 'mixmedia'; S.fallbackOn = false; S.rate = RATE;
   chats.forEach(c => { c.messages = c.messages || []; c.messages.forEach(m => { if (!m.id) m.id = uid(); }); });
@@ -1076,7 +1098,7 @@ function errInfo(e) {
   }
   const steps = (e && e.meta && e.meta.steps) || (lastReq && lastReq.steps) || [];
   const stepTxt = steps.length ? ' ' + steps.join('; ') + '.' : '';
-  return { text: 'Запрос не дошёл до сервера (сеть или CORS).' + stepTxt + ' Проверь интернет и нажми «Повторить». Если не уйдёт — нажми «Скопировать подробности» и пришли их.', detail, action: 'settings' };
+  return { text: 'Запрос не дошёл до сервера (' + (window.__CHATAI_NATIVE__ ? 'сеть' : 'сеть или CORS') + ').' + stepTxt + ' Проверь интернет и нажми «Повторить». Если не уйдёт — нажми «Скопировать подробности» и пришли их.', detail, action: 'settings' };
 }
 async function readChatResponse(r, onDelta) {
   const ct = r.headers.get('content-type') || '';
@@ -2163,15 +2185,24 @@ async function generate(c) {
   }
   if (err && !aborted) {
     const i = errInfo(err);
-    if (withImgs) {
-      const lastU = c.messages.slice().reverse().find(m => m.role === 'user'), kinds = attKindsOf(lastU), what = attWordOf(kinds);
-      const caps = modelCaps(usedModel), mName = nameOf(svc, usedModel), sug = suggestVisionModel(kinds.video, usedModel);
+    const lastU = c.messages.slice().reverse().find(m => m.role === 'user'), kinds = attKindsOf(lastU);
+    if (withImgs || kinds.video || kinds.image || kinds.file) {
+      const what = attWordOf(kinds), caps = modelCaps(usedModel), mName = nameOf(svc, usedModel);
+      const sug = (kinds.video || kinds.image) ? suggestVisionModel(kinds.video, usedModel) : null;
       const alt = sug ? ' Можно попробовать «' + sug.name + '».' : '';
-      if (caps.photo === false) { i.text = 'Поменяйте модель. «' + mName + '» не видит ' + what + ' — она работает только с текстом.' + alt + ' История чата сохранена.'; i.action = 'model'; }
-      else if (netFail(err)) { i.text = 'Запрос с ' + what + ' не дошёл до сервера: соединение оборвалось (Failed to fetch)' + (liteTried ? ', в том числе при облегчённой отправке' : '') + '. «' + mName + '» ' + (caps.photo ? 'умеет смотреть ' + what + ', так что дело не в модели — ' : '') + 'вероятно, обрыв сети или сервер закрыл долгий запрос. Нажмите «Повторить».' + alt + ' История чата сохранена.'; i.action = 'model'; }
-      else if (err instanceof HttpError) { i.text = 'Сервис отклонил запрос с ' + what + ' (код ' + err.status + ')' + (err.detail ? ': ' + String(err.detail).slice(0, 200) : '') + '.' + (err.status === 413 ? ' Файл слишком большой — возьмите ролик короче.' : '') + alt + ' История чата сохранена.'; i.action = 'model'; }
+      if (netFail(err)) {
+        // запрос не дошёл до сервера — модель тут ни при чём, «не видит фото» не пишем
+        i.text = 'Запрос с ' + what + ' не дошёл до сервера: соединение оборвалось (Failed to fetch)' + (liteTried ? ', в том числе при облегчённой отправке' : '') + '. Это сбой сети или сервера — до модели «' + mName + '» запрос не добрался, так что дело не в модели. Проверьте интернет и нажмите «Повторить».' + (kinds.video ? ' Если повторится — попробуйте ролик короче.' : '') + ' История чата сохранена.';
+        i.action = null;
+      } else if (err instanceof HttpError) {
+        const modal = caps.photo === false && (kinds.video || kinds.image) && [400, 415, 422].indexOf(err.status) >= 0;
+        i.text = modal
+          ? 'Поменяйте модель. «' + mName + '» не видит ' + what + ' — она работает только с текстом (сервис ответил ' + err.status + ').' + alt + ' История чата сохранена.'
+          : 'Сервис отклонил запрос с ' + what + ' (код ' + err.status + ')' + (err.detail ? ': ' + String(err.detail).slice(0, 200) : '') + '.' + (err.status === 413 ? ' Файл слишком большой — ' + (kinds.video ? 'возьмите ролик короче.' : 'возьмите файл меньше.') : '') + alt + ' История чата сохранена.';
+        i.action = modal || err.status >= 400 && err.status !== 413 ? 'model' : null;
+      }
     }
-    c.messages.push({ id: uid(), role: 'error', content: i.text, detail: i.detail, action: i.action, ts: Date.now() });
+    c.messages.push({ id: uid(), role: 'error', content: i.text, detail: i.detail, action: i.action, ts: Date.now(), v: APP_VER });
   }
   c.updated = Date.now(); save();
   if (curId === c.id) renderChat(); else updateBusy();

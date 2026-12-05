@@ -647,6 +647,32 @@ body{touch-action:manipulation}
 .pwat small svg{width:17px;height:17px;vertical-align:-3px;stroke:#3390EC;fill:none;stroke-width:2}.pwat small i{font-style:normal;color:var(--text);font-weight:600}
 .pwago{flex:none;min-height:38px;padding:0 14px;border-radius:12px;background:#3390EC;color:#fff;font-weight:700;font-size:14px}.pwago:active{background:var(--teal-d)}
 .pwax{width:34px;height:34px;flex:none;display:grid;place-items:center}.pwax svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+
+/* 0.7.0: вайбкодинг — поле ввода как в обычном чате */
+.vcbar.vcdock{position:relative;border-top:0;padding:0 calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));background:var(--bg)}
+.vcctxbar{padding:2px 8px 0}
+.vcctx{position:absolute;left:calc(10px + var(--sal));right:calc(10px + var(--sar));top:4px;height:22px;font-size:11px;color:var(--muted);padding:0 12px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:56px;line-height:1.2;pointer-events:none;z-index:1}
+.vcctx span{background:var(--bg);min-width:0;max-width:calc(50% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vcInp{font:inherit;display:block;width:100%;border:0;background:none;outline:none;resize:none;padding:8px 8px 4px 2px;line-height:1.4;min-height:24px;max-height:none;overflow:hidden;font-size:16px;color:var(--text)}
+.mic2.on{display:grid;color:#fff;background:var(--red);animation:pl 1.2s infinite}
+.vccomp .chips .chip.fl{max-width:240px}
+/* значки под ответом и время размышления */
+.vcm.a .foot{align-self:stretch}
+.thk{display:flex;align-items:center;gap:5px;margin:0 4px 4px;font-size:12.5px;color:var(--muted)}
+.thk svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.vcthink{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.vctailb{flex:none;min-height:30px;padding:0 10px;border-radius:10px;background:var(--teal-bg);color:#1C7CD5;font-size:12.5px;font-weight:600}
+.vctail{margin:0 0 6px;max-height:180px;overflow:auto;padding:8px 10px;border-radius:10px;background:#0f172a;color:#e2e8f0;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.vcrow{display:flex;gap:8px;flex-wrap:wrap}.vcpartn{font-size:12.5px;color:#7a271a}
+/* ключ прямо в чате */
+.vcsec2{display:flex;flex-direction:column;gap:8px;max-width:92%;width:320px;padding:12px;border-radius:16px;background:#fff;border:1px solid #cfe3f8;box-shadow:0 2px 10px rgba(51,144,236,.10);margin:4px 0}
+.vcsec2.ok{flex-direction:row;align-items:center;justify-content:space-between;width:auto}
+.vcs2h{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text)}.vcs2h svg{width:18px;height:18px;stroke:#3390EC;fill:none;stroke-width:2;flex:none}
+.vcsec2 small{font-size:12.5px;color:var(--muted);line-height:1.4}.vcsec2 .in{width:100%}
+.vcs2b{flex:none;white-space:nowrap;min-height:34px;padding:0 12px;border-radius:10px;background:var(--bg2);color:var(--text);font-size:13.5px;font-weight:600}
+/* 0.7.0: листы снизу — прокрутка вместо обрезки, отступ под жест-полоску */
+.asheet{touch-action:pan-y;max-height:calc(100% - 12px - var(--sat))}
+.asheet .agrab{touch-action:none}
 </style>
 </head>
 <body>
@@ -1026,7 +1052,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.6.9';
+const APP_VER = '0.7.0';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1367,6 +1393,7 @@ function errInfo(e) {
   const stepTxt = steps.length ? ' ' + steps.join('; ') + '.' : '';
   return { text: 'Запрос не дошёл до сервера (' + (window.__CHATAI_NATIVE__ ? 'сеть' : 'сеть или CORS') + ').' + stepTxt + ' Проверь интернет и нажми «Повторить». Если не уйдёт — нажми «Скопировать подробности» и пришли их.', detail, action: 'settings' };
 }
+var STREAM_PULSE = { t: 0, r: 0 };
 async function readChatResponse(r, onDelta) {
   const ct = r.headers.get('content-type') || '';
   if (ct.indexOf('application/json') >= 0) {
@@ -1378,6 +1405,7 @@ async function readChatResponse(r, onDelta) {
   const rd = r.body.getReader(), dec = new TextDecoder();
   let buf = '', text = '', usage = null, mdl = null;
   const handle = line => {
+    STREAM_PULSE.t = Date.now();
     line = line.trim();
     if (!line || line[0] === ':' || line.slice(0, 5) !== 'data:') return;
     const d = line.slice(5).trim(); if (d === '[DONE]') return;
@@ -1387,6 +1415,7 @@ async function readChatResponse(r, onDelta) {
     if (j.usage) usage = j.usage;
     const c = j.choices && j.choices[0];
     const t = c && c.delta && typeof c.delta.content === 'string' ? c.delta.content : '';
+    if (c && c.delta && (c.delta.reasoning_content || c.delta.reasoning)) STREAM_PULSE.r += String(c.delta.reasoning_content || c.delta.reasoning).length;
     if (t) { text += t; onDelta(t); }
   };
   for (;;) {
@@ -1505,7 +1534,7 @@ function msgEl(m) {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
       '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть «Сервис»</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Поменять модель</button>' : '') + (m.action === 'reattach' ? '<button data-act="reattach">Прикрепить заново</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
-  } else { row.className = 'row a'; row.innerHTML = vnoteHtml(m) + '<div class="bub md">' + renderMd(m.content || '') + '</div>' + fileCardHtml(m) + fileErrHtml(m) + footHtml(m); }
+  } else { row.className = 'row a'; row.innerHTML = thinkHtml(m) + vnoteHtml(m) + '<div class="bub md">' + renderMd(m.content || '') + '</div>' + fileCardHtml(m) + fileErrHtml(m) + footHtml(m); }
   return row;
 }
 function renderChat() {
@@ -1527,7 +1556,7 @@ const CARET = '<span class="caret"></span>';
 function withCaret(html) { const m = html.match(/<\/(p|li|h[1-4]|blockquote)>(<\/(ul|ol)>)?$/); return m ? html.slice(0, m.index) + CARET + html.slice(m.index) : html + CARET; }
 function attachLive() {
   const row = document.createElement('div'); row.className = 'row a';
-  row.innerHTML = '<div class="bub md"><div class="dots"><i></i><i></i><i></i></div></div><div class="typing"><span class="dots"><i></i><i></i><i></i></span>печатает…</div>';
+  row.innerHTML = '<div class="bub md"><div class="dots"><i></i><i></i><i></i></div></div><div class="typing"><span class="dots"><i></i><i></i><i></i></span>Думает… 0 с</div>';
   msgsEl.appendChild(row); gen.row = row.firstChild; gen.raf = 0;
   if (gen.text) { gen.shown = gen.text.length; renderLiveNow(); }
 }
@@ -2370,7 +2399,7 @@ async function summarize(c, conv, keepStart) {
 }
 async function generate(c) {
   const svc = S.service, mdl = curModel();
-  gen = { chatId: c.id, ctrl: new AbortController(), text: '', row: null }; lastReq = null;
+  gen = { chatId: c.id, ctrl: new AbortController(), text: '', row: null, t0: Date.now(), tf: 0 }; lastReq = null; genStart('chat', gen, { chatId: c.id, model: mdl ? nameOf(svc, mdl.id) : '', modelId: mdl ? cleanId(mdl.id) : '' });
   updateBusy(); if (curId === c.id) { if (msgsEl.querySelector('.empty')) renderChat(); else attachLive(); msgsEl.scrollTop = msgsEl.scrollHeight; }
   let payload = [], usedModel = cleanId(mdl.id), res = null, err = null, withImgs = false, fileReq = null, liteTried = false, vctx = null;
   try {
@@ -2393,7 +2422,7 @@ async function generate(c) {
     await sbReady();
     const build = () => { const p = basePayload.slice(); const curU = (convPart.slice().reverse().find(x => x.role === 'user') || {}).id; convPart.forEach(m => { const ct = contentFor(m, vis, vctx, curU); if (Array.isArray(ct)) withImgs = true; p.push({ role: m.role, content: ct }); }); return p; };
     payload = build();
-    const onDelta = t => { gen.text += t; liveUpdate(); };
+    const onDelta = t => { if (t && !gen.tf) gen.tf = Date.now(); gen.last = Date.now(); gen.text += t; liveUpdate(); };
     const vWhole = () => vctx && (vctx.mode === 'video' || vctx.mode === 'av');
     const runOnce = pl => vWhole() && vctx.via === 'gemini' ? streamGemini(svc, usedModel, pl, signal, onDelta) : streamChat(svc, usedModel, pl, signal, onDelta);
     const runVideoAware = async () => {
@@ -2441,9 +2470,9 @@ async function generate(c) {
     }
     if (!gen.ctrl.signal.aborted) await waitReveal();
   } catch (e) { err = e; }
-  const text = gen.text, aborted = gen.ctrl.signal.aborted;
+  const text = gen.text, aborted = gen.ctrl.signal.aborted, tk = genTimes(gen), intr = genIntr(gen, err);
   if (gen.raf) cancelAnimationFrame(gen.raf);
-  gen = null;
+  genEnd(gen); gen = null;
   if (text.trim()) {
     const usage = res && res.usage, real = usage && usage.prompt_tokens != null;
     const tin = real ? usage.prompt_tokens : payload.reduce((a, m) => a + msgTok(m.content), 0);
@@ -2467,12 +2496,14 @@ async function generate(c) {
       if ((vctx.mode === 'video' || vctx.mode === 'av') && VMARK_RE.test(vis)) { vis = vis.replace(VMARK_RE, '').trim() || 'Модель сообщила, что видео не получила.'; vctx.missed = true; if (vctx.via === 'chat') S.vidNoInline = true; }
       vmode = { sent: vctx.sb ? vctx.sent : '', lv: vctx.level || 0, mode: vctx.mode, n: (vctx.v.frames || []).length, why: vctx.why || '', tr: vctx.tr ? vctx.tr.slice(0, 6000) : '', missed: !!vctx.missed, rejected: vctx.rejected || '', via: vctx.via || '' };
     }
-    c.messages.push({ id: uid(), role: 'assistant', content: vis, model: nameOf(svc, usedModel), modelId: usedModel, cost: rub, approx, tin, tout, ts: Date.now(), file: file || undefined, fileErr: fileErr || undefined, vmode: vmode });
+    c.messages.push({ id: uid(), role: 'assistant', content: vis, model: nameOf(svc, usedModel), modelId: usedModel, cost: rub, approx, tin, tout, ts: Date.now(), think: tk.think, took: tk.total, cut: intr ? true : undefined, file: file || undefined, fileErr: fileErr || undefined, vmode: vmode });
   } else if (fileReq && !aborted) {
     const sug = suggestFileModel(usedModel);
     c.messages.push({ id: uid(), role: 'assistant', content: 'Не получилось собрать файл из ответа модели.', model: nameOf(svc, usedModel), modelId: usedModel, cost: 0, approx: true, tin: 0, tout: 0, ts: Date.now(), fileErr: { suggestId: sug && sug.id, suggestName: sug ? sug.name : '' } });
   }
-  if (err && !aborted) {
+  if (intr) {
+    c.messages.push({ id: uid(), role: 'error', content: intrText(intr), ts: Date.now() });
+  } else if (err && !aborted) {
     const i = errInfo(err);
     const lastU = c.messages.slice().reverse().find(m => m.role === 'user'), kinds = attKindsOf(lastU);
     if (fileReadFail(err)) {
@@ -2504,7 +2535,7 @@ async function generate(c) {
 function retryLast() {
   if (gen) return; const c = chat();
   c.messages = c.messages.filter(m => m.role !== 'error');
-  while (c.messages.length && c.messages[c.messages.length - 1].role === 'assistant' && (c.messages[c.messages.length - 1].fileErr || (c.messages[c.messages.length - 1].vmode && c.messages[c.messages.length - 1].vmode.missed))) c.messages.pop();
+  while (c.messages.length && c.messages[c.messages.length - 1].role === 'assistant' && (c.messages[c.messages.length - 1].fileErr || (c.messages[c.messages.length - 1].vmode && c.messages[c.messages.length - 1].vmode.missed) || c.messages[c.messages.length - 1].cut)) c.messages.pop();
   if (!c.messages.length || c.messages[c.messages.length - 1].role !== 'user') { renderChat(); return; }
   if (needSetup()) return; renderChat(); generate(c);
 }
@@ -3377,7 +3408,7 @@ async function extractAudio(f, dur) {
 function geminiNativeOK(svc) { return svc === 'mixmedia' && !!(window.__CHATAI_NATIVE__ && window.__chataiNative && !window.__chataiNativeHttpOff); }
 function videoVia(svc) { if (geminiNativeOK(svc)) return 'gemini'; if (S.vidNoInline) return null; return 'chat'; }
 function pickGeminiModel(svc) { const l = modelList(svc) || []; return l.find(m => /gemini/i.test(m.id) && /flash/i.test(m.id)) || l.find(m => /gemini/i.test(m.id)) || null; }
-function setGenStatus(t) { try { const ty = gen && gen.row && gen.row.parentNode && gen.row.parentNode.querySelector('.typing'); if (ty && ty.lastChild) ty.lastChild.textContent = t || 'печатает…'; } catch (e) { } }
+function setGenStatus(t) { if (gen) { gen.st = t || ''; genTick(); return; } try { const ty = gen && gen.row && gen.row.parentNode && gen.row.parentNode.querySelector('.typing'); if (ty && ty.lastChild) ty.lastChild.textContent = t || 'печатает…'; } catch (e) { } }
 /* Gemini API МиксМедиа (/v1beta, формат Google): принимает inline_data — видео и звук. Сообщения в формате chat/completions
    переводятся в contents/parts. Из браузера МиксМедиа этот адрес закрывает (403 Bad origin), поэтому только в APK (нативный запрос). */
 function geminiParts(content) {
@@ -4925,7 +4956,7 @@ function vcSys(names) {
     '5. Перед блоком кода — 1–3 коротких предложения по-русски: что сделано или изменено. После блока кода ничего не пиши.\n' +
     '6. Если пользователь просто спрашивает, а не просит изменить приложение, — ответь коротко текстом без кода.\n' +
     '7. Если пришла ошибка из предпросмотра — найди причину и пришли исправленный файл целиком.\n' +
-    (names.length ? 'Секреты проекта (значения тебе неизвестны, никогда не вписывай ключи в код): ' + names.join(', ') + '.\n' : 'Секретов в проекте пока нет. Если приложению нужен API-ключ, попроси пользователя добавить его в окне «Секреты» (кнопка с ключом) и назови имя, например WEATHER_KEY.\n') +
+    (names.length ? 'Секреты проекта (значения тебе неизвестны, никогда не вписывай ключи в код): ' + names.join(', ') + '.\n' : 'Секретов в проекте пока нет.\n') + VC_SECREQ +
     'Для запросов к внешним API с ключом используй готовую глобальную функцию secretFetch(url, { method, headers, body }) — она уже есть в окне, объявлять её не нужно. Ключ подставляй плейсхолдером {{SECRET:ИМЯ}} в url, заголовок или тело, например: secretFetch(\'https://api.example.com/v1/data?q=1\', { headers: { Authorization: \'Bearer {{SECRET:WEATHER_KEY}}\' } }).then(r => r.json()). Возвращает Promise с { ok, status, text(), json() }. Работает только https. Для запросов без ключа — обычный fetch.';
 }
 
@@ -5030,12 +5061,12 @@ function vcBuild() {
   const add = h => { const t = document.createElement('div'); t.innerHTML = h; const el = t.firstElementChild; host.appendChild(el); return el; };
   add('<div class="panel" id="pnVibe"><div class="ph"><button class="ib" data-close="pnVibe" aria-label="Назад">' + VC_IC.back + '</button><h2>Вайбкодинг</h2></div><div class="pb vcl" id="vcList"></div></div>');
   add('<div class="panel" id="pnVibeP"><div class="ph vcph"><button class="ib" data-close="pnVibeP" aria-label="Назад">' + VC_IC.back + '</button><h2 id="vcTitle" role="button" tabindex="0">Проект</h2>' +
-    '<button type="button" class="ib" id="vcSecBtn" aria-label="Секреты">' + ICON.key + '</button><button type="button" class="ib" id="vcMore" aria-label="Ещё">' + VC_IC.dots + '</button></div>' +
+    '<button type="button" class="ib" id="vcMore" aria-label="Ещё">' + VC_IC.dots + '</button></div>' +
     '<div class="vcseg" id="vcSeg" role="tablist"><button type="button" data-t="chat" role="tab">Чат</button><button type="button" data-t="prev" role="tab">Предпросмотр</button><button type="button" data-t="code" role="tab">Код</button></div>' +
     '<div class="vcpane" id="vcPChat"><div class="vcmb"><button type="button" class="vcmodel" id="vcModelBtn"></button></div><div class="vcmsgs" id="vcMsgs"></div></div>' +
     '<div class="vcpane" id="vcPPrev" hidden><div class="vctb"><span id="vcPvL"></span><button type="button" class="vctbb" id="vcRel" aria-label="Перезапустить">' + IG_IC.redo + '</button><button type="button" class="vctbb" id="vcFull" aria-label="На весь экран">' + VC_IC.full + '</button></div><div class="vcfh" id="vcFH"></div><div class="vcerr" id="vcErr" hidden></div></div>' +
     '<div class="vcpane" id="vcPCode" hidden><div class="vctb"><span id="vcCdL"></span><button type="button" class="vctbb" id="vcCopy" aria-label="Копировать">' + IG_IC.copy + '</button><button type="button" class="vctbb" id="vcDl" aria-label="Скачать">' + IG_IC.dl + '</button></div><pre class="vccode" id="vcCode"></pre></div>' +
-    '<div class="vcbar" id="vcBar"><div class="vcchips" id="vcChips" hidden></div><div class="vcin"><button type="button" class="vcib" id="vcAtt" aria-label="Прикрепить">' + VC_IC.clip + '</button><textarea id="vcInp" rows="1" maxlength="20000" placeholder="Что сделать или изменить?"></textarea><button type="button" class="vcib" id="vcMic" aria-label="Голосовой ввод">' + IG_IC.mic + '</button><button type="button" class="vcsend" id="vcSend" aria-label="Отправить">' + ICON.send + '</button></div><input type="file" id="vcFile" multiple hidden></div></div>');
+    '<div class="vcbar vcdock" id="vcBar"><div class="vcctxbar"><div class="bar"><i></i></div></div><div class="vcctx" id="vcCtx"></div><footer class="composer vccomp" id="vcComp"><button type="button" class="handle" id="vcHandle" aria-label="Развернуть или свернуть поле"></button><div class="card"><div class="chips hide" id="vcChips"></div><div class="input-wrap"><textarea id="vcInp" rows="1" maxlength="20000" placeholder="Напиши сообщение…" enterkeyhint="enter"></textarea></div><div class="actions"><button type="button" class="ib" id="vcAtt" aria-label="Добавить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="spacer"></span><button type="button" class="mic2" id="vcMic" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="send off" id="vcSend" aria-label="Отправить" disabled>' + ICON.send + '</button></div></div></footer><input type="file" id="vcFile" multiple hidden><input type="file" id="vcFPhoto" accept="image/*" capture="environment" hidden><input type="file" id="vcFVideo" accept="video/*" capture="environment" hidden><input type="file" id="vcFGal" accept="image/*,video/*" multiple hidden></div></div>');
   add('<div class="ov top2 vcfull" id="ovVcFull"><div class="vcfbar"><button type="button" class="ib" data-close="ovVcFull" aria-label="Свернуть">' + VC_IC.back + '</button><b id="vcFT"></b><button type="button" class="ib" id="vcFRel" aria-label="Перезапустить">' + IG_IC.redo + '</button></div><div class="vcfh" id="vcFFH"></div></div>');
   add('<div class="ov top2" id="ovVcModel"><div class="scrim" data-close="ovVcModel"></div><div class="sheet igs" id="vcModelSheet"></div></div>');
   add('<div class="ov top2" id="ovVcSec"><div class="scrim" data-close="ovVcSec"></div><div class="sheet igs vcsec" id="vcSecSheet"></div></div>');
@@ -5044,7 +5075,6 @@ function vcBuild() {
   $('#vcSeg').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) vcTab(b.dataset.t); };
   $('#vcModelBtn').onclick = vcOpenModels;
   $('#vcModelSheet').onclick = e => { const c = e.target.closest('.igmc'); if (!c) return; VC.model = c.dataset.mid; vcMeta(); vcModelChip(); closeOv('ovVcModel'); toast('Модель: «' + vcModel().name + '»'); };
-  $('#vcSecBtn').onclick = vcOpenSecrets;
   $('#vcSecSheet').onclick = vcSecAction;
   $('#vcSecSheet').addEventListener('input', e => { if (e.target.id === 'vcSecName') { const s = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); try { e.target.setSelectionRange(s, s); } catch (_) { } } });
   $('#vcTitle').onclick = vcRename;
@@ -5067,6 +5097,7 @@ function vcBuild() {
   $('#vcChips').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { VC.att = VC.att.filter(a => a.id !== b.dataset.rm); vcChips(); } };
   $('#vcMsgs').onclick = vcMsgClick;
   $('#vcVerSheet').onclick = vcVerClick;
+  vcBuild2();
 }
 function vcOpen() {
   vcBuild(); vcRenderList(); openOv('pnVibe');
@@ -5338,7 +5369,7 @@ function vcHistText(m) {
 }
 async function vcGenerate(p, msg, atts) {
   const svc = S.service, m = vcModel(), usedModel = cleanId(m.id);
-  const g = VC.gen = { pid: p.id, ctrl: new AbortController(), text: '', model: m.name, status: '' };
+  const g = VC.gen = { pid: p.id, ctrl: new AbortController(), text: '', model: m.name, status: '', t0: Date.now(), tf: 0 }; genStart('vc', g, { pid: p.id, msgId: msg.id, model: m.name });
   vcRenderMsgs();
   let res = null, err = null, vctx = null, payload = [], tinEst = 0;
   const signal = g.ctrl.signal;
@@ -5362,12 +5393,12 @@ async function vcGenerate(p, msg, atts) {
     const mo = { id: msg.id, role: 'user', content: text };
     if (vid) { videoMem.set(msg.id, { file: vid.file, name: vid.name, type: vid.type || '', size: vid.size, dur: vid.dur || 0, times: vid.times || [], frames: (vid.imgs || []).slice(), wav: vid.wav || null, why: vid.audioWhy || '' }); mo.vid = { name: vid.name }; imgs = imgs.concat(vid.imgs || []); }
     liveImgs.set(msg.id, vis ? imgs : []);
-    if (vid && vis) { g.status = 'готовлю видео…'; vcLiveUpd(); vctx = await prepVideo([mo], usedModel, svc, signal); g.status = ''; }
+    if (vid && vis) { g.status = g.st = 'готовлю видео…'; vcLiveUpd(); vctx = await prepVideo([mo], usedModel, svc, signal); g.status = g.st = ''; }
     const sbReady = async () => { if (vctx && (vctx.mode === 'tr' || vctx.mode === 'fr') && (vctx.v.frames || []).length) { try { await setSb(vctx, 0); } catch (e) { vctx.sb = null; } } };
     await sbReady();
     const base = payload.slice(), build = () => base.concat([{ role: 'user', content: contentFor(mo, vis, vctx, mo.id) }]);
     payload = build(); tinEst = payload.reduce((a, x) => a + msgTok(x.content), 0);
-    const onDelta = t => { g.text += t; if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; vcLiveUpd(); }); };
+    const onDelta = t => { if (t && !g.tf) g.tf = Date.now(); g.last = Date.now(); g.text += t; if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; vcLiveUpd(); }); };
     const whole = () => vctx && (vctx.mode === 'video' || vctx.mode === 'av');
     const runOnce = () => whole() && vctx.via === 'gemini' ? streamGemini(svc, usedModel, payload, signal, onDelta) : streamChat(svc, usedModel, payload, signal, onDelta);
     try { res = await runOnce(); }
@@ -5383,7 +5414,11 @@ async function vcGenerate(p, msg, atts) {
   } catch (e) { err = e; }
   liveImgs.delete(msg.id); videoMem.delete(msg.id);
   if (g.raf) cancelAnimationFrame(g.raf);
-  const text = g.text, aborted = signal.aborted; VC.gen = null;
+  const text = g.text, aborted = signal.aborted, tk = genTimes(g), intr = genIntr(g, err); VC.gen = null; genEnd(g);
+  if (intr && !vcExtract(text)) {
+    p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: intrText(intr), partial: text.trim() ? await SEC.scrub(p.id, text) : '', ts: Date.now() });
+    vcSave(p); if (VC.cur === p) vcRenderMsgs(); vcBusy(); return;
+  }
   if (text.trim()) {
     const usage = res && res.usage, real = usage && usage.prompt_tokens != null;
     const tin = real ? usage.prompt_tokens : tinEst, tout = real && usage.completion_tokens != null ? usage.completion_tokens : est(text);
@@ -5396,14 +5431,17 @@ async function vcGenerate(p, msg, atts) {
       p.versions.push({ n: nn, ts: Date.now(), code, req: (msg.content || (msg.atts[0] && msg.atts[0].name) || '').replace(/\s+/g, ' ').slice(0, 140), model: usedModel }); p.cur = nn;
       content = text.slice(0, ex.start) + '\n[[VCV:' + nn + ']]\n' + text.slice(ex.end);
     } else if (/```html/i.test(text)) content = text.replace(/```html[\s\S]*$/i, '') + '\n\n⚠ Код оборвался' + (aborted ? ' — вы остановили ответ.' : ' — ответ слишком длинный. Напишите «продолжи» или попросите упростить.');
-    p.messages.push({ id: uid(), role: 'assistant', content: content.trim(), ts: Date.now(), meta: (rub != null ? '≈ ' + fmtRub(rub) + ' ₽' + (real ? '' : ' (оценка)') + ' · ' : '') + m.name + (aborted ? ' · остановлено' : ''), model: usedModel });
+    p.messages.push({ id: uid(), role: 'assistant', content: content.trim(), ts: Date.now(), think: tk.think, took: tk.total, cost: rub, approx: !real, mname: m.name, stopped: aborted && !intr ? true : undefined, meta: (rub != null ? '≈ ' + fmtRub(rub) + ' ₽' + (real ? '' : ' (оценка)') + ' · ' : '') + m.name + (aborted ? ' · остановлено' : ''), model: usedModel });
     vcSave(p);
     if (VC.cur === p) { vcRenderMsgs(); if (ex) { VC.errs = []; vcTab('prev'); } }
   } else if (err && !aborted) {
     const info = errInfo(err);
     p.messages.push({ id: uid(), role: 'error', content: await SEC.scrub(p.id, info.text || 'Ошибка'), ts: Date.now() });
     vcSave(p); if (VC.cur === p) vcRenderMsgs();
-  } else if (VC.cur === p) vcRenderMsgs();
+  } else {
+    if (!aborted) { p.messages.push({ id: uid(), role: 'error', content: 'Модель вернула пустой ответ. Нажмите «Повторить» или выберите другую модель.', ts: Date.now() }); vcSave(p); }
+    if (VC.cur === p) vcRenderMsgs();
+  }
   vcBusy();
 }
 function vcFix() {
@@ -5538,6 +5576,407 @@ if (!PWA.native) {
 }
 // iPhone: после закрытия клавиатуры Safari оставляет страницу прокрученной — возвращаем на место, чтобы ничего не «уплывало»
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!document.documentElement.classList.contains('kb') && (window.scrollY || document.documentElement.scrollTop)) setTimeout(() => { if (!document.documentElement.classList.contains('kb')) window.scrollTo(0, 0); }, 60); });
+
+/* ===================== 0.7.0 ===================== */
+/* ---------- таймер «Думает…», wake lock, восстановление прерванных запросов ---------- */
+var INTR_HIDDEN = 'Прервано — экран был заблокирован или приложение свёрнуто';
+var INTR_STALL = 'Прервано — ответ перестал приходить (связь или сервер)';
+var IF_LS = 'chatai.inflight.v1';
+var GENS = new Set(), WL = { s: null, busy: false }, GEN_TICK = 0;
+function fmtSec(s) { s = Math.max(0, Math.round(s)); return s < 60 ? s + ' с' : Math.floor(s / 60) + ' мин ' + (s % 60) + ' с'; }
+var CLOCK_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function thinkHtml(m) {
+  if (!m || m.think == null) return '';
+  return '<div class="thk">' + CLOCK_SVG + '<span>Думал ' + fmtSec(m.think) + (m.took != null && m.took - m.think >= 5 ? ' · ответ за ' + fmtSec(m.took) : '') + '</span></div>';
+}
+function genTimes(g) { const now = Date.now(); return { think: ((g.tf || now) - g.t0) / 1000, total: (now - g.t0) / 1000 }; }
+function genIntr(g, err) {
+  if (g.intr) return g.intr;
+  if (err && g.hid && (netFail(err) || (err && err.name === 'TypeError'))) return 'hidden';
+  return '';
+}
+function intrText(r) { return r === 'stall' ? INTR_STALL : INTR_HIDDEN; }
+async function wlGet() {
+  if (!GENS.size || WL.s || WL.busy || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+  WL.busy = true;
+  try { const s = await navigator.wakeLock.request('screen'); WL.s = s; s.addEventListener('release', () => { if (WL.s === s) WL.s = null; }); if (!GENS.size) wlDrop(); }
+  catch (e) { WL.s = null; }
+  WL.busy = false;
+}
+function wlDrop() { const s = WL.s; WL.s = null; if (s) try { s.release(); } catch (e) { } }
+function ifRead() { try { return JSON.parse(lsGet(IF_LS) || 'null') || {}; } catch (e) { return {}; } }
+function ifWrite(o) { lsSet(IF_LS, Object.keys(o).length ? JSON.stringify(o) : ''); }
+function genStart(kind, g, info) {
+  g.kind = kind; g.t0 = g.t0 || Date.now(); g.tf = g.tf || 0; g.last = Date.now(); g.hid = document.visibilityState === 'hidden'; g.info = info || {}; g.partAt = 0; g.partLen = -1;
+  GENS.add(g); wlGet();
+  const o = ifRead(); o[kind] = Object.assign({ t0: g.t0 }, g.info); ifWrite(o);
+  if (!GEN_TICK) GEN_TICK = setInterval(genTick, 500);
+  genTick();
+}
+function genEnd(g) {
+  GENS.delete(g);
+  const o = ifRead(); delete o[g.kind]; ifWrite(o);
+  if (!GENS.size) { wlDrop(); clearInterval(GEN_TICK); GEN_TICK = 0; }
+}
+function genLabel(g) {
+  const s = fmtSec((Date.now() - g.t0) / 1000);
+  if (g.st) return g.st + ' ' + s;
+  if (!g.tf) return 'Думает… ' + s;
+  if (g.kind === 'vc') { const L = vcLive(g.text); if (L.code && !L.code.done) return 'Пишет код… ' + s; }
+  return 'Печатает… ' + s;
+}
+function genTick() {
+  const now = Date.now();
+  GENS.forEach(g => {
+    // прогресс в интерфейсе
+    if (g.kind === 'chat') {
+      const ty = g.row && g.row.parentNode && g.row.parentNode.querySelector('.typing');
+      if (ty && ty.lastChild) ty.lastChild.textContent = genLabel(g);
+    } else if (g.kind === 'vc') {
+      const mt = document.querySelector('#vcLive .vcmeta'); if (mt) mt.textContent = (g.model || '') + ' · ' + genLabel(g);
+    }
+    // промежуточный текст — на случай, если Android выгрузит страницу
+    if (now - g.partAt > 2000 && g.text.length !== g.partLen) {
+      g.partAt = now; g.partLen = g.text.length;
+      const o = ifRead(); if (o[g.kind]) { o[g.kind].part = g.text.slice(-200000); o[g.kind].tf = g.tf || 0; ifWrite(o); }
+    }
+    // зависший поток
+    if (g.intr || document.visibilityState !== 'visible') return;
+    const act = Math.max(g.last || 0, g.t0, g.visT || 0, STREAM_PULSE.t > g.t0 ? STREAM_PULSE.t : 0);
+    let why = '';
+    if (g.hid && g.visT && now - act > 20000) why = 'hidden';                 // вернулись, а данных нет ~20 с
+    else if (g.tf && now - act > 90000) why = 'stall';                          // поток шёл и замолчал
+    else if (!g.tf && !g.st && now - g.t0 > 300000 && now - act > 120000) why = 'stall';
+    if (why) { g.intr = why; try { g.ctrl.abort(); } catch (e) { } }
+  });
+}
+document.addEventListener('visibilitychange', () => {
+  const now = Date.now();
+  if (document.visibilityState === 'hidden') GENS.forEach(g => { g.hid = true; g.hidAt = now; });
+  else { GENS.forEach(g => { if (g.hid) g.visT = now; }); wlGet(); genTick(); }
+});
+/* после перезапуска страницы: запрос, который шёл, когда Android её выгрузил */
+(function ifRecover() {
+  const o = ifRead(); if (!Object.keys(o).length) return; ifWrite({});
+  const now = Date.now();
+  if (o.chat && o.chat.chatId) {
+    const c = chats.find(x => x.id === o.chat.chatId);
+    if (c) {
+      if (o.chat.part && o.chat.part.trim()) c.messages.push({ id: uid(), role: 'assistant', content: o.chat.part, model: o.chat.model || '', modelId: o.chat.modelId || '', cost: null, approx: true, ts: now, cut: true, think: o.chat.tf ? (o.chat.tf - o.chat.t0) / 1000 : undefined });
+      c.messages.push({ id: uid(), role: 'error', content: INTR_HIDDEN, ts: now });
+      c.updated = now; save(); if (curId === c.id) try { renderChat(); } catch (e) { }
+    }
+  }
+  if (o.vc && o.vc.pid && VC.list.some(x => x.id === o.vc.pid)) {
+    vcLoad(o.vc.pid).then(p => {
+      if (!p) return;
+      p.messages = p.messages.filter(x => x.role !== 'error');
+      p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: INTR_HIDDEN, partial: (o.vc.part || '').trim() ? o.vc.part : '', ts: now });
+      vcSave(p); if (VC.cur && VC.cur.id === p.id) { VC.cur = p; vcRenderMsgs(); }
+    }).catch(() => { });
+  }
+})();
+
+/* ---------- окна: клавиатура закрывается перед открытием листа (лист не обрезается) ---------- */
+openOv = (function (orig) {
+  return function (id) {
+    const el = document.getElementById(id), a = document.activeElement;
+    if (el && a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && !el.contains(a) && (el.querySelector('.asheet,.bsheet,.sheet') || el.classList.contains('panel'))) { try { a.blur(); } catch (e) { } }
+    const r = orig.apply(this, arguments);
+    setTimeout(() => { try { syncViewport(); } catch (e) { } }, 350);
+    return r;
+  };
+})(openOv);
+
+/* ---------- вайбкодинг: поле ввода как в обычном чате ---------- */
+var VC_SECREQ = 'Если приложению нужен API-ключ, токен или пароль от внешнего сервиса, НИКОГДА не проси вставить его в чат. Вместо этого добавь в ответ отдельной строкой маркер [[SECRET_REQUEST:ИМЯ|коротко: что это за ключ и где его взять]] — приложение само покажет пользователю защищённое окно ввода. ИМЯ — латинские заглавные буквы, цифры и _, например [[SECRET_REQUEST:WEATHER_KEY|ключ OpenWeatherMap, бесплатно на openweathermap.org]]. В коде используй {{SECRET:ИМЯ}}.\n';
+VC.secNames = new Set(); VC.secVal = {}; VC.tail = false; VC.pendTpl = null; VC.sending = false;
+async function vcSecRefresh() { const p = VC.cur; if (!p) return; try { VC.secNames = new Set((await SEC.list(p.id)).map(s => s.name)); } catch (e) { VC.secNames = new Set(); } }
+function vcUpd() {
+  const b = $('#vcSend'), ta = $('#vcInp'); if (!b || !ta) return;
+  const busy = !!(VC.gen && VC.cur && VC.gen.pid === VC.cur.id);
+  const has = !!(ta.value.trim() || VC.att.some(a => a.status === 'ok'));
+  b.innerHTML = busy ? ICON.stop : ICON.send; b.classList.toggle('stop', busy);
+  b.setAttribute('aria-label', busy ? 'Остановить' : 'Отправить');
+  if (busy) { b.classList.remove('off'); b.disabled = false; } else { b.classList.toggle('off', !has); b.disabled = !has; }
+  const cx = $('#vcCtx');
+  if (cx) { const m = vcModel(), mm = m && vcModels().find(x => x.id === m.id), v = VC.cur && vcVer(); cx.innerHTML = '<span>' + (mm ? 'след. правка ≈ ' + fmtRub(mm.rub) + ' ₽' : '') + '</span><span>' + (v ? 'Версия ' + v.n : 'Кода пока нет') + '</span>'; }
+}
+function vcBusy() { vcUpd(); }
+function vcChips() {
+  const el = $('#vcChips'); if (!el) return;
+  el.classList.toggle('hide', !VC.att.length);
+  el.innerHTML = VC.att.map(a => {
+    const st = a.status === 'loading' ? 'читаю…' : a.status === 'error' ? (a.err || 'ошибка') : (a.sent || fmtSize(a.size || 0));
+    const x = '<button type="button" class="cx" data-rm="' + esc(a.id) + '" aria-label="Убрать"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+    if (a.thumb) return '<div class="chip th' + (a.kind === 'video' ? ' vid' : '') + '"><img src="' + esc(a.thumb) + '" alt="">' + x + '</div>';
+    return '<div class="chip fl"><span class="fic">' + (a.kind === 'zip' ? VC_IC.zip : a.kind === 'video' ? VC_IC.vid : ICON.file) + '</span><span class="fmeta"><b>' + esc(a.name) + '</b><small' + (a.status === 'error' ? ' style="color:var(--red)"' : '') + '>' + esc(st) + '</small></span>' + x + '</div>';
+  }).join('');
+  vcUpd();
+}
+function vcBuild2() {
+  const host = $('#pnImage').parentNode;
+  const ov = document.createElement('div'); ov.className = 'ov top2'; ov.id = 'ovVcAtt';
+  ov.innerHTML = '<div class="scrim" data-close="ovVcAtt"></div>';
+  const sh = $('#aSheet').cloneNode(true); sh.id = 'vcASheet'; delete sh.dataset.dragBound; ov.appendChild(sh); host.appendChild(ov);
+  const fb = sh.querySelector('[data-pick="file"] b'), fs = sh.querySelector('[data-pick="file"] small');
+  if (fb) fb.textContent = 'Файл или ZIP-проект'; if (fs) fs.textContent = 'ZIP, md, txt, html, js, css, json, PDF';
+  bindSheetDrag(sh, 'ovVcAtt');
+  sh.addEventListener('click', e => {
+    const it = e.target.closest('[data-pick]'); if (!it) return; closeOv('ovVcAtt');
+    const k = it.dataset.pick, ta = $('#vcInp');
+    if (k === 'paste') { readClip().then(t => { if (t) { ta.value += (ta.value ? '\n' : '') + t; ta.dispatchEvent(new Event('input')); ta.focus(); } else toast('Буфер пуст'); }).catch(() => toast('Нет доступа к буферу — зажми поле ввода и выбери «Вставить»')); return; }
+    $({ photo: '#vcFPhoto', video: '#vcFVideo', gallery: '#vcFGal', file: '#vcFile' }[k]).click();
+  });
+  ['#vcFPhoto', '#vcFVideo', '#vcFGal'].forEach(s => { $(s).onchange = e => { vcAddFiles(Array.from(e.target.files || [])); e.target.value = ''; }; });
+  $('#vcAtt').onclick = () => { if (vcRec) return; openOv('ovVcAtt'); };
+  const ta = $('#vcInp'), comp = $('#vcComp');
+  const lim = () => comp.classList.contains('expanded') ? Math.round(viewH() * 0.45) : 140;
+  const size = () => { ta.style.height = 'auto'; ta.style.height = Math.min(Math.max(ta.scrollHeight, comp.classList.contains('expanded') ? lim() : 0), lim()) + 'px'; ta.style.overflowY = ta.scrollHeight > lim() ? 'auto' : 'hidden'; };
+  ta.addEventListener('input', () => { size(); vcUpd(); });
+  const hd = $('#vcHandle'); let d0 = null;
+  hd.addEventListener('pointerdown', e => { d0 = e.clientY; try { hd.setPointerCapture(e.pointerId); } catch (_) { } });
+  hd.addEventListener('pointerup', e => { const dy = d0 == null ? 0 : e.clientY - d0; d0 = null; const ex = comp.classList.contains('expanded'); comp.classList.toggle('expanded', Math.abs(dy) < 12 ? !ex : dy < 0); size(); });
+  $('#vcModelSheet').onclick = e => {
+    const c = e.target.closest('.igmc'); if (!c) return;
+    VC.model = c.dataset.mid; vcMeta(); vcModelChip();
+    const pend = VC.pendTpl; VC.pendTpl = null; closeOv('ovVcModel');
+    if (pend) { ta.value = pend; ta.dispatchEvent(new Event('input')); vcSend(); }
+    else toast('Модель: «' + vcModel().name + '»');
+    vcUpd();
+  };
+  onCloseOv.ovVcModel = () => { if (VC.pendTpl) { ta.value = VC.pendTpl; VC.pendTpl = null; ta.dispatchEvent(new Event('input')); toast('Выберите модель — тогда запрос уйдёт'); } };
+  $('#vcMsgs').addEventListener('input', e => { if (e.target.classList.contains('vcs2n')) { const s = e.target.selectionStart; e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '_'); try { e.target.setSelectionRange(s, s); } catch (_) { } } });
+  vcUpd();
+}
+function vcPickTpl(t) {
+  if (VC.gen) { toast('Идёт ответ — дождитесь окончания'); return; }
+  VC.pendTpl = t.p; vcOpenModels();
+  const b = $('#vcModelSheet .igsh b'); if (b && $('#ovVcModel').classList.contains('show')) b.textContent = 'Выберите модель — и начну «' + t.t + '»';
+}
+async function vcListClick(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tpl != null) {
+    if (VC.gen) { toast('Идёт ответ в другом проекте — дождитесь окончания'); return; }
+    const t = VC_TPL[+b.dataset.tpl]; const p = vcNewProj(t.t); vcSave(p); await vcOpenProj(p.id, p); vcPickTpl(t); return;
+  }
+  if (b.dataset.a === 'new') { const n = await dialog({ title: 'Новый проект', input: 'Мой проект', ok: 'Создать' }); if (n == null) return; const p = vcNewProj(n.trim().slice(0, 60) || 'Проект'); vcSave(p); vcRenderList(); vcOpenProj(p.id, p); return; }
+  const row = b.closest('.vcpr'); if (!row) return; const id = row.dataset.id;
+  if (b.dataset.a === 'open') { vcOpenProj(id); return; }
+  if (b.dataset.a === 'menu') sheet((VC.list.find(x => x.id === id) || {}).name || 'Проект', [
+    { label: 'Переименовать', icon: ICON.edit, fn: () => vcRenameId(id) },
+    { label: 'Сохранённые ключи', icon: ICON.key, fn: async () => { await vcOpenProj(id); vcOpenSecrets(); } },
+    { label: 'Удалить', icon: ICON.trash, cls: 'd', fn: () => vcDelete(id) }]);
+}
+async function vcOpenProj(id, obj) {
+  VC.cur = obj || await vcLoad(id); VC.errs = []; VC.att = []; VC.tail = false;
+  $('#vcTitle').textContent = VC.cur.name; vcModelChip(); vcChips();
+  openOv('pnVibeP'); vcTab(VC.cur.versions.length ? 'prev' : 'chat'); vcRenderMsgs();
+  vcSecRefresh().then(() => { if (VC.cur) vcRenderMsgs(); });
+}
+
+/* ---------- сообщения вайбкодинга ---------- */
+var VC_SR = /\[\[SECRET_REQUEST:([A-Z][A-Z0-9_]{0,39})(?:\|([^\]\n]{0,240}))?\]\]/g;
+function vcSecCard(name, desc, opt) {
+  opt = opt || {};
+  if (name && VC.secNames.has(name) && !opt.force) return '<div class="vcsec2 ok" data-sn="' + esc(name) + '"><div class="vcs2h">' + ICON.key + '<span>Ключ <b>' + esc(name) + '</b> сохранён</span></div><button type="button" class="vcs2b" data-a="secrep">Заменить</button></div>';
+  return '<div class="vcsec2" data-sn="' + esc(name || '') + '"' + (opt.mid ? ' data-mid="' + esc(opt.mid) + '"' : '') + '><div class="vcs2h">' + ICON.key + '<span>' + (opt.title ? esc(opt.title) : 'Нужен ключ' + (name ? ' <b>' + esc(name) + '</b>' : '')) + '</span></div>' +
+    (desc ? '<small>' + esc(desc) + '</small>' : '') +
+    '<input class="in vcs2n" placeholder="ИМЯ, например WEATHER_KEY" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(name || '') + '">' +
+    '<input class="in vcs2v" type="password" placeholder="Вставьте ключ сюда" maxlength="8192" autocomplete="new-password" spellcheck="false">' +
+    '<button type="button" class="vcsadd" data-a="secsave">Сохранить в защищённое хранилище</button>' +
+    (opt.skip ? '<button type="button" class="vcs2b" data-a="secskip">Отправить без ключа</button>' : '') +
+    '<small class="vcs2f">Значение не увидит модель, оно не попадёт в код, экспорт и переписку. В приложении подставится через {{SECRET:' + esc(name || 'ИМЯ') + '}}.</small></div>';
+}
+function vcAsstHtml(m) {
+  const parts = String(m.content || '').split(/\[\[VCV:(\d+)\]\]/); let h = '';
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 0) {
+      const seg = parts[i]; let last = 0, mm; VC_SR.lastIndex = 0;
+      while ((mm = VC_SR.exec(seg))) { const t = seg.slice(last, mm.index); if (t.trim()) h += renderMd(t.trim()); h += vcSecCard(mm[1], mm[2] || ''); last = mm.index + mm[0].length; }
+      const t = seg.slice(last); if (t.trim()) h += renderMd(t.trim());
+    } else h += '<button type="button" class="vcvc" data-v="' + parts[i] + '">' + VC_IC.code + '<span><b>Версия ' + parts[i] + '</b><small>Открыть предпросмотр</small></span>' + IG_IC.chev + '</button>';
+  }
+  return h;
+}
+function vcFoot(m) {
+  let h = footHtml({ id: m.id, model: m.mname || '', cost: m.cost, approx: m.approx, vote: m.vote });
+  if (m.cost === undefined) h = h.replace(/<span class="cost nop">[^<]*<\/span>/, '').replace('<span class="mn"></span>', '<span class="mn">' + esc(m.meta || '') + '</span>');
+  if (m.stopped) h = h.replace('</div><div class="fb">', '<span class="mn">· остановлено</span></div><div class="fb">');
+  return h;
+}
+function vcRenderMsgs() {
+  const el = $('#vcMsgs'), p = VC.cur; if (!el || !p) return;
+  let h = '';
+  if (!p.messages.length && !VC.gen) h = '<div class="vcempty">' + VC_IC.code + '<p>Опишите приложение: что оно делает, как выглядит. Можно прикрепить ZIP, файлы, скриншоты или видео с правками.</p><div class="vctpl sm">' + VC_TPL.map((t, i) => '<button type="button" data-tpl="' + i + '"><i>' + t.e + '</i><span>' + esc(t.t) + '</span></button>').join('') + '</div></div>';
+  p.messages.forEach(m => {
+    if (m.role === 'user') h += '<div class="vcm u" data-id="' + esc(m.id) + '"><div class="vcb">' + esc(m.show || m.content || '').replace(/\n/g, '<br>') + vcAttChips(m.atts) + '</div></div>';
+    else if (m.role === 'assistant') h += '<div class="vcm a" data-id="' + esc(m.id) + '">' + thinkHtml(m) + '<div class="vcb md">' + vcAsstHtml(m) + '</div>' + vcFoot(m) + '</div>';
+    else if (m.role === 'error') h += '<div class="vcm a" data-id="' + esc(m.id) + '"><div class="vcb err">' + esc(m.content) +
+      (m.partial ? '<small class="vcpartn">Сохранил то, что успело прийти' + (vcLive(m.partial).code ? ': ' + vcLive(m.partial).code.lines + ' строк кода' : '') + '.</small>' : '') +
+      '<span class="vcrow">' + (m.partial ? '<button type="button" class="vcsb" data-a="cont">Продолжить</button>' : '') + '<button type="button" class="vcsb" data-a="retry">Повторить</button></span></div></div>';
+    else if (m.role === 'note') h += '<div class="vcnote">' + esc(m.content) + '</div>';
+    else if (m.role === 'sec') h += '<div class="vcm a" data-id="' + esc(m.id) + '">' + (m.done ? '<div class="vcnote">Ключ ' + esc(m.name || '') + ' сохранён в защищённом хранилище</div>' : vcSecCard(m.name, m.desc, { force: true, mid: m.id, title: m.title, skip: !!m.pend })) + '</div>';
+  });
+  if (VC.gen && VC.gen.pid === p.id) h += '<div class="vcm a" id="vcLive"><div class="vcb md"></div><div class="vcmeta">' + esc(VC.gen.model) + ' · ' + esc(genLabel(VC.gen)) + '</div></div>';
+  el.innerHTML = h;
+  // значение ключа, перехваченное из сообщения, живёт только в памяти
+  el.querySelectorAll('.vcsec2[data-mid]').forEach(c => { const v = VC.secVal[c.dataset.mid]; if (v) c.querySelector('.vcs2v').value = v; });
+  vcLiveUpd(); el.scrollTop = el.scrollHeight;
+  vcUpd();
+}
+function vcLive(t) {
+  t = String(t || '').replace(/\[\[SECRET_REQUEST:[^\]\n]*\]?\]?/g, '');
+  const i = t.search(/```html/i);
+  if (i < 0) return { pre: t, code: null, post: '' };
+  const rest = t.slice(i), nl = rest.indexOf('\n'), body = nl < 0 ? '' : rest.slice(nl + 1), close = body.indexOf('```');
+  const code = close < 0 ? body : body.slice(0, close);
+  return { pre: t.slice(0, i), code: { lines: code ? code.split('\n').length : 0, chars: code.length, text: code, done: close >= 0 }, post: close < 0 ? '' : body.slice(close + 3) };
+}
+function vcLiveUpd() {
+  const g = VC.gen, row = $('#vcLive'); if (!g || !row) return;
+  const L = vcLive(g.text); let h = L.pre.trim() ? renderMd(L.pre.trim()) : '';
+  if (!L.pre.trim() && !L.code && !g.status) h = '<div class="vcthink"><p class="vcdots"><i></i><i></i><i></i></p><span>' + (g.tf ? 'Получаю ответ…' : 'Модель думает над задачей…') + '</span></div>';
+  if (L.code) {
+    const tail = L.code.text.split('\n').slice(-12).join('\n');
+    h += '<div class="vcvc wip">' + VC_IC.code + '<span><b>' + (L.code.done ? 'Код готов' : 'Пишу код…') + '</b><small>' + L.code.lines + ' строк · ' + fmtSize(L.code.chars) + '</small></span><button type="button" class="vctailb" data-a="tail">' + (VC.tail ? 'Скрыть' : 'Показать') + '</button></div>';
+    if (VC.tail && tail) h += '<pre class="vctail">' + esc(tail) + '</pre>';
+  }
+  if (L.post.trim()) h += renderMd(L.post.trim());
+  if (g.status) h += '<p class="vcst2">' + esc(g.status) + '</p>';
+  row.firstElementChild.innerHTML = h;
+  const mt = row.querySelector('.vcmeta'); if (mt) mt.textContent = (g.model || '') + ' · ' + genLabel(g);
+  const el = $('#vcMsgs'); if (el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTop = el.scrollHeight;
+}
+function vcPlain(m) {
+  return String(m.content || '').replace(/\[\[VCV:(\d+)\]\]/g, (x, n) => { const v = VC.cur && VC.cur.versions.find(y => y.n === +n); return v ? '\n```html\n' + v.code + '```\n' : ''; }).replace(VC_SR, (x, n) => 'Нужен ключ ' + n);
+}
+async function vcMsgClick(e) {
+  const p = VC.cur; if (!p) return;
+  const v = e.target.closest('.vcvc[data-v]');
+  if (v) { const n = +v.dataset.v; if (p.versions.some(x => x.n === n) && p.cur !== n) { p.cur = n; vcSave(); } vcTab('prev'); return; }
+  const t = e.target.closest('[data-tpl]'); if (t) { vcPickTpl(VC_TPL[+t.dataset.tpl]); return; }
+  const b = e.target.closest('[data-a],[data-act]'); if (!b) return;
+  const a = b.dataset.a || b.dataset.act, row = b.closest('[data-id]'), m = row && p.messages.find(x => x.id === row.dataset.id);
+  if (a === 'tail') { VC.tail = !VC.tail; vcLiveUpd(); return; }
+  if (a === 'retry' || a === 'cont') {
+    if (VC.gen) { toast('Идёт ответ — дождитесь окончания'); return; }
+    const err = m; const last = p.messages.slice().reverse().find(x => x.role === 'user');
+    p.messages = p.messages.filter(x => x.role !== 'error');
+    if (a === 'cont' && err && err.partial) {
+      const msg = { id: uid(), role: 'user', show: 'Продолжить прерванный ответ', content: 'Твой предыдущий ответ оборвался на середине. Вот что успело прийти:\n' + err.partial.slice(-60000) + '\n\nПродолжи эту работу и пришли ПОЛНЫЙ HTML-файл целиком в одном блоке ```html.', ts: Date.now(), atts: [] };
+      p.messages.push(msg); vcSave(p); vcRenderMsgs(); vcGenerate(p, msg, []);
+    } else if (last) { vcSave(p); vcRenderMsgs(); vcGenerate(p, last, []); }
+    return;
+  }
+  if (a === 'copymsg' && m) { copyText(vcPlain(m)).then(() => flashOk(b, 'Скопировано')).catch(() => toast('Не удалось скопировать')); return; }
+  if (a === 'tts' && m) { toggleSpeakMsg({ id: m.id, content: String(m.content || '').replace(/\[\[VCV:(\d+)\]\]/g, ' Код версии $1 готов. ').replace(VC_SR, ' Нужен ключ. ') }, null); return; }
+  if (a === 'speed') { cycleRate(); return; }
+  if ((a === 'like' || a === 'dislike') && m) { const vv = a === 'like' ? 'up' : 'down'; m.vote = m.vote === vv ? '' : vv; vcSave(p); row.querySelector('[data-act=like]').classList.toggle('on', m.vote === 'up'); row.querySelector('[data-act=dislike]').classList.toggle('on', m.vote === 'down'); return; }
+  if (a === 'regen' && m) {
+    if (VC.gen) { toast('Дождись окончания ответа'); return; }
+    if (speaking) stopSpeech();
+    const i = p.messages.indexOf(m), u = p.messages.slice(0, i).reverse().find(x => x.role === 'user'); if (!u) return;
+    p.messages = p.messages.slice(0, i).filter(x => x.role !== 'error');
+    if (u.atts && u.atts.length) toast('Вложения заново не отправляются — только текст запроса', 3500);
+    vcSave(p); vcRenderMsgs(); vcGenerate(p, u, []); return;
+  }
+  if (a === 'secrep') { const c = b.closest('.vcsec2'); c.outerHTML = vcSecCard(c.dataset.sn, '', { force: true }); return; }
+  if (a === 'secskip' && m) { const pend = m.pend; p.messages = p.messages.filter(x => x !== m); delete VC.secVal[m.id]; vcSave(p); vcRenderMsgs(); if (pend && pend.raw && !(pend.isKey && pend.only)) vcSendText(pend.raw.split('{{SECRET:__KEY__}}').join('(ключ не отправлен)'), []); return; }
+  if (a === 'secsave') {
+    const c = b.closest('.vcsec2'), n = c.querySelector('.vcs2n').value.trim().toUpperCase().replace(/[\s-]+/g, '_'), val = c.querySelector('.vcs2v').value;
+    try { await SEC.set(p.id, n, val); } catch (er) { toast(String(er && er.message || 'Не удалось сохранить')); return; }
+    c.querySelector('.vcs2v').value = ''; VC.secNames.add(n); toast('Ключ ' + n + ' сохранён');
+    const sm = c.dataset.mid && p.messages.find(x => x.id === c.dataset.mid);
+    if (sm) {
+      sm.done = true; sm.name = n; delete VC.secVal[sm.id]; const pend = sm.pend; delete sm.pend; vcSave(p); vcRenderMsgs();
+      if (pend) { const note = 'Я добавил ключ в секреты проекта под именем ' + n + '. Используй его через secretFetch и {{SECRET:' + n + '}}.'; const txt = pend.text.split('{{SECRET:__KEY__}}').join('{{SECRET:' + n + '}}').trim(); vcSendText((pend.isKey && pend.only) || !txt ? note : txt + '\n\n' + note, []); }
+    } else vcRenderMsgs();
+    return;
+  }
+}
+
+/* ---------- перехват ключей в сообщении пользователя ---------- */
+var VC_KEY_RES = [
+  [/\bsk-ant-[A-Za-z0-9_\-]{20,}/, 'ANTHROPIC_API_KEY'], [/\bsk-(?:proj-)?[A-Za-z0-9_\-]{20,}/, 'OPENAI_API_KEY'], [/\bAIza[0-9A-Za-z_\-]{30,}/, 'GOOGLE_API_KEY'],
+  [/\bgh[pousr]_[A-Za-z0-9]{30,}/, 'GITHUB_TOKEN'], [/\bxox[abprs]-[A-Za-z0-9\-]{10,}/, 'SLACK_TOKEN'], [/\b\d{8,10}:[A-Za-z0-9_\-]{35}\b/, 'TELEGRAM_BOT_TOKEN'],
+  [/\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}/, 'API_TOKEN'], [/\bya29\.[A-Za-z0-9_\-]{20,}/, 'GOOGLE_TOKEN']];
+var VC_KEY_WORD = /(ключ|токен|секрет|пароль|api[\s-]?key|apikey|token|secret|апи)/i;
+function vcNameGuess(text) {
+  const t = text.toLowerCase();
+  if (/погод|weather/.test(t)) return 'WEATHER_KEY'; if (/телеграм|telegram/.test(t)) return 'TELEGRAM_BOT_TOKEN';
+  if (/openai|чатгпт|chatgpt/.test(t)) return 'OPENAI_API_KEY'; if (/google|гугл|карт|maps/.test(t)) return 'GOOGLE_API_KEY';
+  if (/курс|валют|currency|exchange/.test(t)) return 'CURRENCY_KEY'; if (/mixmedia|миксмедиа/.test(t)) return 'MIXMEDIA_KEY';
+  return 'API_KEY';
+}
+function vcFindKey(text) {
+  for (const [re, nm] of VC_KEY_RES) { const m = text.match(re); if (m) return { val: m[0], name: nm }; }
+  const words = text.split(/\s+/).filter(Boolean);
+  const gen = words.map(w => w.replace(/^["'«(<]+|["'»)>.,;:!?]+$/g, '')).find(w => w.length >= 24 && w.length <= 512 && /^[A-Za-z0-9_\-\.=+\/:]+$/.test(w) && /\d/.test(w) && /[A-Za-z]/.test(w) && !/^https?:/i.test(w) && !/\.(html?|js|css|md|png|jpe?g|zip)$/i.test(w));
+  if (gen && (VC_KEY_WORD.test(text) || words.length <= 2)) return { val: gen, name: vcNameGuess(text) };
+  return null;
+}
+var VC_KEY_INTENT = /(?:(?:да[мю]|дать|даю|добав\S*|встав\S*|вве(?:ду|сти|ду)|передам|переда\S*|скину|скинуть|отправлю|есть|вот)\s+(?:\S+\s+){0,3}(?:api[\s-]?)?(?:ключ|токен|api[\s-]?key|апи[\s-]?ключ))|(?:(?:ключ|токен)\s+(?:от|для)\s+\S+\s+(?:есть|дам|вот))/i;
+
+/* ---------- отправка ---------- */
+async function vcSend() {
+  const p = VC.cur; if (!p) return;
+  if (VC.gen) { if (VC.gen.pid === p.id) { VC.gen.ctrl.abort(); return; } toast('Идёт ответ в другом проекте'); return; }
+  if (VC.sending) return;
+  const ta = $('#vcInp'), ready = VC.att.filter(a => a.status === 'ok');
+  if (!ta.value.trim() && !ready.length) return;
+  if (VC.att.some(a => a.status === 'loading')) { toast('Подождите, вложения ещё читаются'); return; }
+  const text = (await SEC.scrub(p.id, ta.value)).trim();   // уже сохранённые ключи → {{SECRET:ИМЯ}}
+  // ключ в тексте — не отправляем модели, а предлагаем сохранить
+  const k = text && vcFindKey(text);
+  if (k || (text && VC_KEY_INTENT.test(text))) {
+    const id = uid(), name = k ? k.name : vcNameGuess(text);
+    const masked = k ? text.split(k.val).join('{{SECRET:__KEY__}}') : text;
+    const only = k ? !masked.replace('{{SECRET:__KEY__}}', '').replace(VC_KEY_WORD, '').replace(/[\s:=—\-,.]/g, '').trim() : false;
+    const sm = { id, role: 'sec', name, title: k ? 'Похоже, это ключ — сохраню его безопасно' : 'Добавьте ключ — модель его не увидит', desc: k ? 'Я не отправил его модели. Проверьте имя и нажмите «Сохранить».' : 'Вставьте ключ сюда, а не в чат.', ts: Date.now() };
+    if (k) VC.secVal[id] = k.val;
+    sm.pend = { text: masked, raw: k ? masked : text, isKey: !!k, only };
+    p.messages.push(sm); ta.value = ''; ta.dispatchEvent(new Event('input')); vcSave(p); vcRenderMsgs();
+    return;
+  }
+  VC.sending = true;
+  try { await vcSendText(text, ready); } finally { VC.sending = false; }
+}
+async function vcSendText(text, ready) {
+  const p = VC.cur; if (!p) return;
+  if (VC.gen) { toast('Идёт ответ — дождитесь окончания'); return; }
+  const ta = $('#vcInp');
+  if (needSetup()) return;
+  const m = vcModel(); if (!m) { toast('Выберите модель'); vcOpenModels(); return; }
+  const wantsImg = ready.some(a => a.imgs && a.imgs.length);
+  if (wantsImg && hasVision(m.id) === false) {
+    const ok = await dialog({ title: 'Модель не видит картинки', text: '«' + m.name + '» работает только с текстом. Картинки и кадры видео она не получит. Выбрать другую модель?', ok: 'Выбрать модель', alt: 'Отправить без картинок' });
+    if (ok === true) { vcOpenModels(); return; } if (ok !== 'alt') return;
+  }
+  if (VC.gen) return;
+  const msg = { id: uid(), role: 'user', content: await SEC.scrub(p.id, text), ts: Date.now(), atts: ready.map(a => ({ name: a.name, kind: a.kind, size: a.size, sent: a.sent || '' })) };
+  p.messages = p.messages.filter(x => x.role !== 'error');
+  p.messages.push(msg);
+  if (ready.length) VC.att = [];
+  ta.value = '';
+  ta.dispatchEvent(new Event('input')); vcChips();
+  vcSave(); vcRenderMsgs();
+  vcGenerate(p, msg, ready);
+}
+function vcHistText(m) {
+  if (m.role === 'user') return (m.content || '') + (m.atts && m.atts.length ? '\n[Вложения: ' + m.atts.map(a => a.name).join(', ') + ']' : '');
+  return String(m.content || '').replace(/\[\[VCV:(\d+)\]\]/g, '[Здесь был полный код версии $1 — актуальный код ниже]');
+}
+function vcMore() {
+  const p = VC.cur; if (!p) return; const v = vcVer();
+  sheet(p.name, [
+    { label: 'Версии' + (p.versions.length ? ' (' + p.versions.length + ')' : ''), icon: VC_IC.hist, fn: vcOpenVersions },
+    { label: 'Скачать .html', icon: IG_IC.dl, fn: vcExport },
+    { label: 'Поделиться файлом', icon: IG_IC.share, fn: vcShare },
+    { label: 'Переименовать', icon: ICON.edit, fn: vcRename },
+    { label: 'Удалить проект', icon: ICON.trash, cls: 'd', fn: () => vcDelete(p.id) }
+  ].filter(x => v || (x.fn !== vcExport && x.fn !== vcShare)));
+}
 </script>
 </body>
 </html>

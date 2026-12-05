@@ -6670,7 +6670,7 @@ function apkbSlug(name) { const t = apkbTr(name).replace(/[^a-z0-9]+/g, ' ').tri
 function apkbAutoPkg(name) { let w = apkbTr(name).replace(/[^a-z0-9]+/g, '').slice(0, 30); if (!w || !/^[a-z]/.test(w)) w = 'app' + w; if (APKB_JAVA.test(w)) w += 'app'; return 'ru.' + w + '.app'; }
 function apkbPkgErr(p) { if (!APKB_PKG.test(p)) return 'Только латиница в нижнем регистре, цифры и _, минимум две части через точку, каждая с буквы: ru.moe.app'; if (p.length > 100) return 'Слишком длинное имя пакета'; const bad = p.split('.').find(x => APKB_JAVA.test(x)); return bad ? 'Слово «' + bad + '» нельзя использовать в имени пакета' : ''; }
 function apkbPass(n) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(n || 20)); return Array.from(r, x => a[x % a.length]).join(''); }
-function apkbXml(s) { return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/^([@?])/, '\\$1').replace(/\n/g, '\\n'); }
+function apkbXml(s) { return String(s).replace(/&/g, '\x26amp;').replace(/</g, '\x26lt;').replace(/>/g, '\x26gt;').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/^([@?])/, '\\$1').replace(/\n/g, '\\n'); }
 function apkbScrub(t, list) { t = String(t || ''); (list || []).filter(x => x && String(x).length >= 4).forEach(x => { t = t.split(String(x)).join('***'); }); return t.replace(/(gh[pousr]_|github_pat_)[A-Za-z0-9_]{10,}/g, '***'); }
 var apkbSleep = ms => new Promise(r => setTimeout(r, ms));
 

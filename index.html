@@ -691,6 +691,10 @@ body{touch-action:manipulation}
 .imgcta{margin:8px 4px 0}
 .imgcta button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:20px;background:var(--teal);color:#fff;font-weight:700;font-size:14.5px;box-shadow:0 2px 6px rgba(51,144,236,.3)}
 .imgcta button:active{background:var(--teal-d)}
+
+/* 0.7.2: подсказка дешёвой модели для мелкой правки */
+.vcctx .vccheapw{max-width:calc(55% - 28px)}
+.vcctx .vccheapw .vccheap{pointer-events:auto;cursor:pointer;color:#1C7CD5;background:none;text-decoration:underline dotted;text-underline-offset:2px;overflow:visible;max-width:none;display:inline}
 </style>
 </head>
 <body>
@@ -1070,7 +1074,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.7.1';
+const APP_VER = '0.7.2';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1157,7 +1161,7 @@ function normModels(j, svc) {
     else if (m.pricing_usd_per_1m && m.pricing_usd_per_1m.in !== undefined) { pin = +m.pricing_usd_per_1m.in; pout = +m.pricing_usd_per_1m.out; }
     if (!(pin >= 0) || !(pout >= 0)) { pin = null; pout = null; }
     const inm = m.architecture && m.architecture.input_modalities;
-    out.push({ id: String(id), name: String(m.display_name || m.name || id), pin, pout, ctx: m.context_length || null, img: Array.isArray(inm) ? inm.indexOf('image') >= 0 : visionGuess(id) });
+    out.push({ id: String(id), name: String(m.display_name || m.name || id), pin, pout, ctx: m.context_length || null, maxOut: +((m.top_provider && m.top_provider.max_completion_tokens) || m.max_output_tokens || m.max_completion_tokens || m.output_token_limit || 0) || null, cr: m.pricing_usd_per_1m && m.pricing_usd_per_1m.cache_read != null ? +m.pricing_usd_per_1m.cache_read : (m.pricing && m.pricing.input_cache_read != null ? parseFloat(m.pricing.input_cache_read) * 1e6 : null), img: Array.isArray(inm) ? inm.indexOf('image') >= 0 : visionGuess(id) });
   });
   return out;
 }
@@ -1418,10 +1422,10 @@ async function readChatResponse(r, onDelta) {
     const j = await r.json();
     if (j.error) throw new HttpError(+j.error.code || 500, j.error.message || '');
     const t = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-    onDelta(t); return { text: t, usage: j.usage, model: j.model };
+    onDelta(t); return { text: t, usage: j.usage, model: j.model, finish: j.choices && j.choices[0] && j.choices[0].finish_reason || null };
   }
   const rd = r.body.getReader(), dec = new TextDecoder();
-  let buf = '', text = '', usage = null, mdl = null;
+  let buf = '', text = '', usage = null, mdl = null, fin = null;
   const handle = line => {
     STREAM_PULSE.t = Date.now();
     line = line.trim();
@@ -1432,6 +1436,7 @@ async function readChatResponse(r, onDelta) {
     if (j.model) mdl = j.model;
     if (j.usage) usage = j.usage;
     const c = j.choices && j.choices[0];
+    if (c && c.finish_reason) fin = c.finish_reason;
     const t = c && c.delta && typeof c.delta.content === 'string' ? c.delta.content : '';
     if (c && c.delta && (c.delta.reasoning_content || c.delta.reasoning)) STREAM_PULSE.r += String(c.delta.reasoning_content || c.delta.reasoning).length;
     if (t) { text += t; onDelta(t); }
@@ -1443,9 +1448,10 @@ async function readChatResponse(r, onDelta) {
     let i; while ((i = buf.indexOf('\n')) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i + 1); }
   }
   if (buf) handle(buf);
-  return { text, usage, model: mdl };
+  return { text, usage, model: mdl, finish: fin };
 }
-async function streamChat(svc, model, messages, signal, onDelta) {
+async function streamChat(svc, model, messages, signal, onDelta, opts) {
+  opts = opts || {};
   const base = baseUrl(svc), key = apiKey(svc);
   model = cleanId(model);
   if (keyBad(key)) { const ke = new Error('bad key'); ke.code = 'KEYBAD'; throw ke; }
@@ -1483,12 +1489,17 @@ async function streamChat(svc, model, messages, signal, onDelta) {
   const wantStream = streamOn(svc);
   if (wantStream) {
     const b = { model: model, messages: messages, stream: true };
+    if (opts.maxTokens) b.max_tokens = opts.maxTokens;
     b.stream_options = { include_usage: true };
     try {
       r = await tryPost(b, 'stream', 'поток');
       if (r.status === 400 && b.stream_options) {
         delete b.stream_options;
         r = await tryPost(b, 'stream', 'поток без stream_options');
+      }
+      if (r.status === 400 && b.max_tokens) {
+        const et = await r.clone().text().catch(() => '');
+        if (/max_?(completion_|output_)?tokens|max.{0,20}output|maximum.{0,30}tokens|too (large|many|big)/i.test(et)) { b.max_tokens = Math.min(b.max_tokens, 8192); r = await tryPost(b, 'stream', 'поток, max_tokens 8192'); if (r.status === 400) { delete b.max_tokens; r = await tryPost(b, 'stream', 'поток без max_tokens'); } }
       }
     } catch (e) {
       if (signal.aborted || !netFail(e)) throw e;
@@ -1498,7 +1509,7 @@ async function streamChat(svc, model, messages, signal, onDelta) {
   if (!r) {
     via = 'json';
     try {
-      r = await tryPost({ model: model, messages: messages }, 'json', 'без потока');
+      r = await tryPost(opts.maxTokens ? { model: model, messages: messages, max_tokens: opts.maxTokens } : { model: model, messages: messages }, 'json', 'без потока');
       rememberNoStream('');
     } catch (e) {
       if (signal.aborted || !netFail(e)) throw e;
@@ -6158,6 +6169,424 @@ renderChat = (function (orig) { return function () { const r = orig.apply(this, 
   b.onclick = () => { closeOv('ovDrawer'); openCaps(); };
 })();
 (function () { try { const h = capsDiscHtml(chat()); if (h && !msgsEl.querySelector('.pdisc')) msgsEl.insertAdjacentHTML('afterbegin', h); if (chat() && chat().messages.some(m => m.imgPrompt)) renderChat(); } catch (e) { } })();
+/* ===================== 0.7.2: вайбкодинг без обрывов и с экономией токенов =====================
+   (a) max_tokens = максимум ответа модели; (b) тихое продолжение оборванного ответа (до 4 раз);
+   (c) правки блоками SEARCH/REPLACE после первой версии; (d) карта PROJECT.md + разделы @section;
+   (e) стабильный префикс + подсказки кэша; (f) история: последние ходы + краткая сводка;
+   (g) точная оценка «след. правка ≈ N ₽» и подсказка дешёвой модели; (h) короткий ответ-итог. */
+var VC_MAXOUT_FAM = [[/claude.*opus/i, 32000], [/claude|anthropic/i, 64000], [/gpt-?4o|gpt-?4\.1|gpt-?4-/i, 16384], [/gpt|\bo[134](-|$)/i, 64000], [/gemini/i, 65536], [/deepseek.*(r1|reason)/i, 32768], [/deepseek/i, 8192], [/grok/i, 32768], [/qwen|glm|kimi|minimax/i, 16384], [/llama|mistral|mixtral|gemma/i, 8192]];
+var VC_HIST_MSGS = 6, VC_FULL_LINES = 150, VC_MAX_CONT = 4, VC_PICK_LINES = 140;
+var VC_REWRITE = /(с\s+нуля|заново|перепиши|переделай\s+(вс[её]|полностью|целиком)|полностью\s+(переделай|перепиши|измени|поменяй)|нов(ое|ую)\s+приложени|другое\s+приложени|from\s+scratch|rewrite)/i;
+var VC_CONT = 'Твой предыдущий ответ оборвался из-за лимита длины. Продолжи РОВНО с последнего символа: без повторов уже написанного, без вступления и пояснений, не открывай блок кода заново — просто следующие символы.';
+function vcMaxOut(svc, id) {
+  const m = modelList(svc).find(x => x.id === id);
+  if (m && m.maxOut > 0) return Math.min(m.maxOut, 128000);
+  for (const f of VC_MAXOUT_FAM) if (f[0].test(id)) return f[1];
+  return 16384;
+}
+function vcCacheOk(svc, id) { return !VC.noCache && /claude|anthropic/i.test(id) && (svc === 'openrouter' || svc === 'mixmedia'); }
+
+/* ---------- системный промпт: постоянная часть (не меняется между запросами → кэшируется) ---------- */
+function vcSys(names) {
+  return 'Ты — опытный фронтенд-разработчик в разделе «Вайбкодинг» мобильного приложения «Чат с ИИ». Пользователь описывает мини-приложение — один HTML-файл.\n' +
+    'Технические правила:\n' +
+    '1. Всё внутри одного файла: CSS в <style>, JS в <script>. Без npm и сборки, без внешних картинок, шрифтов, библиотек и CDN (в приложении они заблокированы) — только чистый JS, Canvas, SVG, CSS, эмодзи.\n' +
+    '2. Mobile-first: <meta name="viewport" content="width=device-width, initial-scale=1">, крупные элементы под палец, без горизонтальной прокрутки, вырезы экрана — env(safe-area-inset-*).\n' +
+    '3. Без eval и new Function. Данные между запусками — только localStorage. IndexedDB, cookies, всплывающие окна и переходы на другие сайты недоступны.\n' +
+    'Режим ответа указан в сообщении пользователя.\n' +
+    '[РЕЖИМ: ПОЛНЫЙ ФАЙЛ] — только для первой версии или когда пользователь сам просит всё переписать. Сначала 1–2 коротких предложения по-русски, затем ОДИН полный файл в ОДНОМ блоке ```html … ```, после блока ничего. Размечай крупные части комментариями-метками: <!-- @section имя --> в HTML и /* @section имя */ в CSS и JS (5–15 меток, имена латиницей: layout, buttons-style, calc-logic…).\n' +
+    '[РЕЖИМ: ПРАВКИ] — меняй МИНИМАЛЬНО, весь файл НЕ переписывай. Сначала 1–2 коротких предложения по-русски: что изменено. Затем блок ```edit с одной или несколькими заменами:\n' +
+    '<<<<<<< SEARCH\n(дословная копия 1–8 строк текущего кода, уникальная, с теми же отступами)\n=======\n(новые строки)\n>>>>>>> REPLACE\n' +
+    'Копируй строки для SEARCH только из присланного кода (строки-заголовки «── раздел …» в код не входят). Не присылай неизменённый код. Метки @section сохраняй, новые крупные части помечай. Если для правки нужен раздел, которого нет среди присланных, ответь ТОЛЬКО строкой [[NEED:имя1,имя2]].\n' +
+    'Если пользователь просто спрашивает — ответь коротко текстом без кода. Если пришла ошибка из предпросмотра — исправь её правками.\n' +
+    (names.length ? 'Секреты проекта (значения тебе неизвестны, никогда не вписывай ключи в код): ' + names.join(', ') + '.\n' : 'Секретов в проекте пока нет.\n') + VC_SECREQ +
+    'Для запросов к внешним API с ключом используй готовую глобальную функцию secretFetch(url, { method, headers, body }) — она уже есть в окне, объявлять её не нужно. Ключ подставляй плейсхолдером {{SECRET:ИМЯ}} в url, заголовок или тело, например: secretFetch(\'https://api.example.com/v1/data?q=1\', { headers: { Authorization: \'Bearer {{SECRET:WEATHER_KEY}}\' } }).then(r => r.json()). Возвращает Promise с { ok, status, text(), json() }. Работает только https. Для запросов без ключа — обычный fetch.';
+}
+
+/* ---------- разделы кода и карта PROJECT.md ---------- */
+function vcSections(code) {
+  const lines = String(code || '').split('\n'), marks = [];
+  lines.forEach((l, i) => { const m = l.match(/(?:\/\*|<!--)\s*@section\s+([^*>]+?)\s*(?:\*\/|-->)/); if (m) marks.push({ name: m[1].trim().slice(0, 40), i }); });
+  let secs;
+  if (marks.length >= 2) {
+    secs = marks.map((m, k) => ({ name: m.name, a: m.i, b: (k + 1 < marks.length ? marks[k + 1].i : lines.length) - 1 }));
+    if (marks[0].i > 0) secs.unshift({ name: 'head', a: 0, b: marks[0].i - 1 });
+  } else secs = vcAutoSections(lines);
+  const seen = {};
+  secs = secs.filter(s => s.b >= s.a);
+  secs.forEach(s => { const n = s.name; seen[n] = (seen[n] || 0) + 1; if (seen[n] > 1) s.name = n + '-' + seen[n]; s.text = lines.slice(s.a, s.b + 1).join('\n'); });
+  return secs;
+}
+/* старый код без меток: режем по <style>/<script>/разметке и крупным блокам */
+function vcAutoSections(lines) {
+  const out = []; let cur = null, mode = 'html', n = { css: 0, html: 0 };
+  const start = (name, i) => { if (cur) cur.b = i - 1; cur = { name, a: i }; out.push(cur); };
+  start('head', 0);
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim(), len = i - cur.a;
+    if (/^<style\b/i.test(t)) { start('css-' + (++n.css), i); mode = 'css'; continue; }
+    if (/^<\/style>/i.test(t)) { mode = 'html'; if (i + 1 < lines.length) start('html-' + (++n.html), i + 1); continue; }
+    if (/^<script\b/i.test(t) && !/<\/script>/i.test(t)) { start('js-start', i); mode = 'js'; continue; }
+    if (/^<\/script>/i.test(t)) { mode = 'html'; if (i + 1 < lines.length) start('html-' + (++n.html), i + 1); continue; }
+    if (mode === 'css' && len >= 24 && /^[^\s{}@][^{]*\{\s*$|^[.#a-z][^{]*\{/i.test(t) && !/^\s{6}/.test(lines[i])) { start('css-' + (++n.css), i); continue; }
+    if (mode === 'js' && len >= 10) { const f = lines[i].match(/^\s{0,4}(?:async\s+)?function\s+([\w$]+)|^\s{0,4}(?:const|let|var)\s+([\w$]+)\s*=\s*(?:\(|function|async)/); if (f) { start('js-' + (f[1] || f[2]), i); continue; } }
+    if (mode === 'html' && len >= 20 && /^<(section|header|main|footer|nav|div)\b/i.test(t)) { start('html-' + (++n.html), i); continue; }
+  }
+  if (cur) cur.b = lines.length - 1;
+  return out;
+}
+function vcSecSum(t) {
+  const f = (t.match(/function\s+([\w$]+)/g) || []).map(x => x.replace(/function\s+/, '') + '()');
+  const ids = (t.match(/id="([\w-]+)"/g) || []).map(x => '#' + x.slice(4, -1));
+  const sel = (t.match(/^\s*([.#][\w-][^{,]{0,24})\s*[{,]/gm) || []).map(x => x.replace(/[{,]\s*$/, '').trim());
+  return f.concat(ids, sel).filter((x, i, a) => a.indexOf(x) === i).slice(0, 8).join(', ').slice(0, 160) || (t.trim().split('\n')[0] || '').slice(0, 80);
+}
+function vcMd(p, code, n) {
+  const secs = vcSections(code), L = String(code || '').split('\n').length;
+  const title = (String(code).match(/<title>([^<]{1,80})<\/title>/i) || [])[1];
+  return '# ' + (p.name || 'Проект') + (title && title !== p.name ? ' («' + title.trim() + '»)' : '') + '\n' +
+    'Файл index.html · ' + L + ' строк · версия ' + (n || '?') + '\n## Разделы\n' +
+    secs.map(s => '- ' + s.name + ' (строки ' + (s.a + 1) + '–' + (s.b + 1) + '): ' + vcSecSum(s.text)).join('\n') + '\n';
+}
+function vcMdOf(p, v) { if (!v) return ''; if (!p.md || p.mdN !== v.n) { p.md = vcMd(p, v.code, v.n); p.mdN = v.n; } return p.md; }
+
+/* ---------- какие разделы нужны для правки (локальная эвристика, без запросов к модели) ---------- */
+var VC_SYN = [
+  [/^кноп|^клавиш/, 'button btn key'], [/^цвет|^окрас|^покрас/, 'color background fill'], [/^фон/, 'background body bg'],
+  [/^красн|^син|^зел[её]н|^ж[её]лт|^оранж|^фиолет|^ч[её]рн|^бел|^сер|^голуб|^розов|^коричн/, 'color background'],
+  [/^шрифт|^текст|^надпис|^буков/, 'font text color'], [/^размер|^больш|^меньш|^крупн|^мелк|^шир|^высот/, 'size width height font-size padding'],
+  [/^тем[аунеыо]?$|^т[её]мн|^светл|^ноч/, 'theme dark light prefers-color-scheme'], [/^истори/, 'history'], [/^звук|^громк/, 'sound audio'],
+  [/^вибр/, 'vibrate'], [/^анимац|^плавн/, 'animation transition keyframes'], [/^экран|^диспле|^табло/, 'display screen'],
+  [/^сохран|^запомин|^памят/, 'localstorage save memory'], [/^ошиб|^баг/, 'error catch'], [/^заголов|^назван/, 'title h1 header'],
+  [/^меню/, 'menu nav'], [/^иконк|^значок/, 'icon svg'], [/^кругл|^округл|^углы/, 'border-radius'], [/^рамк|^границ/, 'border'],
+  [/^тен/, 'shadow'], [/^отступ|^промеж|^рассто/, 'margin padding gap'], [/^счит|^сч[её]т|^посчит|^вычисл|^расч[её]т|^результ|^равно/, 'calc compute evaluate result equals'],
+  [/^проц/, 'percent %'], [/^удал|^стер|^очист|^сброс/, 'clear delete reset backspace'], [/^скобк/, 'paren bracket'], [/^корен|^степен|^синус|^косинус|^логариф/, 'sqrt pow sin cos log math'],
+  [/^сетк|^ряд|^столб|^располож/, 'grid flex columns rows layout'], [/^ввод|^поле/, 'input field'], [/^список/, 'list ul li'], [/^кнопк/, 'button']
+];
+var VC_STOP = /^(сделай|сделать|измени|изменить|поменяй|поменять|добавь|добавить|пожалуйста|чтобы|нужно|надо|хочу|можно|давай|плиз|все|всё|его|её|это|этот|эту|там|так|как|был|была|были|будет|когда|только|ещё|еще|очень|более|менее|the|and|for|with|make|please)$/;
+function vcTerms(req) {
+  const words = String(req || '').toLowerCase().match(/[a-zа-яё0-9#_-]{2,}/g) || [], terms = new Set();
+  words.forEach(w => {
+    if (VC_STOP.test(w)) return;
+    if (/^[a-z#_][a-z0-9_-]{2,}$/.test(w)) terms.add(w);
+    else if (w.length >= 4) terms.add(w.slice(0, Math.min(6, w.length - 1)));
+    VC_SYN.forEach(s => { if (s[0].test(w)) s[1].split(' ').forEach(x => terms.add(x)); });
+  });
+  return Array.from(terms);
+}
+function vcPick(secs, req, maxLines) {
+  maxLines = maxLines || VC_PICK_LINES;
+  const terms = vcTerms(req); if (!terms.length) return null;
+  const sc = secs.map((s, k) => {
+    const low = s.text.toLowerCase(), nm = s.name.toLowerCase(); let v = 0;
+    terms.forEach(t => { let c = 0, i = -1; while (c < 6 && (i = low.indexOf(t, i + 1)) >= 0) c++; v += c * (t.length >= 5 ? 2 : 1); if (nm.indexOf(t) >= 0) v += 6; });
+    return { k, v, n: s.b - s.a + 1 };
+  }).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  if (!sc.length) return null;
+  const pick = []; let tot = 0;
+  for (const x of sc) { if (pick.length && (tot + x.n > maxLines || x.v < sc[0].v * 0.25)) continue; pick.push(x.k); tot += x.n; if (pick.length >= 5) break; }
+  return pick.sort((a, b) => a - b).map(k => secs[k]);
+}
+/* разделы, где объявлены CSS-переменные var(--x), которыми пользуются выбранные фрагменты (цвета обычно в :root) */
+function vcVarDefs(secs, list) {
+  const names = new Set(); list.forEach(s => (s.text.match(/var\(\s*--[\w-]+/g) || []).forEach(x => names.add(x.replace(/^var\(\s*/, ''))));
+  if (!names.size) return list;
+  let add = 0; const out = list.slice();
+  secs.forEach(s => { if (out.indexOf(s) >= 0 || add > 60) return; const n = s.b - s.a + 1; if (n <= 60 && Array.from(names).some(v => new RegExp(v.replace(/[-]/g, '\\-') + '\\s*:').test(s.text))) { out.push(s); add += n; } });
+  return out.sort((a, b) => a.a - b.a);
+}
+function vcSecBlock(list) { return list.map(s => '── раздел «' + s.name + '» (строки ' + (s.a + 1) + '–' + (s.b + 1) + ') ──\n' + s.text).join('\n'); }
+
+/* ---------- контекст запроса ---------- */
+function vcCtxFor(p, v, req, mode, need) {
+  if (!v) return { text: '[РЕЖИМ: ПОЛНЫЙ ФАЙЛ]\nПроект пока пустой — напиши приложение с нуля.\n\n', full: true, lines: 0 };
+  const L = v.code.split('\n').length;
+  if (mode === 'full') return { text: '[РЕЖИМ: ПОЛНЫЙ ФАЙЛ]\n' + (need === 'retry' ? 'Предыдущие правки не применились к коду — пришли файл ЦЕЛИКОМ с нужными изменениями.\n' : '') + 'Текущий код (версия ' + v.n + '):\n```html\n' + v.code + '\n```\n\n', full: true, lines: L };
+  const md = vcMdOf(p, v);
+  let list = null;
+  if (L > VC_FULL_LINES) {
+    const secs = vcSections(v.code);
+    if (Array.isArray(need) && need.length) {
+      const want = need.map(x => x.toLowerCase());
+      list = secs.filter(s => want.some(w => s.name.toLowerCase() === w || s.name.toLowerCase().indexOf(w) >= 0));
+      const prev = vcPick(secs, req) || []; prev.forEach(s => { if (list.indexOf(s) < 0) list.push(s); });
+      list.sort((a, b) => a.a - b.a);
+      if (!list.length || list.length === secs.length) list = null;
+    } else list = vcPick(secs, req);
+    if (list) list = vcVarDefs(secs, list);
+  }
+  if (!list) return { text: '[РЕЖИМ: ПРАВКИ]\nКарта проекта (PROJECT.md):\n' + md + '\nТекущий код целиком (версия ' + v.n + '):\n```html\n' + v.code + '\n```\n\n', full: true, lines: L };
+  const n = list.reduce((a, s) => a + s.b - s.a + 1, 0);
+  return { text: '[РЕЖИМ: ПРАВКИ]\nКарта проекта (PROJECT.md):\n' + md + '\nФрагменты текущего кода (версия ' + v.n + ', ' + n + ' из ' + L + ' строк; остальные разделы — см. карту, при необходимости [[NEED:имя]]):\n```html\n' + vcSecBlock(list) + '\n```\n\n', full: false, lines: n, secs: list.map(s => s.name) };
+}
+/* (f) сводка старых ходов — локально, без лишнего запроса к модели */
+function vcOneLine(s, n) { s = String(s || '').replace(/```[\s\S]*?(```|$)/g, ' [код] ').replace(/\[\[VCV:(\d+)\]\]/g, ' [версия $1] ').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function vcSummary(older) {
+  if (!older.length) return '';
+  const rows = older.filter(m => m.role === 'user' || m.role === 'assistant').slice(-24).map(m => (m.role === 'user' ? '- Просили: ' + vcOneLine(m.content, 140) : '  ответ: ' + vcOneLine(m.content, 90)));
+  return 'Краткая сводка более ранних ходов проекта:\n' + rows.join('\n') + '\n\n';
+}
+function vcHistText(m) {
+  if (m.role === 'user') return (m.content || '') + (m.atts && m.atts.length ? '\n[Вложения: ' + m.atts.map(a => a.name).join(', ') + ']' : '');
+  return String(m.content || '').replace(/```[\s\S]*?(```|$)/g, '[код]').replace(/\[\[VCV:(\d+)\]\]/g, '[версия $1 сохранена — актуальный код в последнем сообщении]').trim() || '[версия кода]';
+}
+
+/* ---------- правки SEARCH/REPLACE ---------- */
+function vcParseEdits(raw) {
+  const re = /^<{5,9}[ \t]*SEARCH[^\n]*\n([\s\S]*?)^={5,9}[ \t]*\n([\s\S]*?)^>{5,9}[ \t]*REPLACE[^\n]*$/gm, out = []; let m;
+  while ((m = re.exec(raw))) out.push({ s: m[1].replace(/\n$/, ''), r: m[2].replace(/\n$/, '') });
+  return out;
+}
+function vcFuzzy(code, s) {
+  const lines = code.split('\n'), want = s.split('\n').map(x => x.trim());
+  while (want.length && !want[want.length - 1]) want.pop(); while (want.length && !want[0]) want.shift();
+  if (!want.length) return null;
+  const offs = []; let o = 0; lines.forEach(l => { offs.push(o); o += l.length + 1; });
+  for (let i = 0; i + want.length <= lines.length; i++) {
+    let ok = true; for (let j = 0; j < want.length; j++) if (lines[i + j].trim() !== want[j]) { ok = false; break; }
+    if (ok) { const e = i + want.length - 1; return [offs[i], offs[e] + lines[e].length]; }
+  }
+  return null;
+}
+function vcApplyEdits(code, blocks) {
+  let c = code; const fails = [];
+  blocks.forEach(b => {
+    if (!b.s.trim()) { fails.push(b); return; }
+    const i = c.indexOf(b.s);
+    if (i >= 0) { c = c.slice(0, i) + b.r + c.slice(i + b.s.length); return; }
+    const f = vcFuzzy(c, b.s);
+    if (f) { c = c.slice(0, f[0]) + b.r + c.slice(f[1]); return; }
+    fails.push(b);
+  });
+  return { code: c, fails };
+}
+/* что показывать в пузыре, пока идёт ответ: только текст и «пишется код», без сырых правок */
+function vcDisp(raw) {
+  raw = String(raw || '').replace(/\[\[NEED:[^\]]*\]?\]?/g, '');
+  const i1 = raw.search(/```edit|^<{5,9}[ \t]*SEARCH/m);
+  if (i1 < 0) return raw;
+  const pre = raw.slice(0, i1), body = raw.slice(i1), parts = [];
+  const re = /^={5,9}[ \t]*\n([\s\S]*?)(?=^>{5,9}[ \t]*REPLACE|$(?![\s\S]))/gm; let m;
+  while ((m = re.exec(body))) { parts.push(m[1]); if (m[0].length === 0) re.lastIndex++; }
+  return pre + '```html\n' + parts.join('\n');
+}
+function vcEditSummary(raw) {
+  let t = String(raw || '').split(/```edit|^<{5,9}[ \t]*SEARCH/m)[0];
+  t = t.replace(/```[\s\S]*$/, '').replace(/\[\[NEED:[^\]]*\]\]/g, '').trim();
+  return t;
+}
+/* (b) нужно ли продолжение */
+function vcNeedsMore(raw, res, mode) {
+  if (res && res.finish === 'length') return true;
+  const s = String(raw || '');
+  const nO = (s.match(/^<{5,9}[ \t]*SEARCH/gm) || []).length, nC = (s.match(/^>{5,9}[ \t]*REPLACE/gm) || []).length;
+  if (nO > nC) return true;
+  const fences = (s.match(/```/g) || []).length;
+  if (fences % 2 === 1 && /```(html|edit)/i.test(s)) return true;
+  if (/<!doctype html|<html[\s>]/i.test(s) && !/<\/html>/i.test(s)) return true;
+  return false;
+}
+/* склейка частей: убираем повтор на стыке и повторно открытый блок кода */
+function vcJoin(base, add) {
+  let a = String(add || '');
+  const openFence = ((base.match(/```/g) || []).length % 2) === 1;
+  if (openFence) a = a.replace(/^\s*```[a-z]*[ \t]*\n/i, '');
+  const max = Math.min(1500, a.length, base.length);
+  for (let k = max; k >= 12; k--) if (base.endsWith(a.slice(0, k))) return base + a.slice(k);
+  // модель могла повторить последнюю строку целиком с другим началом — ищем последнюю строку base в начале a
+  const lastLine = base.slice(base.lastIndexOf('\n') + 1);
+  if (lastLine.trim().length >= 8) { const j = a.indexOf(lastLine.trim()); if (j >= 0 && j < 200) return base + a.slice(j + lastLine.trim().length); }
+  return base + a;
+}
+function vcRub(svc, id, usage, tin, tout) {
+  const real = !!(usage && usage.prompt_tokens != null);
+  const i = real ? usage.prompt_tokens : tin, o = real && usage.completion_tokens != null ? usage.completion_tokens : tout;
+  let rub = costRub(svc, id, real ? usage : null, i, o);
+  const cached = real && ((usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens) || usage.cache_read_input_tokens || 0);
+  const mm = modelList(svc).find(x => x.id === id);
+  if (rub != null && cached > 0 && mm && mm.cr != null && mm.pin != null) rub -= (mm.pin - mm.cr) * Math.min(cached, i) / 1e6 * S.rate * (1 + (MARKUP.chat || 0));
+  return { rub, tin: i, tout: o, real };
+}
+
+/* ---------- (g) оценка следующей правки ---------- */
+function vcEstNext(p, req) {
+  const svc = S.service, m = vcModel(); if (!m || !p) return null;
+  const pr = priceOf(svc, m.id); if (!pr) return null;
+  const v = vcVer(p), sysT = est(vcSys([])) + 250;
+  const hist = (p.messages || []).filter(x => x.role === 'user' || x.role === 'assistant').slice(-VC_HIST_MSGS);
+  const histT = hist.reduce((a, x) => a + est(vcHistText(x)), 0) + 150;
+  let tin, tout;
+  if (!v) { tin = sysT + est(req || '') + 100; tout = 5000; }
+  else {
+    const c = vcCtxFor(p, v, req || '', VC_REWRITE.test(req || '') ? 'full' : 'edit');
+    tin = sysT + histT + est(c.text) + est(req || '');
+    tout = c.full && /ПОЛНЫЙ/.test(c.text) ? est(v.code) + 150 : 650;
+  }
+  return { rub: costUsd(pr.pin, pr.pout, tin, tout) * S.rate * (1 + (MARKUP.chat || 0)), tin, tout, edit: !!v };
+}
+function vcUpd() {
+  const b = $('#vcSend'), ta = $('#vcInp'); if (!b || !ta) return;
+  const busy = !!(VC.gen && VC.cur && VC.gen.pid === VC.cur.id);
+  const has = !!(ta.value.trim() || VC.att.some(a => a.status === 'ok'));
+  b.innerHTML = busy ? ICON.stop : ICON.send; b.classList.toggle('stop', busy);
+  b.setAttribute('aria-label', busy ? 'Остановить' : 'Отправить');
+  if (busy) { b.classList.remove('off'); b.disabled = false; } else { b.classList.toggle('off', !has); b.disabled = !has; }
+  const cx = $('#vcCtx'); if (!cx) return;
+  const p = VC.cur, v = p && vcVer(p), e = p ? vcEstNext(p, ta.value) : null;
+  let hint = '';
+  if (e && e.edit && e.rub > 2 && ta.value.trim().length > 0 && ta.value.trim().length < 140 && !VC_REWRITE.test(ta.value)) {
+    const cur = vcModel(), list = vcModels(), cheap = list.find(x => x.id !== (cur && cur.id) && x.base > 0 && vcTier(x)[2] !== 'low' && x.base <= (list.find(y => y.id === (cur && cur.id)) || {}).base / 2);
+    if (cheap) { const pr = cheap.p, r = costUsd(pr.pin, pr.pout, e.tin, e.tout) * S.rate * (1 + (MARKUP.chat || 0)); hint = '<span class="vccheap" role="button" tabindex="0" data-cheap="' + esc(cheap.id) + '" title="Мелкую правку можно сделать дешевле — нажмите, чтобы переключить модель">' + esc(cheap.name) + ' ≈ ' + fmtRub(r) + ' ₽</span>'; }
+  }
+  cx.innerHTML = '<span>' + (e ? (e.edit ? 'след. правка' : 'первая версия') + ' ≈ ' + fmtRub(e.rub) + ' ₽' : '') + '</span>' + (hint ? '<span class="vccheapw">дешевле: ' + hint + '</span>' : '<span>' + (v ? 'Версия ' + v.n : 'Кода пока нет') + '</span>');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.vccheap'); if (!b) return;
+  VC.model = b.dataset.cheap; vcMeta(); try { vcModelChip(); } catch (x) { } vcUpd(); toast('Модель: «' + vcModel().name + '»');
+});
+document.addEventListener('input', e => { if (e.target && e.target.id === 'vcInp') vcUpd(); });
+
+/* ---------- генерация ---------- */
+async function vcGenerate(p, msg, atts) {
+  const svc = S.service, m = vcModel(), usedModel = cleanId(m.id);
+  const g = VC.gen = { pid: p.id, ctrl: new AbortController(), text: '', raw: '', model: m.name, status: '', t0: Date.now(), tf: 0 }; genStart('vc', g, { pid: p.id, msgId: msg.id, model: m.name });
+  vcRenderMsgs();
+  let err = null, vctx = null, tinEst = 0, cost = { rub: 0, any: false, real: true, rounds: 0 }, result = null;
+  const signal = g.ctrl.signal, v = vcVer(p), maxTok = vcMaxOut(svc, usedModel);
+  const req = msg.content || '';
+  let mode = !v || VC_REWRITE.test(req) ? 'full' : 'edit';
+  try {
+    const names = (await SEC.list(p.id).catch(() => [])).map(s => s.name);
+    const sysText = vcSys(names);
+    const sysMsg = vcCacheOk(svc, usedModel) ? { role: 'system', content: [{ type: 'text', text: sysText, cache_control: { type: 'ephemeral' } }] } : { role: 'system', content: sysText };
+    const idx = p.messages.indexOf(msg), all = p.messages.slice(0, idx < 0 ? p.messages.length : idx).filter(x => x.role === 'user' || x.role === 'assistant');
+    const hist = all.slice(-VC_HIST_MSGS); while (hist.length && hist[0].role !== 'user') hist.shift();
+    const older = all.slice(0, all.length - hist.length);
+    const histMsgs = [];
+    for (const h of hist) histMsgs.push({ role: h.role, content: await SEC.scrub(p.id, vcHistText(h)) });
+    const summary = await SEC.scrub(p.id, vcSummary(older));
+    let attText = '', budget = VC_ATT_BUDGET, imgs = [], vid = null;
+    for (const a of atts) {
+      if (a.note) attText += '\n' + a.note;
+      if (a.text) { let t = a.text; if (t.length > budget) { t = t.slice(0, Math.max(0, budget)) + '\n[…вложение обрезано: лимит контекста]'; a.sent = (a.sent || '') + ' · обрезано'; } budget -= t.length; attText += '\n\n' + t; }
+      if (a.kind === 'video') vid = a; else (a.imgs || []).forEach(u => imgs.push(u));
+    }
+    if (imgs.length > MAX_IMGS) imgs = Array.from({ length: MAX_IMGS }, (_, i) => imgs[Math.floor(i * imgs.length / MAX_IMGS)]);
+    const vis = hasVision(usedModel) !== false;
+    const mo = { id: msg.id, role: 'user', content: '' };
+    if (vid) { videoMem.set(msg.id, { file: vid.file, name: vid.name, type: vid.type || '', size: vid.size, dur: vid.dur || 0, times: vid.times || [], frames: (vid.imgs || []).slice(), wav: vid.wav || null, why: vid.audioWhy || '' }); mo.vid = { name: vid.name }; imgs = imgs.concat(vid.imgs || []); }
+    liveImgs.set(msg.id, vis ? imgs : []);
+    if (vid && vis) { g.status = g.st = 'готовлю видео…'; vcLiveUpd(); vctx = await prepVideo([mo], usedModel, svc, signal); g.status = g.st = ''; }
+    const sbReady = async () => { if (vctx && (vctx.mode === 'tr' || vctx.mode === 'fr') && (vctx.v.frames || []).length) { try { await setSb(vctx, 0); } catch (e) { vctx.sb = null; } } };
+    await sbReady();
+    let ctx = null;
+    const setCtx = async need => { ctx = vcCtxFor(p, v, req, mode, need); mo.content = await SEC.scrub(p.id, summary + ctx.text + 'Запрос пользователя: ' + (req || '(см. вложения)') + attText); };
+    const build = () => [sysMsg].concat(histMsgs, [{ role: 'user', content: contentFor(mo, vis, vctx, mo.id) }]);
+    const whole = () => vctx && (vctx.mode === 'video' || vctx.mode === 'av');
+    /* один запрос + тихие продолжения; стоимость всех частей складывается */
+    const ask = async first => {
+      let payload = build(); tinEst = payload.reduce((a, x) => a + msgTok(x.content), 0);
+      g.raw = ''; g.text = '';
+      const onDelta = t => { if (t && !g.tf) g.tf = Date.now(); g.last = Date.now(); g.raw += t; g.text = vcDisp(g.raw); if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; vcLiveUpd(); }); };
+      const opts = { maxTokens: maxTok };
+      const runOnce = () => whole() && vctx.via === 'gemini' ? streamGemini(svc, usedModel, payload, signal, onDelta) : streamChat(svc, usedModel, payload, signal, onDelta, opts);
+      let res = null;
+      try { res = await runOnce(); }
+      catch (e1) {
+        if (!signal.aborted && !g.raw && sysMsg.content !== sysText && /HTTP 400|400/.test(String(e1 && (e1.status || e1.message)))) { VC.noCache = true; sysMsg.content = sysText; payload = build(); res = await runOnce(); }
+        else {
+          if (!first || signal.aborted || g.raw || !vctx) throw e1;
+          if (whole()) { toast('Сервис не принял видео целиком — отправляю кадры + расшифровку речи', 5000); g.status = 'расшифровываю речь…'; vcLiveUpd(); await toTranscript(vctx, svc, signal); await sbReady(); g.status = ''; payload = build(); res = await streamChat(svc, usedModel, payload, signal, onDelta, opts); }
+          else if (vctx.sb) { let last = e1; for (let lv = (vctx.level || 0) + 1; lv <= 3 && !res; lv++) { await setSb(vctx, lv); payload = build(); try { res = await streamChat(svc, usedModel, payload, signal, onDelta, opts); } catch (e2) { last = e2; if (signal.aborted || g.raw) throw e2; } } if (!res) throw last; }
+          else throw e1;
+        }
+      }
+      const add = r => { const c = vcRub(svc, usedModel, r && r.usage, tinEst, est(g.raw)); if (c.rub != null) { cost.rub += c.rub; cost.any = true; } if (!c.real) cost.real = false; cost.rounds++; };
+      add(res);
+      let n = 0;
+      while (n < VC_MAX_CONT && !signal.aborted && vcNeedsMore(g.raw, res, mode)) {
+        n++; const base = g.raw; let buf = '';
+        const cp = payload.concat([{ role: 'assistant', content: base }, { role: 'user', content: VC_CONT }]);
+        const od = t => { if (t && !g.tf) g.tf = Date.now(); g.last = Date.now(); buf += t; if (buf.length >= 240) { g.raw = vcJoin(base, buf); g.text = vcDisp(g.raw); } if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; vcLiveUpd(); }); };
+        const tin2 = cp.reduce((a, x) => a + msgTok(x.content), 0);
+        res = await streamChat(svc, usedModel, cp, signal, od, opts);
+        g.raw = vcJoin(base, buf); g.text = vcDisp(g.raw);
+        const c = vcRub(svc, usedModel, res && res.usage, tin2, est(buf)); if (c.rub != null) { cost.rub += c.rub; cost.any = true; } if (!c.real) cost.real = false; cost.rounds++;
+      }
+      return { raw: g.raw, res, cont: n };
+    };
+    await setCtx();
+    let r = await ask(true);
+    if (mode === 'edit' && !signal.aborted) {
+      const need = r.raw.match(/\[\[NEED:([^\]]{1,300})\]\]/);
+      if (need && !vcParseEdits(r.raw).length && !vcExtract(r.raw)) {
+        g.st = 'смотрю нужные разделы…'; await setCtx(need[1].split(/[,;]\s*/).map(x => x.trim()).filter(Boolean)); g.st = '';
+        r = await ask(false);
+      }
+      const blocks = vcParseEdits(r.raw);
+      if (blocks.length) {
+        const ap = vcApplyEdits(v.code, blocks);
+        if (!ap.fails.length && ap.code !== v.code) result = { kind: 'edit', code: ap.code, summary: vcEditSummary(r.raw), n: blocks.length };
+        else if (!signal.aborted) {
+          mode = 'full'; g.st = 'переписываю файл целиком…'; await setCtx('retry'); g.st = '';
+          r = await ask(false);
+        }
+      }
+    }
+    if (!result) result = { kind: 'raw', raw: r.raw };
+    if (vctx) { const s = vctx.mode === 'video' ? 'видео целиком со звуком' : vctx.mode === 'av' ? 'кадры + вся звуковая дорожка' : vctx.sent || (vctx.mode === 'tr' ? 'кадры + расшифровка речи' : 'кадры без звука'); const ua = msg.atts.find(a => a.kind === 'video'); if (ua) ua.sent = s; }
+    atts.forEach(a => { const ua = msg.atts.find(x => x.name === a.name && x.kind === a.kind); if (ua && a.kind !== 'video' && a.sent) ua.sent = a.sent; });
+    if (!vis && atts.some(a => a.imgs && a.imgs.length)) msg.atts.forEach(a => { if (a.kind === 'image' || a.kind === 'video' || a.kind === 'zip') a.sent = (a.sent || '') + ' · без картинок (модель без зрения)'; });
+  } catch (e) { err = e; }
+  liveImgs.delete(msg.id); videoMem.delete(msg.id);
+  if (g.raf) cancelAnimationFrame(g.raf);
+  const raw = g.raw, aborted = signal.aborted, tk = genTimes(g), intr = genIntr(g, err); VC.gen = null; genEnd(g);
+  const rub = cost.any ? cost.rub : null, real = cost.real && cost.any;
+  const meta = (rub != null ? '≈ ' + fmtRub(rub) + ' ₽' + (real ? '' : ' (оценка)') + ' · ' : '') + m.name + (aborted ? ' · остановлено' : '');
+  if (rub) { addSpent(rub); save(); if (typeof renderBalance === 'function') try { renderBalance(); } catch (e) { } }
+  const pushVer = async (code, reqLabel) => {
+    code = await SEC.scrub(p.id, code);
+    const nn = (p.versions.length ? p.versions[p.versions.length - 1].n : 0) + 1;
+    p.versions.push({ n: nn, ts: Date.now(), code, req: reqLabel, model: usedModel }); p.cur = nn;
+    p.md = vcMd(p, code, nn); p.mdN = nn;
+    return nn;
+  };
+  const reqLabel = (msg.content || (msg.atts[0] && msg.atts[0].name) || '').replace(/\s+/g, ' ').slice(0, 140);
+  if (!err && result && result.kind === 'edit') {
+    const nn = await pushVer(result.code, reqLabel);
+    const sum = await SEC.scrub(p.id, result.summary || ('Готово: внёс правки (' + result.n + ').'));
+    p.messages.push({ id: uid(), role: 'assistant', content: sum + '\n[[VCV:' + nn + ']]', ts: Date.now(), think: tk.think, took: tk.total, cost: rub, approx: !real, mname: m.name, diff: result.n, meta: meta + ' · правка', model: usedModel });
+    vcSave(p); if (VC.cur === p) { vcRenderMsgs(); VC.errs = []; vcTab('prev'); }
+    vcBusy(); return;
+  }
+  if (intr && !vcExtract(raw)) {
+    p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: intrText(intr), partial: raw.trim() ? await SEC.scrub(p.id, raw) : '', ts: Date.now() });
+    vcSave(p); if (VC.cur === p) vcRenderMsgs(); vcBusy(); return;
+  }
+  if (raw.trim() && (!err || aborted)) {
+    const ex = !aborted ? vcExtract(raw) : null; let content = raw;
+    if (ex) {
+      const nn = await pushVer(ex.code, reqLabel);
+      content = raw.slice(0, ex.start) + '\n[[VCV:' + nn + ']]\n' + raw.slice(ex.end);
+    } else if (/```(html|edit)|^<{5,9}[ \t]*SEARCH/im.test(raw)) {
+      const pre = vcEditSummary(raw);
+      if (aborted) content = (pre ? pre + '\n\n' : '') + 'Остановлено — код этой правки не сохранён, текущая версия не изменилась.';
+      else { p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: 'Модель не смогла дописать код целиком (частей: ' + cost.rounds + '). Нажмите «Повторить» или выберите модель с большим лимитом ответа.', partial: '', ts: Date.now() }); vcSave(p); if (VC.cur === p) vcRenderMsgs(); vcBusy(); return; }
+    }
+    content = content.replace(/\[\[NEED:[^\]]*\]\]/g, '').trim();
+    p.messages.push({ id: uid(), role: 'assistant', content: content, ts: Date.now(), think: tk.think, took: tk.total, cost: rub, approx: !real, mname: m.name, stopped: aborted && !intr ? true : undefined, meta: meta, model: usedModel });
+    vcSave(p);
+    if (VC.cur === p) { vcRenderMsgs(); if (ex) { VC.errs = []; vcTab('prev'); } }
+  } else if (err && !aborted) {
+    const info = errInfo(err);
+    p.messages.push({ id: uid(), role: 'error', content: await SEC.scrub(p.id, info.text || 'Ошибка'), ts: Date.now() });
+    vcSave(p); if (VC.cur === p) vcRenderMsgs();
+  } else {
+    if (!aborted) { p.messages.push({ id: uid(), role: 'error', content: 'Модель вернула пустой ответ. Нажмите «Повторить» или выберите другую модель.', ts: Date.now() }); vcSave(p); }
+    if (VC.cur === p) vcRenderMsgs();
+  }
+  vcBusy();
+}
 </script>
 </body>
 </html>

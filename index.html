@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob: https://mixmedia.tech; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src blob: https://cdn.jsdelivr.net https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Чат с ИИ</title>
-<!-- chat-preview-ver: 0.6.4 -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIxNiAxNiA3NiA3NiI+CjxyZWN0IHg9IjE2IiB5PSIxNiIgd2lkdGg9Ijc2IiBoZWlnaHQ9Ijc2IiByeD0iMTciIGZpbGw9IiM2NEM4RkMiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYgNTMpIHNjYWxlKDAuOSkgdHJhbnNsYXRlKC01NiAtNTMpIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMS45LDEuOSkiPjxwYXRoIGQ9Ik00MCw3MCBDMzUsNjUgMzMuNSw1OCAzMy41LDUxIEMzMy41LDM3LjUgNDQuNSwyOC41IDU3LjUsMjguNSBDNzEsMjguNSA4MSwzOCA4MSw1MSBDODEsNjMuNSA3MSw3Mi41IDU4LDcyLjUgQzUyLjUsNzIuNSA0OC41LDcxLjUgNDQuNSw3My41IEM0MS41LDc1LjIgMzguNSw3Ny4yIDM0LjUsNzcuNSBDMzYuOCw3NS41IDM5LDczIDQwLDcwIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI0LjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+CjxwYXRoIGQ9Ik00MCw3MCBDMzUsNjUgMzMuNSw1OCAzMy41LDUxIEMzMy41LDM3LjUgNDQuNSwyOC41IDU3LjUsMjguNSBDNzEsMjguNSA4MSwzOCA4MSw1MSBDODEsNjMuNSA3MSw3Mi41IDU4LDcyLjUgQzUyLjUsNzIuNSA0OC41LDcxLjUgNDQuNSw3My41IEM0MS41LDc1LjIgMzguNSw3Ny4yIDM0LjUsNzcuNSBDMzYuOCw3NS41IDM5LDczIDQwLDcwIFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI0LjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTAuNiw0Ny41IGE0LjksNC45IDAgMSwwIDkuOCwwIGE0LjksNC45IDAgMSwwIC05LjgsMCBaIE02My4xLDQ1LjUgYTQuOSw0LjkgMCAxLDAgOS44LDAgYTQuOSw0LjkgMCAxLDAgLTkuOCwwIFoiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNNTIuMTk5OTk5OTk5OTk5OTk2LDQ1LjcgYTEuNiwxLjYgMCAxLDAgMy4yLDAgYTEuNiwxLjYgMCAxLDAgLTMuMiwwIFogTTY0LjcsNDMuNyBhMS42LDEuNiAwIDEsMCAzLjIsMCBhMS42LDEuNiAwIDEsMCAtMy4yLDAgWiIgZmlsbD0iI2ZmZiIvPjwvZz48L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<!-- chat-preview-ver: 0.6.5 -->
 <!-- CSP 0.5.8: connect-src keeps https: so a confirmed custom HTTPS API host still works; official MixMedia and the two CDNs are named first. Custom HTTP is rejected in JS. -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
@@ -478,6 +480,23 @@ html.kb{--sab:0px}
 .igtips b{font-size:15px}.igtips span{font-size:13px;color:var(--muted)}
 #ovImgTips .iggo{margin:0 4px 4px;width:calc(100% - 8px);justify-content:center;text-align:center;padding:0;font-weight:700}
 #ovImgTips .iggo:active{background:var(--teal-d)}
+
+/* 0.6.5 */
+.igtier{font-size:10.5px;font-weight:700;letter-spacing:.2px;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.igtier.t1{color:#15803d;background:#e3f6e9}.igtier.t2{color:#a16207;background:#fdf3d7}.igtier.t3{color:#c2410c;background:#fde8dc}
+.igpop{font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(90deg,#3390EC,#6a5cf0);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.igtools{display:flex;gap:8px;margin-top:8px}
+.igtool{width:44px;height:40px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:var(--teal-d);display:grid;place-items:center;flex:none}
+.igtool svg{width:20px;height:20px}.igtool:active{background:var(--teal-bg)}
+.igtool.sm{width:36px;height:34px;border-radius:10px}.igtool.sm svg{width:18px;height:18px}
+#igMic.on{background:var(--red);border-color:var(--red);color:#fff;animation:pl 1.2s infinite}
+.igeacts{display:flex;gap:6px;flex:none}
+.igclear{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:14px 0 4px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--red);font-weight:600;font-size:14.5px}
+.igclear svg{width:18px;height:18px}
+.vcnt{position:absolute;left:50%;bottom:calc(18px + var(--sab));transform:translateX(-50%);z-index:3;display:none;padding:5px 12px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;font-weight:600}
+.vcnt.show{display:block}
+.vstage.inR img.zi{animation:vinR .2s ease-out}.vstage.inL img.zi{animation:vinL .2s ease-out}
+@keyframes vinR{from{transform:translateX(40%);opacity:.3}}@keyframes vinL{from{transform:translateX(-40%);opacity:.3}}
 </style>
 </head>
 <body>
@@ -526,7 +545,7 @@ html.kb{--sab:0px}
  <div class="ov top2" id="ovService"><div class="scrim" data-close="ovService"></div><div class="bsheet st" id="svcSheet"></div></div>
  <div class="ov top2" id="ovTts"><div class="scrim" data-close="ovTts"></div><div class="bsheet st" id="ttsSheet"></div></div>
  <div class="ov ovc" id="ovCode"><div class="cvbar"><span class="cvl" id="cvLabel"></span><button class="cvclose" id="cvClose"><svg viewBox="0 0 24 24"><path d="M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7"/></svg>Свернуть</button></div><pre class="cvpre" id="cvPre"><code id="cvCode"></code></pre></div>
- <div class="ov ovv" id="ovViewer"><div class="vstage" id="vStage"></div><div class="vbar"><span class="vn" id="vName"></span><button class="vbtn" id="vDl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Скачать</button><button class="vbtn" id="vClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Закрыть</button></div></div>
+ <div class="ov ovv" id="ovViewer"><div class="vstage" id="vStage"></div><div class="vcnt" id="vCnt"></div><div class="vbar"><span class="vn" id="vName"></span><button class="vbtn" id="vDl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Скачать</button><button class="vbtn" id="vClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Закрыть</button></div></div>
  <div id="toast"></div>
 </div>
 <input type="file" id="fPhoto" class="hide" accept="image/*" capture="environment">
@@ -855,7 +874,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.6.4';
+const APP_VER = '0.6.5';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -3480,7 +3499,7 @@ const vStage = $('#vStage');
 let vCur = null; // { url, name, revoke }
 function viewerReset() {
   const v = vStage.querySelector('video'); if (v) { try { v.pause(); } catch (e) { } v.removeAttribute('src'); v.load(); }
-  vStage.innerHTML = ''; vStage.className = 'vstage';
+  vStage.innerHTML = ''; vStage.className = 'vstage'; $('#ovViewer').style.background = ''; const vc = $('#vCnt'); if (vc) vc.classList.remove('show');
   if (vCur && vCur.revoke) URL.revokeObjectURL(vCur.url);
   vCur = null;
 }
@@ -3501,7 +3520,19 @@ $('#vDl').onclick = () => {
 function showImage(name, url, revoke) {
   openViewer(name, url, revoke);
   const img = document.createElement('img'); img.className = 'zi'; img.alt = ''; img.draggable = false; img.src = url;
-  vStage.appendChild(img); bindZoom(vStage, img);
+  vStage.appendChild(img); bindZoom(vStage, img, { onClose: () => closeOv('ovViewer') });
+}
+// 0.6.5: несколько картинок — листаются влево/вправо (счётчик 1/3), свайп вниз закрывает
+function showGallery(list, i) {
+  const one = dir => {
+    const g = list[i]; openViewer(g.name, g.url, false);
+    const img = document.createElement('img'); img.className = 'zi'; img.alt = ''; img.draggable = false; img.src = g.url;
+    if (dir) vStage.classList.add(dir > 0 ? 'inR' : 'inL');
+    vStage.appendChild(img);
+    bindZoom(vStage, img, { onClose: () => closeOv('ovViewer'), onSwipe: list.length > 1 ? d => { const j = i + d; if (j < 0 || j >= list.length) return false; i = j; one(d); return true; } : null });
+    const c = $('#vCnt'); c.textContent = list.length > 1 ? (i + 1) + ' / ' + list.length : ''; c.classList.toggle('show', list.length > 1);
+  };
+  one(0);
 }
 function showVideo(name, url, revoke) {
   openViewer(name, url, revoke); vStage.classList.add('vid');
@@ -3512,7 +3543,7 @@ function showDoc(name, url, revoke, html) {
   openViewer(name, url, revoke); vStage.classList.add('doc');
   vStage.innerHTML = html || '<div class="vload">Открываю…</div>'; vStage.scrollTop = 0;
 }
-function bindZoom(stage, img) {
+function bindZoom(stage, img, opt) {
   let sc = 1, x = 0, y = 0, pinch = null, pan = null, lastTap = 0, moved = false;
   const pts = new Map();
   const apply = anim => { stage.classList.toggle('anim', !!anim); img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + sc + ')'; };
@@ -3538,12 +3569,22 @@ function bindZoom(stage, img) {
       const dx = e.clientX - pan.px, dy = e.clientY - pan.py;
       if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
       if (sc > 1) { x = pan.x + dx; y = pan.y + dy; apply(false); }
+      else if (opt) {
+        if (!pan.dir && Math.abs(dx) + Math.abs(dy) > 12) pan.dir = Math.abs(dx) > Math.abs(dy) ? (opt.onSwipe ? 'h' : 'x') : (dy > 0 && opt.onClose ? 'v' : 'x');
+        pan.dx = dx; pan.dy = dy;
+        if (pan.dir === 'h') { stage.classList.remove('anim'); img.style.transform = 'translate(' + dx + 'px,0)'; }
+        else if (pan.dir === 'v') { const d = Math.max(0, dy); stage.classList.remove('anim'); img.style.transform = 'translate(0,' + d + 'px)'; stage.parentNode.style.background = 'rgba(0,0,0,' + Math.max(0.25, 1 - d / 450).toFixed(3) + ')'; }
+      }
     }
   };
   const up = e => {
     if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
     if (pts.size === 1) { startPan(); return; }
     if (pts.size === 0) {
+      const g = pan && pan.dir;
+      if (g === 'h' && Math.abs(pan.dx) > 60 && opt.onSwipe(pan.dx < 0 ? 1 : -1)) return;
+      if (g === 'v' && pan.dy > 110) { opt.onClose(); return; }
+      if (g === 'v') stage.parentNode.style.background = '';
       pinch = null; pan = null; clamp(); apply(true);
       if (!moved && e.type === 'pointerup') {
         const now = Date.now();
@@ -3705,7 +3746,7 @@ const IG_DESC = {
 const IG_AR = [['1:1', 'Квадрат'], ['2:3', 'Высокий'], ['3:2', 'Горизонт.'], ['3:4', 'Портрет'], ['4:3', 'Стандарт'], ['4:5', 'Пост'], ['5:4', 'Альбом'], ['9:16', 'Сторис'], ['16:9', 'Широкий'], ['21:9', 'Кино'], ['auto', 'Авто']];
 const IG_MAXREF = 4, IG_HIST_MAX = 30, IG_LS = 'chatai.img.v1', IG_CAT_LS = 'chatai.imgcat.v1', IG_URL_TTL = 23 * 3600e3;
 const IG_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const IG = { noBlob: new Set(), models: null, loading: false, err: '', refs: [], busy: false, cfg: {}, hist: [], urls: {}, polling: new Set(), built: false, status: '' };
+const IG = { refMem: {}, noBlob: new Set(), models: null, loading: false, err: '', refs: [], busy: false, cfg: {}, hist: [], urls: {}, polling: new Set(), built: false, status: '' };
 (function igLoad() {
   try { const o = JSON.parse(lsGet(IG_LS) || '{}'); IG.cfg = o.cfg || {}; IG.hist = Array.isArray(o.hist) ? o.hist : []; } catch (e) { }
   try { const c = JSON.parse(lsGet(IG_CAT_LS) || 'null'); if (c && Array.isArray(c.list) && c.list.length) IG.models = c.list; } catch (e) { }
@@ -3733,6 +3774,8 @@ function igNorm(list) {
       rr: isFinite(+m.priceRub) && price > 0 ? +m.priceRub / price : 0
     });
   });
+  const mn = m => { const v = Object.values(m.prices); return v.length ? Math.min.apply(null, v) : m.price; };
+  out.sort((a, b) => mn(a) - mn(b) || a.name.localeCompare(b.name));
   return out;
 }
 async function igLoadCat(force) {
@@ -3765,6 +3808,10 @@ function igFix() {
   if (!(IG.cfg.n >= 1 && IG.cfg.n <= 4)) IG.cfg.n = 1;
   if (IG.refs.length > m.refMax) { IG.refs.splice(m.refMax).forEach(r => { try { URL.revokeObjectURL(r.thumb); } catch (e) { } }); }
 }
+// 0.6.5: метка цены вместо компании (по минимальной честной цене за 1 картинку, в ₽)
+const IG_POP = { 'nano-banana-pro': 'Выбор пользователей' };
+function igTier(m) { const r = igMinUsd(m) / (1 + (MARKUP.image || 0)) * igRate(m); return r < 2.5 ? ['t1', 'Дешёвая'] : r <= 5 ? ['t2', 'Средняя цена'] : ['t3', 'Дорогая']; }
+function igBadges(m) { const t = igTier(m); return '<span class="igtier ' + t[0] + '">' + t[1] + '</span>' + (IG_POP[m.id] ? '<span class="igpop">★ ' + IG_POP[m.id] + '</span>' : ''); }
 function igPriceTxt(usd, m) { return fmtRub(usd * igRate(m)) + ' ₽'; }
 const IG_IC = {
   img: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>',
@@ -3774,7 +3821,12 @@ const IG_IC = {
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
-  ok: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+  ok: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  paste: '<svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  redo: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>'
 };
 function igBuild() {
   if (IG.built) return; IG.built = true;
@@ -3786,6 +3838,7 @@ function igBuild() {
     '<p class="ign">Загрузите фото, если нужно его изменить или использовать как пример</p>' +
     '<div class="igl"><span>Запрос <b class="igreq">*</b></span><span class="igc" id="igPCnt">0/3000</span></div>' +
     '<textarea class="igta" id="igPrompt" rows="4" maxlength="3000" placeholder="Опишите, что вы хотите создать…"></textarea>' +
+    '<div class="igtools"><button type="button" class="igtool" id="igMic" data-ig="mic" aria-label="Голосовой ввод" aria-pressed="false">' + IG_IC.mic + '</button><button type="button" class="igtool" data-ig="paste" aria-label="Вставить из буфера">' + IG_IC.paste + '</button><button type="button" class="igtool" data-ig="wipe" aria-label="Очистить запрос">' + IG_IC.trash + '</button></div>' +
     '<div id="igArWrap"><div class="igl">Соотношение сторон</div><div class="iggrid g3" id="igAr"></div></div>' +
     '<div id="igResWrap"><div class="igl">Качество</div><div class="iggrid g3" id="igRes"></div></div>' +
     '<div class="igl">Количество изображений</div><div class="iggrid g4" id="igN"></div><p class="ign">Каждое изображение считается отдельной генерацией</p>' +
@@ -3814,7 +3867,7 @@ function igUpd() {
     mb.innerHTML = '<span class="igmn">' + (IG.loading ? 'Загружаю модели…' : 'Модели не загружены') + '</span>';
     $('#igDesc').innerHTML = IG.err ? '<span class="igerr">Не удалось загрузить каталог: ' + esc(IG.err) + '</span> <button type="button" class="iglink in" data-ig="reload">Повторить</button>' : '';
   } else {
-    mb.innerHTML = '<span class="igmi">' + IG_IC.img + '</span><span class="igmn">' + esc(m.name) + (m.vendor ? '<span class="igbadge">' + esc(m.vendor) + '</span>' : '') + '</span><span class="igmp">от ' + igPriceTxt(igMinUsd(m), m) + '<small>$' + fmtUsd(igMinUsd(m)) + '</small></span><span class="igch">' + IG_IC.chev + '</span>';
+    mb.innerHTML = '<span class="igmi">' + IG_IC.img + '</span><span class="igmn">' + esc(m.name) + igBadges(m) + '</span><span class="igmp">от ' + igPriceTxt(igMinUsd(m), m) + '<small>$' + fmtUsd(igMinUsd(m)) + '</small></span><span class="igch">' + IG_IC.chev + '</span>';
     $('#igDesc').textContent = (IG_DESC[m.id] || m.vendor || '') + (m.refMax ? ' · до ' + m.refMax + ' фото' : '');
   }
   // фото
@@ -3846,6 +3899,15 @@ function igClick(e) {
   if (a === 'res') { IG.cfg.res = v; igStore(); igUpd(); return; }
   if (a === 'n') { IG.cfg.n = +v; igStore(); igUpd(); return; }
   if (a === 'clear') { igClearHist(); return; }
+  if (a === 'mic') { igDict(); return; }
+  if (a === 'paste') { igPaste(); return; }
+  if (a === 'wipe') { igWipe(); return; }
+  if (a === 'rerun' || a === 'copy') {
+    const en = IG.hist.find(x => x.id === b.dataset.e); if (!en) return;
+    if (a === 'rerun') igRerun(en);
+    else copyText(en.prompt).then(() => toast('Запрос скопирован')).catch(() => toast('Не удалось скопировать'));
+    return;
+  }
   const ent = IG.hist.find(x => x.id === b.dataset.e), it = ent && ent.items[+b.dataset.i];
   if (!it) return;
   if (a === 'view') igView(ent, it);
@@ -3943,11 +4005,28 @@ async function igGo() {
   const prompt = String(IG.cfg.prompt || '').trim();
   if (!prompt) { const h = $('#igHint'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); $('#igPrompt').focus(); return; }
   const kk = igKey(); if (kk.err) { toast(kk.err, 4000); return; }
-  const key = kk.k, n = IG.cfg.n || 1, res = m.res.length ? IG.cfg.res : null, ar = igArs(m).length ? IG.cfg.ar : null;
+  const res = m.res.length ? IG.cfg.res : null, ar = igArs(m).length ? IG.cfg.ar : null;
+  await igLaunch({ m, key: kk.k, prompt, ar, res, n: IG.cfg.n || 1, refs: IG.refs.slice() });
+}
+// 0.6.5: «Повторить» — тот же запрос, модель, соотношение, качество, количество и те же фото
+async function igRerun(ent) {
+  if (IG.busy) { toast('Подождите, идёт отправка'); return; }
+  const m = (IG.models || []).find(x => x.id === ent.model); if (!m) { toast('Этой модели сейчас нет в каталоге МиксМедиа'); return; }
+  const kk = igKey(); if (kk.err) { toast(kk.err, 4000); return; }
+  let refs = IG.refMem[ent.id] || null, urls = null;
+  if (ent.refs) {
+    if (ent.refUrls && ent.refUrls.length && Date.now() - (ent.refTs || 0) < 45 * 60e3) urls = ent.refUrls.slice();
+    else if (!refs) { toast('Фото к этой генерации уже удалены у МиксМедиа (хранятся час) — загрузите их заново', 5000); return; }
+  }
+  toast('Запускаю ещё раз');
+  await igLaunch({ m, key: kk.k, prompt: ent.prompt, ar: ent.ar, res: ent.res, n: ent.items.length || 1, refs: urls ? [] : (refs || []), urls, prev: ent.id });
+}
+async function igLaunch(o) {
+  const { m, key, prompt, ar, res, n } = o;
   IG.busy = true; IG.status = ''; igBtn();
-  let urls = [];
+  let urls = o.urls ? o.urls.slice() : [];
   try {
-    for (let i = 0; i < IG.refs.length; i++) { IG.status = 'Загружаю фото ' + (i + 1) + '/' + IG.refs.length + '…'; igBtn(); urls.push(await igUpload(IG.refs[i], key)); }
+    for (let i = 0; i < o.refs.length; i++) { IG.status = 'Загружаю фото ' + (i + 1) + '/' + o.refs.length + '…'; igBtn(); urls.push(await igUpload(o.refs[i], key)); }
   } catch (e) { IG.busy = false; igBtn(); toast('Фото не загрузилось: ' + ((e && e.message) || 'ошибка'), 5000); return; }
   const mid = urls.length && m.edit ? m.edit : m.id;
   const input = { prompt };
@@ -3955,7 +4034,8 @@ async function igGo() {
   if (res) input.resolution = res;
   if (urls.length && m.refF) input[m.refF] = urls;
   const unit = igUnitUsd(m, res);
-  const ent = { id: uid(), ts: Date.now(), model: m.id, mid, mname: m.name, prompt: prompt.slice(0, 3000), ar, res, refs: urls.length, usd: unit, rub: unit * igRate(m) * n, items: [] };
+  const ent = { id: uid(), ts: Date.now(), model: m.id, mid, mname: m.name, prompt: prompt.slice(0, 3000), ar, res, refs: urls.length, refUrls: urls, refTs: Date.now(), usd: unit, rub: unit * igRate(m) * n, items: [] };
+  if (o.refs.length) IG.refMem[ent.id] = o.refs.slice(); else if (o.urls && o.prev && IG.refMem[o.prev]) IG.refMem[ent.id] = IG.refMem[o.prev];
   for (let i = 0; i < n; i++) ent.items.push({ st: 'new', t0: Date.now() });
   IG.hist.unshift(ent); igTrim(); igStore(); igOut();
   for (let i = 0; i < n; i++) {
@@ -3974,6 +4054,39 @@ async function igGo() {
     igStore(); igOut();
   }
   IG.busy = false; IG.status = ''; igBtn();
+}
+// 0.6.5: голосовой ввод в поле «Запрос» (в APK — системная диктовка Android через прослойку, на сайте — Web Speech)
+let igRec = null;
+function igDict() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (igRec) { try { igRec.stop(); } catch (e) { } return; }
+  if (!SR) { toast('Голосовой ввод недоступен в этом браузере'); return; }
+  const ta = $('#igPrompt'), base = ta.value, mic = $('#igMic');
+  const r = igRec = new SR(); r.lang = 'ru-RU'; r.interimResults = true; r.continuous = true;
+  mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true');
+  r.onresult = e => {
+    let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+    ta.value = ((base ? base + (/\s$/.test(base) ? '' : ' ') : '') + t).slice(0, ta.maxLength > 0 ? ta.maxLength : 3000);
+    ta.dispatchEvent(new Event('input'));
+  };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Нет доступа к микрофону — разрешите его для приложения'); else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Ошибка распознавания: ' + e.error); };
+  r.onend = () => { igRec = null; const b = $('#igMic'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } };
+  try { r.start(); } catch (e) { r.onend(); toast('Не удалось включить микрофон'); }
+}
+function igPaste() {
+  const ta = $('#igPrompt');
+  if (!navigator.clipboard || !navigator.clipboard.readText) { toast('Нет доступа к буферу — зажмите поле и выберите «Вставить»'); return; }
+  navigator.clipboard.readText().then(t => {
+    if (!t) { toast('Буфер пуст'); return; }
+    const s = ta.selectionStart != null && document.activeElement === ta ? ta.selectionStart : ta.value.length, e = ta.selectionEnd != null && document.activeElement === ta ? ta.selectionEnd : ta.value.length;
+    ta.value = (ta.value.slice(0, s) + t + ta.value.slice(e)).slice(0, ta.maxLength > 0 ? ta.maxLength : 3000);
+    ta.dispatchEvent(new Event('input')); ta.focus();
+  }).catch(() => toast('Нет доступа к буферу — зажмите поле и выберите «Вставить»'));
+}
+function igWipe() {
+  const ta = $('#igPrompt'); if (!ta.value) return;
+  if (igRec) try { igRec.abort ? igRec.abort() : igRec.stop(); } catch (e) { }
+  ta.value = ''; ta.dispatchEvent(new Event('input')); toast('Запрос очищен');
 }
 function igTrim() {
   while (IG.hist.length > IG_HIST_MAX) { const old = IG.hist.pop(); (old.items || []).forEach(it => { if (it.tid) { idbDel('img:' + it.tid); if (IG.urls[it.tid]) { try { URL.revokeObjectURL(IG.urls[it.tid]); } catch (e) { } delete IG.urls[it.tid]; } } }); }
@@ -4059,13 +4172,13 @@ function igOutItem(ent, it) {
 function igOut() {
   const o = $('#igOut'); if (!o) return;
   if (!IG.hist.length) { o.innerHTML = ''; return; }
-  o.innerHTML = '<div class="igl hh"><span>История</span><button type="button" class="iglink in" data-ig="clear">Очистить</button></div>' + IG.hist.map(ent => {
+  o.innerHTML = '<div class="igl hh"><span>История</span></div>' + IG.hist.map(ent => {
     const d = new Date(ent.ts), p = x => String(x).padStart(2, '0');
     const when = p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-    return '<div class="igent" data-ent="' + ent.id + '"><div class="igeh"><span class="igep">' + esc(ent.prompt.length > 140 ? ent.prompt.slice(0, 140) + '…' : ent.prompt) + '</span><button type="button" class="iglink in" data-ig="again" data-e="' + ent.id + '" data-i="0">Повторить</button></div>' +
+    return '<div class="igent" data-ent="' + ent.id + '"><div class="igeh"><span class="igep">' + esc(ent.prompt.length > 140 ? ent.prompt.slice(0, 140) + '…' : ent.prompt) + '</span><span class="igeacts"><button type="button" class="igtool sm" data-ig="rerun" data-e="' + ent.id + '" aria-label="Повторить" title="Повторить">' + IG_IC.redo + '</button><button type="button" class="igtool sm" data-ig="copy" data-e="' + ent.id + '" aria-label="Скопировать запрос" title="Скопировать запрос">' + IG_IC.copy + '</button></span></div>' +
       '<div class="igem">' + esc(ent.mname) + (ent.res ? ' · ' + esc(ent.res) : '') + (ent.ar ? ' · ' + esc(ent.ar === 'auto' ? 'авто' : ent.ar) : '') + (ent.refs ? ' · фото: ' + ent.refs : '') + ' · ≈ ' + fmtRub(ent.rub) + ' ₽ · ' + when + '</div>' +
       '<div class="igitems n' + Math.min(ent.items.length, 2) + '">' + ent.items.map((it, i) => igItemHtml(ent, it, i)).join('') + '</div></div>';
-  }).join('');
+  }).join('') + '<button type="button" class="igclear" data-ig="clear">' + IG_IC.trash + '<span>Очистить историю</span></button>';
   // картинки из памяти телефона для старых записей
   IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'ok' && it.tid && !IG.urls[it.tid] && !(IG.tried || (IG.tried = new Set())).has(it.tid)) { IG.tried.add(it.tid); igCache(ent, it); } }));
 }
@@ -4074,11 +4187,15 @@ setInterval(() => {
   IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'run' || it.st === 'new') igOutItem(ent, it); }));
 }, 1000);
 async function igClearHist() {
-  if (!(await dialog({ title: 'Очистить историю?', text: 'Картинки пропадут со страницы. Уже сохранённые в «Загрузки» останутся.', ok: 'Очистить', danger: true }))) return;
+  if (!(await dialog({ title: 'Очистить историю?', text: 'Все картинки и запросы пропадут со страницы. Уже сохранённые в «Загрузки» останутся.', ok: 'Очистить', cancel: 'Отмена', danger: true }))) return;
   IG.hist.forEach(ent => ent.items.forEach(it => { if (it.tid && !IG.polling.has(it.tid)) { idbDel('img:' + it.tid); if (IG.urls[it.tid]) { try { URL.revokeObjectURL(IG.urls[it.tid]); } catch (e) { } delete IG.urls[it.tid]; } } }));
   IG.hist = IG.hist.filter(ent => ent.items.some(it => IG.polling.has(it.tid))); igStore(); igOut();
 }
-function igView(ent, it) { const s = igSrc(it); if (!s) return; showImage(igName(it), s, false); }
+function igView(ent, it) {
+  const list = ent.items.filter(x => x.st === 'ok' && !igPend(x) && igSrc(x)), i = list.indexOf(it);
+  if (i < 0) return;
+  showGallery(list.map(x => ({ name: igName(x), url: igSrc(x) })), i);
+}
 async function igSaveImg(ent, it) {
   toast('Сохраняю…');
   const b = await igBlob(it);
@@ -4100,7 +4217,7 @@ function igOpenModels() {
   const L = IG.models || []; if (!L.length) { igLoadCat(true); return; }
   const cur = igModel();
   $('#igModelSheet').innerHTML = '<div class="igsh"><b>Выберите модель</b><button type="button" class="ib" data-close="ovImgModel" aria-label="Закрыть">' + IG_IC.x + '</button></div>' +
-    '<div class="igml">' + L.map(m => '<button type="button" class="igmc' + (cur && cur.id === m.id ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"><span class="igmi">' + IG_IC.img + '</span><span class="igmt"><b>' + esc(m.name) + (m.vendor ? '<span class="igbadge">' + esc(m.vendor) + '</span>' : '') + '</b><small>' + esc((IG_DESC[m.id] || m.vendor) + (m.refMax ? ' · до ' + m.refMax + ' фото' : ' · без фото')) + '</small></span><span class="igmp">от ' + igPriceTxt(igMinUsd(m), m) + '<small>$' + fmtUsd(igMinUsd(m)) + '</small></span>' + (cur && cur.id === m.id ? '<span class="igok">' + IG_IC.ok + '</span>' : '') + '</button>').join('') + '</div>' +
+    '<div class="igml">' + L.map(m => '<button type="button" class="igmc' + (cur && cur.id === m.id ? ' sel' : '') + '" data-mid="' + esc(m.id) + '"><span class="igmi">' + IG_IC.img + '</span><span class="igmt"><b>' + esc(m.name) + igBadges(m) + '</b><small>' + esc((IG_DESC[m.id] || m.vendor) + (m.refMax ? ' · до ' + m.refMax + ' фото' : ' · без фото')) + '</small></span><span class="igmp">от ' + igPriceTxt(igMinUsd(m), m) + '<small>$' + fmtUsd(igMinUsd(m)) + '</small></span>' + (cur && cur.id === m.id ? '<span class="igok">' + IG_IC.ok + '</span>' : '') + '</button>').join('') + '</div>' +
     '<p class="ign c">Цены — из каталога МиксМедиа, за 1 картинку' + (MARKUP.image ? '' : ', без наценки') + '</p>';
   openOv('ovImgModel');
   requestAnimationFrame(() => { const s = $('#igModelSheet'), c = s.querySelector('.igmc.sel'); if (c) s.scrollTop = Math.max(0, c.offsetTop - s.clientHeight / 2 + c.offsetHeight / 2); });
@@ -4115,6 +4232,7 @@ function openImage() {
   IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'run' && it.tid) igPoll(ent, it); }));
 }
 $('#btnImg').onclick = () => { closeOv('ovDrawer'); openImage(); };
+onCloseOv.pnImage = () => { if (igRec) try { igRec.stop(); } catch (e) { } };
 $('#igGo').onclick = igGo;
 // продолжаем незавершённые задачи после перезапуска приложения
 setTimeout(() => { IG.hist.forEach(ent => ent.items.forEach(it => { if (it.st === 'run' && it.tid) igPoll(ent, it); else if (it.st === 'new') { it.st = 'fail'; it.err = 'Отправка прервалась'; } })); igStore(); }, 1500);

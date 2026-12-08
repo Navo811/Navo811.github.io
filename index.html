@@ -888,6 +888,20 @@ body{touch-action:manipulation}
 .vccol svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;opacity:0}
 .vccol.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px currentColor}.vccol.sel svg{opacity:1}
 .vcedsave{margin-top:16px}
+/* 0.7.9: цвет проекта — мягкие градиенты; по умолчанию строка белая, с цветом — тусклая подложка во всю ширину */
+.vcpr{background:#fff}
+.vcpr.tint{border-color:var(--tb)}
+.vcpi.grad{color:#fff}.vcpi.grad svg{stroke:#fff}
+.vcpi.ava img{image-rendering:auto}
+.vccol{border:0}
+.vccols{margin-bottom:10px}
+.vcnone{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font-weight:600;font-size:14px;color:var(--text)}
+.vcnone i{width:26px;height:26px;border-radius:50%;flex:none;background:#fff;box-shadow:inset 0 0 0 1.5px #c4ccd6;position:relative;overflow:hidden}
+.vcnone i::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#e5484d;transform:rotate(45deg)}
+.vcnone svg{width:18px;height:18px;margin-left:auto;fill:none;stroke:#3390EC;stroke-width:3;opacity:0}
+.vcnone.sel{border-color:#3390EC;box-shadow:0 0 0 1px #3390EC}.vcnone.sel svg{opacity:1}
+.vcedprev{margin:2px 0 4px}.vcedprev .vcpr{pointer-events:none}.vcedprev .vcpo{padding:8px 12px}
+.vcedprev small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -929,13 +943,13 @@ body{touch-action:manipulation}
 <div class="panel" id="pnSettings"><div class="ph"><button class="ib" data-close="pnSettings" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Настройки</h2><button class="svcbtn" id="btnSvc">Сервис</button></div><div class="pb st" id="stBody"></div></div>
  <div class="panel sheetish" id="pnPicker" style="z-index:35"><div class="agrab" aria-hidden="true"><i></i></div><div class="ph"><button class="ib" data-close="pnPicker" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pkTitle">Выбор модели</h2></div><div class="pb" id="pkBody"></div></div>
  <div class="ov top2" id="ovAttach"><div class="scrim" data-close="ovAttach"></div><div class="asheet" id="aSheet"><div class="agrab"><i></i></div><button class="aitem" data-pick="photo"><span class="aic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="atx"><b>Сделать фото</b><small>Камера телефона</small></span></button><button class="aitem" data-pick="video"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="atx"><b>Снять видео</b><small>Кадры каждые 2–3 с, без звука</small></span></button><button class="aitem" data-pick="gallery"><span class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></span><span class="atx"><b>Фото и видео из галереи</b><small>Можно выбрать несколько</small></span></button><button class="aitem" data-pick="file"><span class="aic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/></svg></span><span class="atx"><b>Файл</b><small>PDF, Word, Excel, csv, txt, код</small></span></button><button class="aitem" data-pick="paste"><span class="aic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></span><span class="atx"><b>Вставить из буфера</b><small>Текст, который ты скопировал</small></span></button></div></div>
- <div class="ov top2" id="ovAvaEd"><div class="scrim" data-close="ovAvaEd"></div><div class="bsheet avaed" id="avaEd"></div></div>
  <div class="ov top2" id="ovTopup"><div class="scrim" data-close="ovTopup"></div><div class="bsheet tp" id="topSheet"></div></div>
  <div class="ov top2" id="ovImgModel"><div class="scrim" data-close="ovImgModel"></div><div class="sheet igs" id="igModelSheet"></div></div>
  <div class="ov top2" id="ovImgRefs"><div class="scrim" data-close="ovImgRefs"></div><div class="sheet igs" id="igRefSheet"></div></div>
  <div class="ov top2" id="ovImgChar"><div class="scrim" data-close="ovImgChar"></div><div class="sheet igs" id="igCharSheet"></div></div>
  <div class="ov top2" id="ovImgHelp"><div class="scrim" data-close="ovImgHelp"></div><div class="sheet igs ighelp" id="igHelpSheet"></div></div>
  <div class="ov top2" id="ovVcEdit"><div class="scrim" data-close="ovVcEdit"></div><div class="bsheet vced" id="vcEdSheet"></div></div>
+ <div class="ov top2" id="ovAvaEd"><div class="scrim" data-close="ovAvaEd"></div><div class="bsheet avaed" id="avaEd"></div></div>
  <div class="ov top2" id="ovSheet"><div class="scrim" data-close="ovSheet"></div><div class="sheet" id="sheet"></div></div>
  <div class="ov top2" id="ovModal"><div class="scrim"></div><div class="modal" id="modal"></div></div>
  <div class="ov top2" id="ovService"><div class="scrim" data-close="ovService"></div><div class="bsheet st" id="svcSheet"></div></div>
@@ -1270,7 +1284,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.7.8';
+const APP_VER = '0.7.9';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1318,16 +1332,18 @@ function loadState() {
     S.stream = Object.assign({}, j.S && j.S.stream);
     chats = Array.isArray(j.chats) ? j.chats : []; curId = j.curId || null;
     fixOldErrors(chats);
-  } catch (e) { S = DEF(); chats = []; }
+  } catch (e) { S = DEF(); chats = []; STATE_BAD = true; try { const raw = lsGet(KEY); if (raw) setTimeout(() => idbPut('bak:corrupt', new Blob([raw], { type: 'text/plain' }), 'corrupt.json'), 0); } catch (x) { } }
   S.service = 'mixmedia'; S.fallbackOn = false; S.rate = RATE;
   chats.forEach(c => { c.messages = c.messages || []; c.messages.forEach(m => { if (!m.id) m.id = uid(); }); });
   if (!chats.length) { const c = newChatObj(); chats.push(c); curId = c.id; }
   if (!chats.find(c => c.id === curId)) curId = chats[0].id;
 }
-let quotaWarned = false;
+let quotaWarned = false, STATE_BAD = false;
+function lsWarn() { const now = Date.now(); if (now - (lsWarn.t || 0) < 30000) return; lsWarn.t = now; toast('Не удалось сохранить: память приложения заполнена. Удалите старые чаты или вложения.', 5000); }
 function save() {
   const ok = lsSet(KEY, JSON.stringify({ S, chats, curId }));
-  if (!ok && !quotaWarned) { quotaWarned = true; toast('Не удалось сохранить: память браузера заполнена или недоступна'); }
+  if (!ok) { quotaWarned = true; lsWarn(); }
+  return ok;
 }
 function newChatObj() { return { id: uid(), title: 'Новый чат', auto: true, pinned: false, created: Date.now(), updated: Date.now(), messages: [], summary: '', summaryUpto: 0 }; }
 const chat = () => chats.find(c => c.id === curId);
@@ -1612,7 +1628,7 @@ function errInfo(e) {
   return { text: 'Запрос не дошёл до сервера (' + (window.__CHATAI_NATIVE__ ? 'сеть' : 'сеть или CORS') + ').' + stepTxt + ' Проверь интернет и нажми «Повторить». Если не уйдёт — нажми «Скопировать подробности» и пришли их.', detail, action: 'settings' };
 }
 var STREAM_PULSE = { t: 0, r: 0 };
-async function readChatResponse(r, onDelta) {
+async function readChatResponse(r, onDelta, idleMs) {
   const ct = r.headers.get('content-type') || '';
   if (ct.indexOf('application/json') >= 0) {
     const j = await r.json();
@@ -1637,9 +1653,17 @@ async function readChatResponse(r, onDelta) {
     if (c && c.delta && (c.delta.reasoning_content || c.delta.reasoning)) STREAM_PULSE.r += String(c.delta.reasoning_content || c.delta.reasoning).length;
     if (t) { text += t; onDelta(t); }
   };
+  // 0.7.9: поток молчит idleMs (до первых данных — 5 минут) — обрываем, а не висим
+  let gotAny = false;
+  const readT = () => {
+    if (!idleMs) return rd.read();
+    let tm = 0;
+    return Promise.race([rd.read(), new Promise((_, rej) => { tm = setTimeout(() => { const e = new Error('Ответ перестал приходить: нет данных ' + Math.round((gotAny ? idleMs : 300000) / 1000) + ' с'); e.code = 'IDLE'; rej(e); try { rd.cancel(); } catch (x) { } }, gotAny ? idleMs : 300000); })]).finally(() => clearTimeout(tm));
+  };
   for (;;) {
-    const { done, value } = await rd.read();
+    const { done, value } = await readT();
     if (done) break;
+    gotAny = true;
     buf += dec.decode(value, { stream: true });
     let i; while ((i = buf.indexOf('\n')) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i + 1); }
   }
@@ -1686,6 +1710,7 @@ async function streamChat(svc, model, messages, signal, onDelta, opts) {
   if (wantStream) {
     const b = { model: model, messages: messages, stream: true };
     if (opts.maxTokens) b.max_tokens = opts.maxTokens;
+    if (opts.effort) b.reasoning_effort = opts.effort;   // 0.7.9: рассуждения — коротко
     b.stream_options = { include_usage: true };
     try {
       r = await tryPost(b, 'stream', 'поток');
@@ -1693,12 +1718,16 @@ async function streamChat(svc, model, messages, signal, onDelta, opts) {
         delete b.stream_options;
         r = await tryPost(b, 'stream', 'поток без stream_options');
       }
+      if (r.status === 400 && b.reasoning_effort) {
+        const et = await r.clone().text().catch(() => '');
+        if (/reasoning|effort|unknown|unrecognized|not supported|extra/i.test(et)) { delete b.reasoning_effort; r = await tryPost(b, 'stream', 'поток без reasoning_effort'); }
+      }
       if (r.status === 400 && b.max_tokens) {
         const et = await r.clone().text().catch(() => '');
         if (/max_?(completion_|output_)?tokens|max.{0,20}output|maximum.{0,30}tokens|too (large|many|big)/i.test(et)) { b.max_tokens = Math.min(b.max_tokens, 8192); r = await tryPost(b, 'stream', 'поток, max_tokens 8192'); if (r.status === 400) { delete b.max_tokens; r = await tryPost(b, 'stream', 'поток без max_tokens'); } }
       }
     } catch (e) {
-      if (signal.aborted || !netFail(e)) throw e;
+      if (signal.aborted || !netFail(e) || opts.noFallback) throw e;   // 0.7.9: вайбкодинг — без повторной отправки «запасными» способами
       r = null;
     }
   }
@@ -1717,7 +1746,7 @@ async function streamChat(svc, model, messages, signal, onDelta, opts) {
     }
   }
   if (!r.ok) throw attachMeta(new HttpError(r.status, await readErr(r)), lastReq);
-  const out = await readChatResponse(r, onDelta);
+  const out = await readChatResponse(r, onDelta, opts.idleMs || 0);
   out.via = via; out.steps = steps;
   return out;
 }
@@ -3904,8 +3933,26 @@ function idb() {
   if (!idbP) idbP = new Promise((res, rej) => { try { const rq = indexedDB.open('chatai-files', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('f'); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); } catch (e) { rej(e); } });
   return idbP;
 }
-async function idbPut(id, blob, name) { try { if (!blob || blob.size > 150 * 1048576) return; const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').put({ blob, name, type: blob.type || '' }, id); } catch (e) { } }
-async function idbGet(id) { try { const db = await idb(); return await new Promise(res => { const rq = db.transaction('f').objectStore('f').get(id); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); } catch (e) { return null; } }
+// 0.7.9: запись ждёт подтверждения транзакции и возвращает true/false; ошибки проектов не глотаются молча
+async function idbPut(id, blob, name) {
+  try {
+    if (!blob || blob.size > 150 * 1048576) return false;
+    const db = await idb();
+    return await new Promise(res => {
+      let tx; try { tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put({ blob, name, type: blob.type || '' }, id); } catch (e) { idbFail(id, e); res(false); return; }
+      tx.oncomplete = () => res(true);
+      tx.onerror = tx.onabort = () => { idbFail(id, tx.error); res(false); };
+    });
+  } catch (e) { idbFail(id, e); return false; }
+}
+function idbFail(id, e) {
+  if (!/^(vc|vcpart|vcbak|bak):/.test(String(id))) return;
+  const now = Date.now(); if (now - (idbFail.t || 0) < 15000) return; idbFail.t = now;
+  const q = e && (e.name === 'QuotaExceededError' || /quota|space/i.test(String(e.message || '')));
+  toast(q ? 'Память для приложения заполнена — проект не сохранился. Удалите старые проекты или большие вложения.' : 'Не удалось сохранить проект в память телефона — попробуйте ещё раз', 6000);
+}
+async function idbGetX(id) { try { const db = await idb(); return await new Promise(res => { const rq = db.transaction('f').objectStore('f').get(id); rq.onsuccess = () => res({ ok: true, r: rq.result || null }); rq.onerror = () => res({ ok: false, r: null }); }); } catch (e) { return { ok: false, r: null }; } }
+async function idbGet(id) { const x = await idbGetX(id); return x.r; }
 async function idbDel(id) { try { const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').delete(id); } catch (e) { } }
 function dropFiles(c) { (c.messages || []).forEach(m => (m.atts || []).forEach(a => { if (a.id) { attMem.delete(a.id); idbDel(a.id); } })); }
 
@@ -4912,11 +4959,11 @@ tpBal();
 /* ===== 0.6.8: аватарка — выбор миниатюры (сдвиг, щипок-зум, круглая маска) =====
    Исходное фото (до 1024 px, JPEG) лежит в IndexedDB под ключом avatar:orig; в профиле — готовый круг 256 px и положение (fx, fy, z). */
 const AVA_ORIG = 'avatar:orig';
-async function avaShrink(f) {
+async function avaShrink(f, maxSide) {
   let src, w, h, url = null;
   if (window.createImageBitmap) { try { src = await createImageBitmap(f); w = src.width; h = src.height; } catch (_) { src = null; } }
   if (!src) { url = URL.createObjectURL(f); const im = new Image(); im.src = url; await waitEv(im, 'load', 15000, 'формат не поддерживается'); src = im; w = im.naturalWidth; h = im.naturalHeight; }
-  const k = Math.min(1, 1024 / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+  const k = Math.min(1, (maxSide || 1024) / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
   const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(src, 0, 0, cw, ch);
   if (src.close) src.close(); if (url) URL.revokeObjectURL(url);
@@ -4939,13 +4986,13 @@ function avaZoom(nz, fx, fy) {
   AVA.ox = (AVA.ox - fx) * r + fx; AVA.oy = (AVA.oy - fy) * r + fy; AVA.z = nz; avaClamp(); avaPaint();
 }
 function avaBlobFromDataUrl(u) { const m = /^data:([^;]+);base64,(.+)$/.exec(u || ''); if (!m) return null; const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); }
-async function avaOpen(blob, isNew, crop, legacy) {
-  AVA.blob = blob; AVA.isNew = !!isNew; AVA.legacy = !!legacy; AVA.ptrs.clear(); AVA.pinch = 0;
+async function avaOpen(blob, isNew, crop, legacy, opt) {
+  AVA.blob = blob; AVA.isNew = !!isNew; AVA.legacy = !!legacy; AVA.ptrs.clear(); AVA.pinch = 0; AVA.opt = opt || null;
   if (AVA.url) { try { URL.revokeObjectURL(AVA.url); } catch (e) { } }
   AVA.url = URL.createObjectURL(blob);
   const ed = $('#avaEd');
-  ed.innerHTML = '<div class="avh"><b>Миниатюра</b><button type="button" class="ib" data-close="ovAvaEd" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
-    '<div class="avhint">' + (legacy ? 'Исходное фото не сохранено — можно сдвинуть то, что есть. Для лучшего качества выберите фото заново.' : 'Двигайте фото и сводите пальцы: то, что внутри круга, станет миниатюрой.') + '</div>' +
+  ed.innerHTML = '<div class="avh"><b>' + esc((opt && opt.title) || 'Миниатюра') + '</b><button type="button" class="ib" data-close="ovAvaEd" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+    '<div class="avhint">' + (opt && opt.hint ? esc(opt.hint) : legacy ? 'Исходное фото не сохранено — можно сдвинуть то, что есть. Для лучшего качества выберите фото заново.' : 'Двигайте фото и сводите пальцы: то, что внутри круга, станет миниатюрой.') + '</div>' +
     '<div class="avst" id="avSt"><img id="avImg" alt="" draggable="false"><div class="avring" id="avRing"></div></div>' +
     '<div class="avz"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M16 16l4 4"/></svg><input type="range" id="avZ" min="1" max="5" step="0.01" value="1" aria-label="Масштаб"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M11 8v6M16 16l4 4"/></svg></div>' +
     '<div class="avacts"><button type="button" id="avCancel">Отмена</button><button type="button" class="p" id="avOk">Готово</button></div>';
@@ -4978,6 +5025,12 @@ async function avaDone() {
   if (AVA.busy) return; AVA.busy = true;
   try {
     const sc = avaBase() * AVA.z, fx = 0.5 - AVA.ox / (AVA.w * sc), fy = 0.5 - AVA.oy / (AVA.h * sc), side = Math.min(AVA.w, AVA.h) / AVA.z;
+    if (AVA.opt && AVA.opt.onDone) {
+      const N = AVA.opt.size || 384, cv2 = document.createElement('canvas'); cv2.width = cv2.height = N; const g2 = cv2.getContext('2d');
+      g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high';
+      g2.fillStyle = '#fff'; g2.fillRect(0, 0, N, N); g2.drawImage($('#avImg'), fx * AVA.w - side / 2, fy * AVA.h - side / 2, side, side, 0, 0, N, N);
+      const fn = AVA.opt.onDone; AVA.opt = null; closeOv('ovAvaEd'); fn(cv2.toDataURL('image/jpeg', 0.92)); AVA.busy = false; return;
+    }
     const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); g.drawImage($('#avImg'), fx * AVA.w - side / 2, fy * AVA.h - side / 2, side, side, 0, 0, 256, 256);
     const data = cv.toDataURL('image/jpeg', 0.85);
@@ -5023,7 +5076,7 @@ const VC_EDIT_IN = 6000, VC_EDIT_OUT = 4000;           // «типичная п�
 const VC_TIER = { low: 2.5, mid: 8 };                 // ₽ за типичную правку без наценки: < 2,5 — низкая, ≤ 8 — средняя, > 8 — высокая
 const VC = { list: [], model: '', cur: null, tab: 'chat', gen: null, att: [], errs: [], built: false, rate: [], fullOn: false };
 (function () { try { const j = JSON.parse(lsGet(VC_LS) || 'null'); if (j) { VC.list = Array.isArray(j.list) ? j.list.filter(p => p && p.id) : []; VC.model = j.model || ''; } } catch (e) { } })();
-const vcMeta = () => lsSet(VC_LS, JSON.stringify({ list: VC.list, model: VC.model }));
+const vcMeta = () => { const ok = lsSet(VC_LS, JSON.stringify({ list: VC.list, model: VC.model })); if (!ok) lsWarn(); return ok; };
 const VC_IC = {
   code: '<svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -5096,20 +5149,37 @@ function vcModelChip() { const b = $('#vcModelBtn'); if (!b) return; const m = v
 /* ---------- хранение проектов ---------- */
 function vcNewProj(name) { return { id: 'p' + uid(), name: name || 'Проект', ts: Date.now(), upd: Date.now(), messages: [], versions: [], cur: 0, store: {} }; }
 function vcSave(p) {
-  p = p || VC.cur; if (!p) return;
+  p = p || VC.cur; if (!p) return Promise.resolve(false);
+  // 0.7.9: проект, который не удалось прочитать, не перезаписываем (иначе старые данные затрутся пустыми)
+  if (p._loadFail) { toast('Проект «' + p.name + '» не прочитан из памяти — изменения не сохраняю, чтобы не затереть данные. Перезапустите приложение.', 6000); return Promise.resolve(false); }
+  const om = VC.list.find(x => x.id === p.id);
+  if (om && om.nv > 0 && !p.versions.length && !p._reset) { toast('Не сохраняю пустой проект поверх версий — перезапустите приложение', 5000); return Promise.resolve(false); }
   p.upd = Date.now();
   if (p.versions.length > VC_MAXV) { const keep = p.versions.slice(-VC_MAXV); p.versions = keep; }
   if (p.messages.length > VC_MAXM) p.messages = p.messages.slice(-VC_MAXM);
-  idbPut('vc:' + p.id, new Blob([JSON.stringify(p)], { type: 'application/json' }), p.name + '.json');
+  const pr = idbPut('vc:' + p.id, new Blob([JSON.stringify(vcStrip(p))], { type: 'application/json' }), p.name + '.json');
   const i = VC.list.findIndex(x => x.id === p.id), meta = { id: p.id, name: p.name, ts: p.ts, upd: p.upd, nv: p.versions.length ? p.versions[p.versions.length - 1].n : 0 };
   if (p.pin) meta.pin = p.pin; if (p.color) meta.color = p.color; if (p.ava) meta.ava = p.ava;   // 0.7.8
   if (i >= 0) VC.list[i] = meta; else VC.list.unshift(meta);
   vcMeta();
+  return pr;
 }
+function vcStrip(p) { const o = Object.assign({}, p); delete o._loadFail; delete o._fromBak; delete o._reset; return o; }
+async function vcParse(r) { if (!r || !r.blob) return null; try { const p = JSON.parse(await r.blob.text()); if (p && p.id) { p.messages = p.messages || []; p.versions = p.versions || []; p.store = p.store || {}; return p; } } catch (e) { } return undefined; }
+// резервная копия проекта (то, что было до изменений) — не чаще раза в 10 минут
+var VC_BAK_T = {};
+function vcBakMaybe(id, blob) { const now = Date.now(); if (!blob || now - (VC_BAK_T[id] || 0) < 600000) return; VC_BAK_T[id] = now; idbPut('vcbak:' + id, blob, 'bak.json'); }
 async function vcLoad(id) {
-  const r = await idbGet('vc:' + id);
-  if (r && r.blob) { try { const p = JSON.parse(await r.blob.text()); if (p && p.id) { p.messages = p.messages || []; p.versions = p.versions || []; p.store = p.store || {}; return p; } } catch (e) { } }
-  const meta = VC.list.find(x => x.id === id); const p = vcNewProj(meta ? meta.name : 'Проект'); p.id = id; if (meta) ['pin', 'color', 'ava'].forEach(k => { if (meta[k]) p[k] = meta[k]; }); return p;
+  const meta = VC.list.find(x => x.id === id);
+  const x = await idbGetX('vc:' + id), p0 = await vcParse(x.r);
+  if (p0) { vcBakMaybe(id, x.r.blob); return p0; }
+  // 0.7.9: не прочиталось — пробуем резервную копию; иначе пустой проект, который НЕ перезапишет данные
+  const b = await idbGetX('vcbak:' + id), pb = await vcParse(b.r);
+  if (pb) { pb._fromBak = true; toast('Проект «' + pb.name + '» восстановлен из резервной копии', 4000); return pb; }
+  const p = vcNewProj(meta ? meta.name : 'Проект'); p.id = id; if (meta) ['pin', 'color', 'ava'].forEach(k => { if (meta[k]) p[k] = meta[k]; });
+  if (!x.ok || p0 === undefined) { p._loadFail = true; toast('Не удалось прочитать проект «' + p.name + '». Данные не трогаю — перезапустите приложение.', 6000); }
+  else if (meta && meta.nv > 0) p._reset = true;   // данных нет совсем — перезаписывать нечего
+  return p;
 }
 const vcVer = p => { p = p || VC.cur; return p && p.versions.length ? (p.versions.find(v => v.n === p.cur) || p.versions[p.versions.length - 1]) : null; };
 
@@ -5471,7 +5541,7 @@ function vcRenderList() {
   el.innerHTML = '<p class="igsub">Опишите приложение словами — модель напишет его, а вы сразу запустите его здесь, на телефоне.</p>' +
     '<button type="button" class="vcnew" data-a="new">' + VC_IC.plus + '<span>Новый проект</span></button>' +
     '<div class="igl">Быстрый старт</div><div class="vctpl">' + VC_TPL.map((t, i) => '<button type="button" data-tpl="' + i + '"><i>' + t.e + '</i><span>' + esc(t.t) + '</span></button>').join('') + '</div>' +
-    '<div class="igl">Мои проекты</div>' + (L.length ? '<div class="vcprj">' + L.map(p => '<div class="vcpr" data-id="' + esc(p.id) + '"><button type="button" class="vcpo" data-a="open">' + vcIco(p) + '<span class="vcpt"><b>' + (p.pin ? '<svg class="vcpin" viewBox="0 0 24 24" aria-label="Закреплён"><path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v7"/></svg>' : '') + esc(p.name) + '</b><small>' + (p.nv ? 'Версия ' + p.nv : 'Пока без кода') + ' · ' + esc(vcWhen(p.upd)) + '</small></span></button><button type="button" class="ib" data-a="menu" aria-label="Действия">' + VC_IC.dots + '</button></div>').join('') + '</div>' : '<p class="vce">Проектов пока нет</p>');
+    '<div class="igl">Мои проекты</div>' + (L.length ? '<div class="vcprj">' + L.map(p => vcRowHtml(p)).join('') + '</div>' : '<p class="vce">Проектов пока нет</p>');
 }
 function vcWhen(t) { if (!t) return ''; const d = new Date(t), n = new Date(); const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); return d.toDateString() === n.toDateString() ? 'сегодня ' + hm : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' ' + hm; }
 async function vcListClick(e) {
@@ -5509,17 +5579,37 @@ function vcActs(where, ver) {
 }
 const VC_COLORS = ['#3390EC', '#8E6CEF', '#E5508A', '#EF5350', '#F5922E', '#E0A800', '#36B37E', '#14A3A0', '#5C6BC0', '#78909C'];
 const VC_CNAMES = ['Синий', 'Фиолетовый', 'Розовый', 'Красный', 'Оранжевый', 'Жёлтый', 'Зелёный', 'Бирюзовый', 'Индиго', 'Серый'];
-const vcColor = p => (p && VC_COLORS.indexOf(p.color) >= 0) ? p.color : VC_COLORS[0];
-const vcAvaOk = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length < 200000;
+const VC_GRAD = {
+  '#3390EC': ['#5BC0FF', '#3478F0'],   // голубой → синий
+  '#8E6CEF': ['#B892FF', '#7357F0'],   // сиреневый → фиолетовый
+  '#E5508A': ['#FF8FB8', '#E04A8C'],   // светло-розовый → малиновый
+  '#EF5350': ['#FF8A70', '#E8434F'],   // коралловый → красный
+  '#F5922E': ['#FFC062', '#F27B2A'],   // янтарный → оранжевый
+  '#E0A800': ['#FFE070', '#F2B21B'],   // лимонный → золотой
+  '#36B37E': ['#8EDB7A', '#26A86E'],   // салатовый → зелёный
+  '#14A3A0': ['#5EE0D0', '#1295A8'],   // аквамарин → бирюзовый
+  '#5C6BC0': ['#8C9BF5', '#5462C8'],   // васильковый → индиго
+  '#78909C': ['#B4C2CE', '#6E8494']    // светло-серый → графитовый
+};
+const vcColor = p => (p && VC_COLORS.indexOf(p.color) >= 0) ? p.color : '';   // 0.7.9: по умолчанию — без цвета (белая строка)
+const vcGrad = (c, deg) => { const g = VC_GRAD[c]; return g ? 'linear-gradient(' + (deg || 135) + 'deg,' + g[0] + ',' + g[1] + ')' : ''; };
+const vcTint = c => { const g = VC_GRAD[c]; return g ? 'background:linear-gradient(90deg,' + g[0] + '2b,' + g[1] + '1a),#fff;--tb:' + g[1] + '4d' : ''; };
+const vcAvaOk = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length < 700000;
 function vcIco(p, extra) {
-  if (p && vcAvaOk(p.ava)) return '<span class="vcpi ava' + (extra ? ' ' + extra : '') + '"><img src="' + p.ava + '" alt=""></span>';
-  const c = vcColor(p); return '<span class="vcpi' + (extra ? ' ' + extra : '') + '" style="background:' + c + '1f;color:' + c + '">' + VC_IC.code + '</span>';
+  if (p && vcAvaOk(p.ava)) return '<span class="vcpi ava' + (extra ? ' ' + extra : '') + '"><img src="' + p.ava + '" alt="" decoding="async"></span>';
+  const c = vcColor(p);
+  if (c) return '<span class="vcpi grad' + (extra ? ' ' + extra : '') + '" style="background:' + vcGrad(c) + '">' + VC_IC.code + '</span>';
+  return '<span class="vcpi' + (extra ? ' ' + extra : '') + '" style="background:#3390EC1f;color:#3390EC">' + VC_IC.code + '</span>';
+}
+function vcRowHtml(p, menu) {
+  const c = vcColor(p);
+  return '<div class="vcpr' + (c ? ' tint' : '') + '" data-id="' + esc(p.id) + '"' + (c ? ' style="' + vcTint(c) + '"' : '') + '><button type="button" class="vcpo" data-a="open">' + vcIco(p) + '<span class="vcpt"><b>' + (p.pin ? '<svg class="vcpin" viewBox="0 0 24 24" aria-label="Закреплён"><path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v7"/></svg>' : '') + esc(p.name) + '</b><small>' + (p.nv ? 'Версия ' + p.nv : 'Пока без кода') + ' · ' + esc(vcWhen(p.upd)) + '</small></span></button>' + (menu === false ? '' : '<button type="button" class="ib" data-a="menu" aria-label="Действия">' + VC_IC.dots + '</button>') + '</div>';
 }
 // меняет закреп/цвет/аватар/имя без сдвига «последнего изменения»
 async function vcPatch(id, patch) {
   const p = VC.cur && VC.cur.id === id ? VC.cur : await vcLoad(id);
   Object.keys(patch).forEach(k => { if (patch[k] == null || patch[k] === '' || patch[k] === 0) delete p[k]; else p[k] = patch[k]; });
-  idbPut('vc:' + p.id, new Blob([JSON.stringify(p)], { type: 'application/json' }), p.name + '.json');
+  if (!p._loadFail) idbPut('vc:' + p.id, new Blob([JSON.stringify(vcStrip(p))], { type: 'application/json' }), p.name + '.json');
   const m = VC.list.find(x => x.id === id);
   if (m) Object.keys(patch).forEach(k => { if (p[k] == null) delete m[k]; else m[k] = p[k]; });
   vcMeta(); return p;
@@ -5555,10 +5645,12 @@ function vcSnap(code, store) {
       const d = e.data; if (d.err || !d.html) { fin(new Error(d.err || 'пусто')); return; }
       try {
         const bg = /^(rgb|#)[\w\s(),.#]*$/.test(d.bg || '') && d.bg !== 'rgba(0, 0, 0, 0)' ? d.bg : '#ffffff';
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="390" height="390"><foreignObject x="0" y="0" width="390" height="390">' + String(d.html).replace(/^<html/, '<html style="width:390px;height:390px;overflow:hidden"') + '</foreignObject></svg>';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="1170" viewBox="0 0 390 390"><foreignObject x="0" y="0" width="390" height="390">' + String(d.html).replace(/^<html/, '<html style="width:390px;height:390px;overflow:hidden"') + '</foreignObject></svg>';
         const im = new Image(); im.decoding = 'sync';
         await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('не отрисовалось')); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-        fin(null, await vcAvaFrom(im, bg));
+        const cv = document.createElement('canvas'); cv.width = cv.height = 1170; const g2 = cv.getContext('2d'); g2.fillStyle = bg; g2.fillRect(0, 0, 1170, 1170); g2.drawImage(im, 0, 0, 1170, 1170);
+        const out = await new Promise(r => cv.toBlob(r, 'image/png')); if (!out || !out.size) throw new Error('пустой снимок');
+        fin(null, out);
       } catch (x) { fin(x); }
     };
     const t = setTimeout(() => fin(new Error('предпросмотр не ответил')), 9000);
@@ -5567,6 +5659,10 @@ function vcSnap(code, store) {
     document.body.appendChild(f);
   });
 }
+// 0.7.9: обрезка обязательна — то, что внутри круга, станет миниатюрой (384×384, в 3+ раза больше показа)
+function vcAvaCrop(blob) {
+  return avaOpen(blob, false, null, false, { title: 'Миниатюра проекта', hint: 'Двигайте картинку и сводите пальцы: то, что внутри круга, станет миниатюрой проекта.', size: 384, onDone: d => { if (VC.ed) { VC.ed.ava = d; vcEdPaint(); } } });
+}
 async function vcAvaFile(file) {
   const bm = await createImageBitmap(file);
   try { return await vcAvaFrom(bm, '#fff'); } finally { bm.close && bm.close(); }
@@ -5574,7 +5670,7 @@ async function vcAvaFile(file) {
 // шторка «Редактировать проект»: имя, 10 цветов, миниатюра (снимок предпросмотра / фото из галереи / убрать)
 async function vcEditProj(id) {
   const m = VC.list.find(x => x.id === id); if (!m) return;
-  VC.ed = { id, name: m.name, color: vcColor(m), ava: vcAvaOk(m.ava) ? m.ava : '', busy: false };
+  VC.ed = { id, name: m.name, color: vcColor(m), ava: vcAvaOk(m.ava) ? m.ava : '', busy: false, nv: m.nv, upd: m.upd, pin: m.pin };
   const sh = $('#vcEdSheet');
   sh.innerHTML = '<div class="agrab" aria-hidden="true"><i></i></div><div class="igsh"><b>Редактировать проект</b><button type="button" class="ib" data-close="ovVcEdit" aria-label="Закрыть">' + IG_IC.x + '</button></div>' +
     '<div class="igl">Миниатюра</div><div class="vcedava"><span id="vcEdAva"></span><div class="vcedab">' +
@@ -5582,16 +5678,18 @@ async function vcEditProj(id) {
     '<button type="button" data-e="up">' + VC_IC.img + '<span>Загрузить из галереи</span></button>' +
     '<button type="button" class="d" data-e="rm" id="vcEdRm">' + ICON.trash + '<span>Убрать миниатюру</span></button></div></div>' +
     '<div class="igl">Название</div><input type="text" class="igin" id="vcEdName" maxlength="60" autocomplete="off" style="margin-top:0">' +
-    '<div class="igl">Цвет</div><div class="vccols" id="vcEdCols">' + VC_COLORS.map((c, i) => '<button type="button" class="vccol" data-c="' + c + '" style="background:' + c + ';color:' + c + '" aria-label="' + VC_CNAMES[i] + '">' + IG_IC.ok + '</button>').join('') + '</div>' +
+    '<div class="igl">Цвет</div><div class="vccols" id="vcEdCols">' + VC_COLORS.map((c, i) => '<button type="button" class="vccol" data-c="' + c + '" style="background:' + vcGrad(c) + ';color:' + VC_GRAD[c][1] + '" aria-label="' + VC_CNAMES[i] + '">' + IG_IC.ok + '</button>').join('') + '</div>' +
+    '<button type="button" class="vcnone" data-c="none" id="vcEdNone"><i></i><span>Без цвета (белая строка)</span>' + IG_IC.ok + '</button>' +
+    '<div class="igl">Так будет в списке</div><div class="vcedprev" id="vcEdPrev"></div>' +
     '<button type="button" class="iggo vcedsave" data-e="save">Сохранить</button><input type="file" id="vcEdFile" accept="image/*" hidden>';
   $('#vcEdName').value = m.name;
   vcEdPaint();
   sh.onclick = vcEdClick;
-  $('#vcEdName').oninput = e => { VC.ed.name = e.target.value; };
+  $('#vcEdName').oninput = e => { VC.ed.name = e.target.value; vcEdPaint(); };
   $('#vcEdName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); vcEdSave(); } };
   $('#vcEdFile').onchange = async e => {
     const f = (e.target.files || [])[0]; e.target.value = ''; if (!f) return;
-    try { VC.ed.ava = await vcAvaFile(f); vcEdPaint(); } catch (x) { toast('Не удалось открыть фото'); }
+    try { await vcAvaCrop(await avaShrink(f, 2048)); } catch (x) { toast('Не удалось открыть фото'); }
   };
   openOv('ovVcEdit'); bindSheetDrag(sh, 'ovVcEdit');
 }
@@ -5599,11 +5697,13 @@ function vcEdPaint() {
   const e = VC.ed; if (!e) return;
   $('#vcEdAva').innerHTML = vcIco({ color: e.color, ava: e.ava });
   $$('#vcEdCols .vccol').forEach(b => { const on = b.dataset.c === e.color; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  const nb = $('#vcEdNone'); if (nb) { nb.classList.toggle('sel', !e.color); nb.setAttribute('aria-pressed', !e.color ? 'true' : 'false'); }
+  const pv = $('#vcEdPrev'); if (pv) pv.innerHTML = vcRowHtml({ id: e.id, name: String(e.name || '').trim() || 'Проект', color: e.color, ava: e.ava, nv: e.nv, upd: e.upd, pin: e.pin }, false);
   $('#vcEdRm').disabled = !e.ava;
 }
 async function vcEdClick(ev) {
   const b = ev.target.closest('button'); if (!b || !VC.ed) return; const e = VC.ed;
-  if (b.dataset.c) { e.color = b.dataset.c; vcEdPaint(); return; }
+  if (b.dataset.c) { e.color = b.dataset.c === 'none' ? '' : b.dataset.c; vcEdPaint(); return; }
   const a = b.dataset.e;
   if (a === 'up') { $('#vcEdFile').click(); return; }
   if (a === 'rm') { e.ava = ''; vcEdPaint(); return; }
@@ -5613,7 +5713,7 @@ async function vcEdClick(ev) {
     const p = VC.cur && VC.cur.id === e.id ? VC.cur : await vcLoad(e.id), v = vcVer(p);
     if (!v) { toast('Кода пока нет — снимок делается с предпросмотра'); return; }
     e.busy = true; const sp = b.querySelector('span'), was = sp.textContent; sp.textContent = 'Делаю снимок…'; b.disabled = true;
-    try { e.ava = await vcSnap(v.code, p.store); vcEdPaint(); }
+    try { const blob = await vcSnap(v.code, p.store); await vcAvaCrop(blob); }
     catch (x) { toast('Снимок не получился — загрузите картинку из галереи', 4000); }
     e.busy = false; b.disabled = false; sp.textContent = was;
   }
@@ -5622,7 +5722,7 @@ async function vcEdSave() {
   const e = VC.ed; if (!e) return;
   const name = String(e.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!name) { toast('Введите название'); $('#vcEdName').focus(); return; }
-  const p = await vcPatch(e.id, { name, color: e.color === VC_COLORS[0] ? '' : e.color, ava: e.ava || '' });
+  const p = await vcPatch(e.id, { name, color: e.color || '', ava: e.ava || '' });
   if (VC.cur && VC.cur.id === e.id) $('#vcTitle').textContent = p.name;
   closeOv('ovVcEdit'); vcRenderList(); toast('Сохранено');
 }
@@ -5765,6 +5865,7 @@ function vcMore() {
     { label: 'Скачать .html', icon: IG_IC.dl, fn: vcExport },
     { label: 'Поделиться файлом', icon: IG_IC.share, fn: vcShare },
     { label: 'Редактировать', icon: ICON.edit, fn: vcRename },
+    { label: 'Восстановить ответ', icon: IG_IC.redo, cls: 'vca-rec', fn: () => vcRecover(p.id) },
     { label: 'Удалить проект', icon: ICON.trash, cls: 'd', fn: () => vcDelete(p.id) }
   ].filter(x => v || (x.fn !== vcExport && x.fn !== vcShare)));
 }
@@ -5799,7 +5900,7 @@ async function vcShare(ver) {
 
 /* ---------- сообщения ---------- */
 function vcAsstHtml(m) {
-  const parts = String(m.content || '').split(/\[\[VCV:(\d+)\]\]/); let h = '';
+  const parts = vcChatSafe(m.content || '').split(/\[\[VCV:(\d+)\]\]/); let h = '';
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 0) { if (parts[i].trim()) h += renderMd(parts[i].trim()); }
     else h += '<button type="button" class="vcvc" data-v="' + parts[i] + '">' + VC_IC.code + '<span><b>Версия ' + parts[i] + '</b><small>Открыть предпросмотр</small></span>' + IG_IC.chev + '</button>';
@@ -6192,6 +6293,7 @@ function thinkHtml(m) {
 function genTimes(g) { const now = Date.now(); return { think: ((g.tf || now) - g.t0) / 1000, total: (now - g.t0) / 1000 }; }
 function genIntr(g, err) {
   if (g.intr) return g.intr;
+  if (err && err.code === 'IDLE') return 'stall';
   if (err && g.hid && (netFail(err) || (err && err.name === 'TypeError'))) return 'hidden';
   return '';
 }
@@ -6206,6 +6308,9 @@ async function wlGet() {
 function wlDrop() { const s = WL.s; WL.s = null; if (s) try { s.release(); } catch (e) { } }
 function ifRead() { try { return JSON.parse(lsGet(IF_LS) || 'null') || {}; } catch (e) { return {}; } }
 function ifWrite(o) { lsSet(IF_LS, Object.keys(o).length ? JSON.stringify(o) : ''); }
+addEventListener('pagehide', e => { if (!e.persisted) window.__chataiUnloading = true; });
+addEventListener('beforeunload', () => { window.__chataiUnloading = true; });
+addEventListener('pageshow', () => { window.__chataiUnloading = false; });
 function genStart(kind, g, info) {
   g.kind = kind; g.t0 = g.t0 || Date.now(); g.tf = g.tf || 0; g.last = Date.now(); g.hid = document.visibilityState === 'hidden'; g.info = info || {}; g.partAt = 0; g.partLen = -1;
   GENS.add(g); wlGet();
@@ -6215,6 +6320,7 @@ function genStart(kind, g, info) {
   if (window.__chataiHold) try { g.holdKey = 'g' + kind + g.t0; window.__chataiHold(g.holdKey, { kind: kind, info: g.info }); } catch (e) { }
 }
 function genEnd(g) {
+  if (window.__chataiUnloading) return;   // 0.7.9: страница выгружается — запись в «незавершённых» нужна для восстановления
   GENS.delete(g);
   if (window.__chataiRelease && g.holdKey) try { window.__chataiRelease(g.holdKey, { ok: g.endOk !== false, notify: !g.endUser }); } catch (e) { }
   const o = ifRead(); delete o[g.kind]; ifWrite(o);
@@ -6235,15 +6341,18 @@ function genTick() {
       const ty = g.row && g.row.parentNode && g.row.parentNode.querySelector('.typing');
       if (ty && ty.lastChild) ty.lastChild.textContent = genLabel(g);
     } else if (g.kind === 'vc') {
-      const mt = document.querySelector('#vcLive .vcmeta'); if (mt) mt.textContent = (g.model || '') + ' · ' + genLabel(g);
+      vcCapTick(g, now);
+      const mt = document.querySelector('#vcLive .vcmeta'); if (mt) mt.textContent = (g.model || '') + ' · ' + genLabel(g) + vcCostTxt(g);
     }
+    // 0.7.9: вайбкодинг — черновик целиком в IndexedDB раз в ~10 с (в localStorage — только короткий хвост)
+    if (g.kind === 'vc') vcPartSave(g, false);
     // промежуточный текст — на случай, если Android выгрузит страницу
-    if (now - g.partAt > 2000 && g.text.length !== g.partLen) {
+    else if (now - g.partAt > 2000 && g.text.length !== g.partLen) {
       g.partAt = now; g.partLen = g.text.length;
       const o = ifRead(); if (o[g.kind]) { o[g.kind].part = g.text.slice(-200000); o[g.kind].tf = g.tf || 0; ifWrite(o); }
     }
-    // зависший поток
-    if (g.intr || document.visibilityState !== 'visible') return;
+    // зависший поток (пока ждём решения пользователя — не считается)
+    if (g.wait || g.intr || document.visibilityState !== 'visible') return;
     const act = Math.max(g.last || 0, g.t0, g.visT || 0, STREAM_PULSE.t > g.t0 ? STREAM_PULSE.t : 0);
     let why = '';
     if (g.hid && g.visT && now - act > 20000) why = 'hidden';                 // вернулись, а данных нет ~20 с
@@ -6270,14 +6379,48 @@ document.addEventListener('visibilitychange', () => {
     }
   }
   if (o.vc && o.vc.pid && VC.list.some(x => x.id === o.vc.pid)) {
-    vcLoad(o.vc.pid).then(p => {
-      if (!p) return;
-      p.messages = p.messages.filter(x => x.role !== 'error');
-      p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: INTR_HIDDEN, partial: (o.vc.part || '').trim() ? o.vc.part : '', ts: now });
-      vcSave(p); if (VC.cur && VC.cur.id === p.id) { VC.cur = p; vcRenderMsgs(); }
-    }).catch(() => { });
+    vcLoad(o.vc.pid).then(async p => {
+      if (!p || p._loadFail) return;
+      let part = String(o.vc.part || '');
+      const rec = await vcPartGet(o.vc.pid).catch(() => null);
+      if (rec && rec.raw && rec.raw.length >= part.length) part = rec.raw;
+      p.messages = p.messages.filter(x => x.role !== 'error' || x.partial);   // 0.7.9: прежние частичные ответы не выбрасываем
+      p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: (o.vc.why || INTR_HIDDEN) + (part.trim() ? '' : '. Ответ не успел прийти.'), partial: part.trim() ? await SEC.scrub(p.id, part) : '', ts: now });
+      const ok = await vcSave(p); if (ok !== false) vcPartDel(p.id);
+      if (VC.cur && VC.cur.id === p.id) { VC.cur = p; vcRenderMsgs(); }
+    }).catch(e => { try { console.warn('ifRecover vc', e && e.message); } catch (x) { } });
   }
 })();
+
+/* ---------- 0.7.9: автоматическая резервная копия (чаты, проекты, настройки картинок, персонажи) ---------- */
+var BAK_KEYS = ['chatai.v1', 'chatai.vc.v1', 'chatai.img.v1', 'chatai.chars.v1'];
+function bakEmpty() { return !chats.some(c => (c.messages || []).length) && !VC.list.length; }
+async function bakNow(force) {
+  try {
+    if (bakEmpty()) return false;   // пустое состояние не затирает хорошую копию
+    const now = Date.now(); if (!force && now - (bakNow.t || 0) < 120000) return false; bakNow.t = now;
+    const keys = {}; BAK_KEYS.forEach(k => { const v = lsGet(k); if (v) keys[k] = v; });
+    const old = await idbGet('bak:ls');
+    if (old && old.blob) { try { const o = JSON.parse(await old.blob.text()); if (o && now - (o.t || 0) > 3600000) await idbPut('bak:ls:prev', old.blob, 'bak.json'); } catch (e) { } }
+    return await idbPut('bak:ls', new Blob([JSON.stringify({ t: now, v: APP_VER, keys })], { type: 'application/json' }), 'bak.json');
+  } catch (e) { return false; }
+}
+async function bakCheck() {
+  if (!STATE_BAD && !bakEmpty()) return;
+  let b = null; for (const id of ['bak:ls', 'bak:ls:prev']) { const r = await idbGet(id); if (r && r.blob) { try { b = JSON.parse(await r.blob.text()); } catch (e) { } if (b && b.keys) break; b = null; } }
+  if (!b || String(b.t) === lsGet('chatai.bak.skip')) return;
+  for (let i = 0; i < 240 && document.getElementById('ovModal').classList.contains('show'); i++) await new Promise(r => setTimeout(r, 500));   // не поверх другого окна
+  const d = new Date(b.t), when = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const ok = await dialog({ title: 'Найдена резервная копия', text: (STATE_BAD ? 'Сохранённые данные повреждены. ' : 'Чаты и проекты пусты. ') + 'Есть резервная копия от ' + when + '. Восстановить её?', ok: 'Восстановить', cancel: 'Не нужно' });
+  if (!ok) { lsSet('chatai.bak.skip', String(b.t)); return; }
+  let all = true; Object.keys(b.keys).forEach(k => { if (BAK_KEYS.indexOf(k) >= 0 && !lsSet(k, b.keys[k])) all = false; });
+  if (!all) { toast('Не удалось восстановить: память заполнена', 5000); return; }
+  location.reload();
+}
+setTimeout(() => { bakCheck().catch(() => { }); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { } }, 2500);
+setInterval(() => { bakNow(false); }, 600000);
+setTimeout(() => { bakNow(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') bakNow(false); });
 
 /* ---------- окна: клавиатура закрывается перед открытием листа (лист не обрезается) ---------- */
 openOv = (function (orig) {
@@ -6369,6 +6512,7 @@ async function vcListClick(e) {
     { label: mt.pin ? 'Открепить' : 'Закрепить сверху', icon: VC_IC.pin, fn: () => vcPin(id) },
     { label: 'Редактировать', icon: ICON.edit, fn: () => vcEditProj(id) },
     { label: 'Сохранённые ключи', icon: ICON.key, fn: async () => { await vcOpenProj(id); vcOpenSecrets(); } },
+    { label: 'Восстановить ответ', icon: IG_IC.redo, cls: 'vca-rec', fn: () => vcRecover(id) },
     { label: 'Удалить', icon: ICON.trash, cls: 'd', fn: () => vcDelete(id) }]); }
 }
 async function vcOpenProj(id, obj) {
@@ -6396,7 +6540,7 @@ function vcExpRow(n) {
   return '<div class="vcexp msg"><button type="button" class="vcexb" data-vexp="dl" data-vn="' + esc(n) + '">' + IG_IC.dl + '<span>Скачать HTML</span></button><button type="button" class="vcexb pri" data-vexp="sh" data-vn="' + esc(n) + '">' + IG_IC.share + '<span>Поделиться</span></button></div>';
 }
 function vcAsstHtml(m) {
-  const parts = String(m.content || '').split(/\[\[VCV:(\d+)\]\]/); let h = '';
+  const parts = vcChatSafe(m.content || '').split(/\[\[VCV:(\d+)\]\]/); let h = '';
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 0) {
       const seg = parts[i]; let last = 0, mm; VC_SR.lastIndex = 0;
@@ -6434,25 +6578,36 @@ function vcRenderMsgs() {
 }
 function vcLive(t) {
   t = String(t || '').replace(/\[\[SECRET_REQUEST:[^\]\n]*\]?\]?/g, '');
-  const i = t.search(/```html/i);
-  if (i < 0) return { pre: t, code: null, post: '' };
-  const rest = t.slice(i), nl = rest.indexOf('\n'), body = nl < 0 ? '' : rest.slice(nl + 1), close = body.indexOf('```');
-  const code = close < 0 ? body : body.slice(0, close);
-  return { pre: t.slice(0, i), code: { lines: code ? code.split('\n').length : 0, chars: code.length, text: code, done: close >= 0 }, post: close < 0 ? '' : body.slice(close + 3) };
+  // 0.7.9: тот же разбор, что и у итогового извлечения (ограждение — только в начале строки)
+  const mk = (code, done) => ({ lines: code ? vcLines(code) : 0, chars: code.length, text: code, done: done });
+  const segs = vcSegs(t);
+  const k = segs.findIndex(s => s.lang === 'html' || (/^(htm|xml|)$/.test(s.lang) && /<!doctype html|<html[\s>]|<(head|body|div|style|script)\b/i.test(t.slice(s.body, Math.min(s.body + 4000, s.close >= 0 ? s.close : s.end)))));
+  if (k < 0) {
+    const d = t.search(/<!doctype html|<html[\s>]/i);
+    if (d < 0) return { pre: t, code: null, post: '' };
+    const j = t.toLowerCase().indexOf('</html>', d);
+    return { pre: t.slice(0, d), code: mk(j >= 0 ? t.slice(d, j + 7) : t.slice(d), j >= 0), post: j >= 0 ? t.slice(j + 7) : '' };
+  }
+  const sg = segs[k], code = t.slice(sg.body, sg.close >= 0 ? sg.close : sg.end);
+  return { pre: t.slice(0, sg.tick), code: mk(code, sg.close >= 0), post: sg.close >= 0 ? t.slice(sg.end) : '' };
 }
+function vcLines(s) { let n = 1, i = -1; while ((i = s.indexOf('\n', i + 1)) >= 0) n++; return n; }
+function vcTailLines(s, n) { let i = s.length; for (let k = 0; k < n && i > 0; k++) i = s.lastIndexOf('\n', i - 1); return s.slice(i < 0 ? 0 : i + 1); }
+function vcMdLite(t) { t = String(t || '').trim(); if (!t) return ''; t = vcChatSafe(t); return t.length > 4000 ? '<p class="vcst2">…' + esc(t.slice(-1500)) + '</p>' : renderMd(t); }
 function vcLiveUpd() {
   const g = VC.gen, row = $('#vcLive'); if (!g || !row) return;
-  const L = vcLive(g.text); let h = L.pre.trim() ? renderMd(L.pre.trim()) : '';
+  g.lu = Date.now();
+  const L = vcLive(g.text); let h = vcMdLite(L.pre);
   if (!L.pre.trim() && !L.code && !g.status) h = '<div class="vcthink"><p class="vcdots"><i></i><i></i><i></i></p><span>' + (g.tf ? 'Получаю ответ…' : 'Модель думает над задачей…') + '</span></div>';
   if (L.code) {
-    const tail = L.code.text.split('\n').slice(-12).join('\n');
     h += '<div class="vcvc wip">' + VC_IC.code + '<span><b>' + (L.code.done ? 'Код готов' : 'Пишу код…') + '</b><small>' + L.code.lines + ' строк · ' + fmtSize(L.code.chars) + '</small></span><button type="button" class="vctailb" data-a="tail">' + (VC.tail ? 'Скрыть' : 'Показать') + '</button></div>';
-    if (VC.tail && tail) h += '<pre class="vctail">' + esc(tail) + '</pre>';
+    if (VC.tail) { const tail = vcTailLines(L.code.text, 12); if (tail) h += '<pre class="vctail">' + esc(tail.slice(-3000)) + '</pre>'; }
   }
-  if (L.post.trim()) h += renderMd(L.post.trim());
+  if (L.post.trim()) h += vcMdLite(L.post);
   if (g.status) h += '<p class="vcst2">' + esc(g.status) + '</p>';
+  else if (g.st) h += '<p class="vcst2">' + esc(g.st) + '</p>';
   row.firstElementChild.innerHTML = h;
-  const mt = row.querySelector('.vcmeta'); if (mt) mt.textContent = (g.model || '') + ' · ' + genLabel(g);
+  const mt = row.querySelector('.vcmeta'); if (mt) mt.textContent = (g.model || '') + ' · ' + genLabel(g) + vcCostTxt(g);
   const el = $('#vcMsgs'); if (el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTop = el.scrollHeight;
 }
 function vcPlain(m) {
@@ -6470,11 +6625,14 @@ async function vcMsgClick(e) {
   if (a === 'tail') { VC.tail = !VC.tail; vcLiveUpd(); return; }
   if (a === 'retry' || a === 'cont') {
     if (VC.gen) { toast('Идёт ответ — дождитесь окончания'); return; }
-    const err = m; const last = p.messages.slice().reverse().find(x => x.role === 'user');
+    const err = m; const last = p.messages.slice().reverse().find(x => x.role === 'user' && !x.cont) || p.messages.slice().reverse().find(x => x.role === 'user');
+    p.messages.forEach(x => { if (x.role === 'error' && x.partial && x !== err) vcStash(p, x.partial, 'прерванный ответ'); });
+    if (a === 'retry' && err && err.partial) vcStash(p, err.partial, 'прерванный ответ');
     p.messages = p.messages.filter(x => x.role !== 'error');
     if (a === 'cont' && err && err.partial) {
-      const msg = { id: uid(), role: 'user', show: 'Продолжить прерванный ответ', content: 'Твой предыдущий ответ оборвался на середине. Вот что успело прийти:\n' + err.partial.slice(-60000) + '\n\nПродолжи эту работу и пришли ПОЛНЫЙ HTML-файл целиком в одном блоке ```html.', ts: Date.now(), atts: [] };
-      p.messages.push(msg); vcSave(p); vcRenderMsgs(); vcGenerate(p, msg, []);
+      // 0.7.9: продолжаем с последнего символа (прежняя часть уходит как начало ответа), а не просим весь файл заново
+      const msg = { id: uid(), role: 'user', show: 'Продолжить прерванный ответ', content: (last && last.content) || 'Продолжи', cont: true, ts: Date.now(), atts: [] };
+      p.messages.push(msg); vcSave(p); vcRenderMsgs(); vcGenerate(p, msg, [], { contFrom: err.partial });
     } else if (last) { vcSave(p); vcRenderMsgs(); vcGenerate(p, last, []); }
     return;
   }
@@ -6486,6 +6644,7 @@ async function vcMsgClick(e) {
     if (VC.gen) { toast('Дождись окончания ответа'); return; }
     if (speaking) stopSpeech();
     const i = p.messages.indexOf(m), u = p.messages.slice(0, i).reverse().find(x => x.role === 'user'); if (!u) return;
+    p.messages.slice(i).forEach(x => { if (x.role === 'assistant' && x.content) vcStash(p, vcPlain(x), 'ответ до «Повторить»'); else if (x.role === 'error' && x.partial) vcStash(p, x.partial, 'прерванный ответ'); });
     p.messages = p.messages.slice(0, i).filter(x => x.role !== 'error');
     if (u.atts && u.atts.some(a => a && !a.text)) toast('Картинки и видео при «Повторить» заново не отправляются — только текст и текстовые файлы', 3500);
     vcSave(p); vcRenderMsgs(); vcGenerate(p, u, []); return;
@@ -6584,6 +6743,7 @@ function vcMore() {
     { label: 'Скачать .html', icon: IG_IC.dl, fn: vcExport },
     { label: 'Поделиться файлом', icon: IG_IC.share, fn: vcShare },
     { label: 'Редактировать', icon: ICON.edit, fn: vcRename },
+    { label: 'Восстановить ответ', icon: IG_IC.redo, cls: 'vca-rec', fn: () => vcRecover(p.id) },
     { label: 'Удалить проект', icon: ICON.trash, cls: 'd', fn: () => vcDelete(p.id) }
   ].filter(x => v || (x.fn !== vcExport && x.fn !== vcShare)));
 }
@@ -6751,7 +6911,7 @@ renderChat = (function (orig) { return function () { const r = orig.apply(this, 
    (e) стабильный префикс + подсказки кэша; (f) история: последние ходы + краткая сводка;
    (g) точная оценка «след. правка ≈ N ₽» и подсказка дешёвой модели; (h) короткий ответ-итог. */
 var VC_MAXOUT_FAM = [[/claude.*opus/i, 32000], [/claude|anthropic/i, 64000], [/gpt-?4o|gpt-?4\.1|gpt-?4-/i, 16384], [/gpt|\bo[134](-|$)/i, 64000], [/gemini/i, 65536], [/deepseek.*(r1|reason)/i, 32768], [/deepseek/i, 8192], [/grok/i, 32768], [/qwen|glm|kimi|minimax/i, 16384], [/llama|mistral|mixtral|gemma/i, 8192]];
-var VC_HIST_MSGS = 6, VC_FULL_LINES = 150, VC_MAX_CONT = 4, VC_PICK_LINES = 140;
+var VC_HIST_MSGS = 6, VC_FULL_LINES = 150, VC_MAX_CONT = 2, VC_PICK_LINES = 140;   // 0.7.9: не больше 2 продолжений, каждое — с подтверждения
 var VC_REWRITE = /(с\s+нуля|заново|перепиши|переделай\s+(вс[её]|полностью|целиком)|полностью\s+(переделай|перепиши|измени|поменяй)|нов(ое|ую)\s+приложени|другое\s+приложени|from\s+scratch|rewrite)/i;
 var VC_CONT = 'Твой предыдущий ответ оборвался из-за лимита длины. Продолжи РОВНО с последнего символа: без повторов уже написанного, без вступления и пояснений, не открывай блок кода заново — просто следующие символы.';
 function vcMaxOut(svc, id) {
@@ -6952,19 +7112,13 @@ function vcEditSummary(raw) {
   return t;
 }
 /* (b) нужно ли продолжение */
-function vcNeedsMore(raw, res, mode) {
-  if (res && res.finish === 'length') return true;
-  const s = String(raw || '');
-  const nO = (s.match(/^<{5,9}[ \t]*SEARCH/gm) || []).length, nC = (s.match(/^>{5,9}[ \t]*REPLACE/gm) || []).length;
-  if (nO > nC) return true;
-  const fences = (s.match(/```/g) || []).length;
-  if (fences % 2 === 1 && /```(html|edit)/i.test(s)) return true;
-  if (/<!doctype html|<html[\s>]/i.test(s) && !/<\/html>/i.test(s)) return true;
-  return false;
-}
+function vcNeedsMore(raw, res) { return !!(res && res.finish === 'length'); }   // 0.7.9: эвристики убраны — они и съели 147 ₽
 /* склейка частей: убираем повтор на стыке и повторно открытый блок кода */
 function vcJoin(base, add) {
   let a = String(add || '');
+  // 0.7.9: модель начала весь документ заново — второй копии файла не будет
+  const docRe = /<!doctype html|<html[\s>]/i, aj = a.slice(0, 400).search(docRe), bj = String(base || '').search(docRe);
+  if (aj >= 0 && bj >= 0) { if (/<\/html>/i.test(base)) return base; return base.slice(0, bj) + a.slice(aj); }
   const openFence = ((base.match(/```/g) || []).length % 2) === 1;
   if (openFence) a = a.replace(/^\s*```[a-z]*[ \t]*\n/i, '');
   // 0.7.7: блок уже закрыт, а продолжение снова открывает ```html — ставим перенос, чтобы ограждения не слиплись в ``````html
@@ -6995,13 +7149,16 @@ function vcEstNext(p, req) {
   const hist = (p.messages || []).filter(x => x.role === 'user' || x.role === 'assistant').slice(-VC_HIST_MSGS);
   const histT = hist.reduce((a, x) => a + est(vcHistText(x)), 0) + 150;
   let tin, tout;
-  if (!v) { tin = sysT + est(req || '') + 100; tout = 5000; }
+  // 0.7.9: вложения тоже идут на вход; первая версия — реалистично ~12 тыс. токенов ответа
+  let attT = 0; try { (VC.att || []).forEach(a => { if (a && a.status === 'ok') attT += (a.text ? Math.min(est(attTextBlock(a)), Math.ceil(VC_ATT_BUDGET / 3)) : 0) + (a.imgs || []).length * 700; }); } catch (e) { }
+  if (!v) { tin = sysT + est(req || '') + 100 + attT; tout = 12000; }
   else {
     const c = vcCtxFor(p, v, req || '', VC_REWRITE.test(req || '') ? 'full' : 'edit');
-    tin = sysT + histT + est(c.text) + est(req || '');
-    tout = c.full && /ПОЛНЫЙ/.test(c.text) ? est(v.code) + 150 : 650;
+    tin = sysT + histT + est(c.text) + est(req || '') + attT;
+    tout = c.full && /ПОЛНЫЙ/.test(c.text) ? est(v.code) + 400 : 1500;
   }
-  return { rub: costUsd(pr.pin, pr.pout, tin, tout) * S.rate * (1 + (MARKUP.chat || 0)), tin, tout, edit: !!v };
+  const k = S.rate * (1 + (MARKUP.chat || 0)), cap = vcOutCap(svc, m.id);
+  return { rub: costUsd(pr.pin, pr.pout, tin, tout) * k, max: Math.min(VC_CAP_RUB, costUsd(pr.pin, pr.pout, tin, cap) * k), tin, tout, edit: !!v };
 }
 function vcUpd() {
   const b = $('#vcSend'), ta = $('#vcInp'); if (!b || !ta) return;
@@ -7017,7 +7174,7 @@ function vcUpd() {
     const cur = vcModel(), list = vcModels(), cheap = list.find(x => x.id !== (cur && cur.id) && x.base > 0 && vcTier(x)[2] !== 'low' && x.base <= (list.find(y => y.id === (cur && cur.id)) || {}).base / 2);
     if (cheap) { const pr = cheap.p, r = costUsd(pr.pin, pr.pout, e.tin, e.tout) * S.rate * (1 + (MARKUP.chat || 0)); hint = '<span class="vccheap" role="button" tabindex="0" data-cheap="' + esc(cheap.id) + '" title="Мелкую правку можно сделать дешевле — нажмите, чтобы переключить модель">' + esc(cheap.name) + ' ≈ ' + fmtRub(r) + ' ₽</span>'; }
   }
-  cx.innerHTML = '<span>' + (e ? (e.edit ? 'след. правка' : 'первая версия') + ' ≈ ' + fmtRub(e.rub) + ' ₽' : '') + '</span>' + (hint ? '<span class="vccheapw">дешевле: ' + hint + '</span>' : '<span>' + (v ? 'Версия ' + v.n : 'Кода пока нет') + '</span>');
+  cx.innerHTML = '<span>' + (e ? (e.max > e.rub * 1.4 ? (e.edit ? 'правка' : '1-я версия') + ' ≈ ' + fmtRub(e.rub) + ' · до ' + fmtRub(e.max) + ' ₽' : (e.edit ? 'след. правка' : 'первая версия') + ' ≈ ' + fmtRub(e.rub) + ' ₽') : '') + '</span>' + (hint ? '<span class="vccheapw">дешевле: ' + hint + '</span>' : '<span>' + (v ? 'Версия ' + v.n : 'Кода пока нет') + '</span>');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.vccheap'); if (!b) return;
@@ -7026,14 +7183,152 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target && e.target.id === 'vcInp') vcUpd(); });
 
 /* ---------- генерация ---------- */
-async function vcGenerate(p, msg, atts) {
+/* ===================== 0.7.9: вайбкодинг — защита от перерасхода, зависаний и потери ответа =====================
+   • ответ ограничен VC_MAXTOK токенами (а не максимумом модели), рассуждения — «low»;
+   • продолжение только при finish_reason=length и только после подтверждения, не больше VC_MAX_CONT частей;
+   • лимит одного запроса ≈ VC_CAP_RUB ₽ и 10 минут — пауза и вопрос «Продолжить / Остановить»;
+   • поток молчит VC_IDLE_MS — обрываем и сохраняем то, что пришло;
+   • черновик ответа каждые ~10 с пишется в IndexedDB (vcpart:<id>) — переживает перезапуск. */
+var VC_MAXTOK = 32000, VC_CAP_RUB = 30, VC_CAP_MS = 10 * 60 * 1000, VC_IDLE_MS = 90000, VC_TPS = 21, VC_CHAT_MAXCODE = 3072;
+function vcOutCap(svc, id) { return Math.max(4096, Math.min(vcMaxOut(svc, id), VC_MAXTOK)); }
+function vcEffort(id) { return /thinking|reason|(^|[\/:-])r1\b|(^|\/)o[134](-|$)|gpt-?5|gemini-?(2\.5|3)|grok-?(3|4)|qwq/i.test(String(id || '')) ? 'low' : ''; }
+function vcRoundTok(g) {
+  if (!g || !g.rT0) return 0;
+  const seen = est(g.rBuf || '') + Math.ceil(Math.max(0, STREAM_PULSE.r - (g.r0 || 0)) / 3);
+  const floor = Math.max(0, (g.rc ? Date.now() : (g.rEnd || Date.now())) - g.rT0 - 20000) / 1000 * VC_TPS;
+  return Math.round(Math.max(seen, floor));
+}
+function vcLiveRub(g) {
+  const base = (g.cost && g.cost.rub) || 0;
+  if (!g.rc || !g.pr) return base;
+  return base + costUsd(g.pr.pin, g.pr.pout, g.rTin || 0, vcRoundTok(g)) * S.rate * (1 + (MARKUP.chat || 0));
+}
+function vcCostTxt(g) { return g && g.liveRub > 0.05 ? ' · ≈ ' + fmtRub(g.liveRub) + ' ₽' : ''; }
+function vcCapTick(g, now) {
+  g.liveRub = vcLiveRub(g);
+  if (!g.rc || g.wait || g.capHit) return;
+  if (g.liveRub >= g.capRub || now - g.t0 >= g.capMs) { g.capHit = true; try { g.rc.abort(); } catch (e) { } }
+}
+async function vcAskMore(g, need, n, maxTok, cache, codeTok) {
+  const st0 = g.st; g.wait = true; g.st = 'жду вашего решения…'; try { vcLiveUpd(); } catch (e) { }
+  const spent = (g.cost && g.cost.rub) || 0, mk = (tin, tout) => g.pr ? costUsd(g.pr.pin, g.pr.pout, tin, tout) * S.rate * (1 + (MARKUP.chat || 0)) : null;
+  let title, text;
+  if (need === 'cap') {
+    title = 'Пауза: лимит запроса';
+    text = 'Ответ уже стоит ≈ ' + fmtRub(spent) + ' ₽ и идёт ' + fmtSec((Date.now() - g.t0) / 1000) + '. Лимит одного запроса — ' + fmtRub(VC_CAP_RUB) + ' ₽ или 10 минут. Продолжить с того же места (ещё до ' + fmtRub(VC_CAP_RUB) + ' ₽ и 10 минут) или остановить и сохранить то, что пришло?';
+  } else if (need === 'rewrite') {
+    const nx = mk((g.rTin || 0) + (codeTok || 0), (codeTok || 0) + 200);
+    title = 'Правки не применились';
+    text = 'Модель прислала правки, которые не совпали с кодом. Переписать файл целиком? Это ещё один запрос ≈ ' + (nx != null ? fmtRub(nx) + ' ₽' : '?') + '. Уже потрачено ≈ ' + fmtRub(spent) + ' ₽.';
+  } else {
+    const tin = (g.rTin || 0) + est(g.rBuf || ''), nx = mk(cache ? tin * (n ? 0.2 : 1.1) : tin, Math.min(maxTok, 8000));
+    title = 'Ответ не поместился';
+    text = 'Модель упёрлась в лимит длины ответа. Потрачено ≈ ' + fmtRub(spent) + ' ₽. Дописать следующую часть ≈ ' + (nx != null ? fmtRub(nx) + ' ₽' : '?') + ' (оценка)? Осталось частей: ' + (VC_MAX_CONT - n) + '.';
+  }
+  // не поверх другого окна (пояснение про батарею, резервная копия): ждём, пока его закроют
+  while (document.getElementById('ovModal').classList.contains('show') && !g.ctrl.signal.aborted) await new Promise(r => setTimeout(r, 300));
+  if (g.ctrl.signal.aborted) { g.wait = false; g.st = st0 || ''; return false; }
+  const onAb = () => { const b = document.querySelector('#ovModal.show #modal button[data-r="0"]'); if (b) b.click(); };
+  g.ctrl.signal.addEventListener('abort', onAb);
+  const r = await dialog({ title, text, ok: 'Продолжить', cancel: 'Остановить' });
+  g.ctrl.signal.removeEventListener('abort', onAb);
+  g.wait = false; g.st = st0 || ''; g.last = Date.now(); if (g.hid) g.visT = Date.now();
+  if (r) { g.capRub = Math.max(g.capRub || 0, ((g.cost && g.cost.rub) || 0) + VC_CAP_RUB); g.capMs = Math.max(g.capMs || 0, Date.now() - g.t0 + VC_CAP_MS); }
+  return !!r;
+}
+function vcLiveSched(g) {
+  if (g.lt) return;
+  const wait = Math.max(0, 300 - (Date.now() - (g.lu || 0)));
+  g.lt = setTimeout(() => { g.lt = 0; if (VC.gen === g) vcLiveUpd(); }, wait);
+}
+/* черновик ответа в IndexedDB */
+function vcPartSave(g, force) {
+  if (!g || !g.pid || !g.raw) return;
+  const now = Date.now();
+  if (!force && (now - (g.pAt || 0) < 10000 || g.raw.length === g.pLen)) return;
+  g.pAt = now; g.pLen = g.raw.length;
+  idbPut('vcpart:' + g.pid, new Blob([JSON.stringify({ pid: g.pid, raw: g.raw, base: g.rBase || '', t: now, model: g.model || '' })], { type: 'application/json' }), 'part.json');
+  const o = ifRead(); if (o.vc && o.vc.pid === g.pid) { o.vc.idb = 1; o.vc.part = String(g.text || '').slice(-20000); o.vc.tf = g.tf || 0; ifWrite(o); }
+}
+async function vcPartGet(pid) { const r = await idbGet('vcpart:' + pid); if (!r || !r.blob) return null; try { return JSON.parse(await r.blob.text()); } catch (e) { return null; } }
+function vcPartDel(pid) { idbDel('vcpart:' + pid); }
+/* удалённые «Повторить» / остановленные ответы — последние 3, их можно вернуть через «Восстановить ответ» */
+function vcStash(p, text, why) {
+  text = String(text || ''); if (!p || !text.trim()) return;
+  p.lost = (p.lost || []).filter(x => x && x.text !== text).concat([{ t: Date.now(), text: text.slice(0, 600000), why: why || '' }]).slice(-3);
+}
+/* в чате никогда не показываем код длиннее 3 КБ — он в карточке версии */
+function vcChatSafe(t) {
+  t = String(t || '');
+  if (t.length <= VC_CHAT_MAXCODE) return t;
+  const segs = vcSegs(t); let out = '', last = 0;
+  for (const s of segs) {
+    const body = t.slice(s.body, s.close >= 0 ? s.close : s.end);
+    out += t.slice(last, s.tick);
+    if (body.length > VC_CHAT_MAXCODE || /<!doctype html|<html[\s>]/i.test(body)) out += '\n_(блок кода, ' + body.split('\n').length + ' строк, скрыт — код открывается в карточке версии)_\n';
+    else out += t.slice(s.tick, s.end);
+    last = s.end;
+  }
+  out += t.slice(last);
+  out = out.replace(/<!doctype html[\s\S]*?(?:<\/html>|$(?![\s\S]))/gi, x => x.length > VC_CHAT_MAXCODE ? '\n_(HTML-код скрыт)_\n' : x);
+  return out;
+}
+/* «Восстановить ответ»: черновик в IndexedDB, удалённые ответы, файлы фоновой службы (готовые и оборванные .part) */
+async function vcRecover(pid) {
+  const p = VC.cur && VC.cur.id === pid ? VC.cur : await vcLoad(pid);
+  if (!p || p._loadFail) { toast('Проект не прочитан — восстановление недоступно', 4000); return; }
+  toast('Ищу сохранённые ответы…', 1500);
+  const found = [], seen = new Set();
+  const add = (t, text, src) => { text = String(text || ''); const k = text.length + ':' + text.slice(-200); if (!text.trim() || seen.has(k)) return; seen.add(k); found.push({ t: t || 0, text, src }); };
+  try { const r = await vcPartGet(pid); if (r && r.raw) add(r.t, r.raw, 'черновик ответа'); } catch (e) { }
+  try { const o = ifRead(); if (o.vc && o.vc.pid === pid && o.vc.part) add(o.vc.t0, o.vc.part, 'незавершённый ответ'); } catch (e) { }
+  (p.lost || []).forEach(x => add(x.t, x.text, x.why || 'удалённый ответ'));
+  p.messages.forEach(x => { if (x.role === 'error' && x.partial) add(x.ts, x.partial, 'прерванный ответ в чате'); });
+  if (window.__chataiBgList) {
+    try {
+      const items = await window.__chataiBgList();
+      for (const it of (items || []).slice(0, 12)) {
+        let ref = {}; try { ref = JSON.parse(it.ref || '{}'); } catch (e) { }
+        if (ref.kind && ref.kind !== 'vc') continue; if (ref.pid && ref.pid !== pid) continue;
+        try { const tx = await window.__chataiBgText(it.id); add(it.t0, tx, it.partial ? 'файл фоновой службы (оборван)' : 'файл фоновой службы'); } catch (e) { }
+      }
+    } catch (e) { }
+  }
+  if (!found.length) { dialog({ title: 'Нечего восстанавливать', text: 'Для этого проекта не нашлось сохранённых ответов: ни черновика, ни файлов фоновой службы.', ok: 'Понятно', cancel: false }); return; }
+  found.sort((a, b) => b.t - a.t);
+  sheet('Восстановить ответ', found.slice(0, 8).map(f => {
+    const L = vcLive(f.text), d = f.t ? new Date(f.t) : null;
+    const when = d ? d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+    return { label: (when ? when + ' · ' : '') + f.src + ' · ' + (L.code ? L.code.lines + ' строк кода' + (L.code.done ? '' : ', не дописан') : fmtSize(f.text.length)), icon: VC_IC.code, fn: () => vcRestoreText(p, f) };
+  }));
+}
+async function vcRestoreText(p, f) {
+  const text = await SEC.scrub(p.id, f.text);
+  const ex = vcExtract(text);
+  if (ex && /<\/html>/i.test(ex.code)) {
+    const code = await SEC.scrub(p.id, ex.code), nn = (p.versions.length ? p.versions[p.versions.length - 1].n : 0) + 1;
+    p.versions.push({ n: nn, ts: Date.now(), code, req: 'восстановленный ответ', model: '' }); p.cur = nn;
+    p.messages.push({ id: uid(), role: 'assistant', content: 'Восстановил ответ (' + f.src + ').\n[[VCV:' + nn + ']]', ts: Date.now(), meta: 'восстановлено', approx: true });
+  } else {
+    p.messages = p.messages.filter(x => !(x.role === 'error' && x.partial === text));
+    p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: 'Восстановлено (' + f.src + ') — ответ не дописан. Можно «Продолжить» с того места.', partial: text, ts: Date.now() });
+  }
+  const ok = await vcSave(p);
+  if (VC.cur && VC.cur.id === p.id) { VC.cur = p; vcRenderMsgs(); } else vcRenderList();
+  toast(ok === false ? 'Не удалось сохранить' : 'Ответ восстановлен', 3000);
+}
+
+async function vcGenerate(p, msg, atts, gopt) {
+  gopt = gopt || {};
   const svc = S.service, m = vcModel(), usedModel = cleanId(m.id);
   const g = VC.gen = { pid: p.id, ctrl: new AbortController(), text: '', raw: '', model: m.name, status: '', t0: Date.now(), tf: 0 }; genStart('vc', g, { pid: p.id, msgId: msg.id, model: m.name });
   vcRenderMsgs();
   let err = null, vctx = null, tinEst = 0, cost = { rub: 0, any: false, real: true, rounds: 0 }, result = null;
-  const signal = g.ctrl.signal, v = vcVer(p), maxTok = vcMaxOut(svc, usedModel);
+  const signal = g.ctrl.signal, v = vcVer(p), maxTok = vcOutCap(svc, usedModel);
+  // 0.7.9: живая стоимость, лимит ≈ 30 ₽ / 10 мин на запрос — дальше только с подтверждения
+  g.cost = cost; g.pr = priceOf(svc, usedModel); g.capRub = VC_CAP_RUB; g.capMs = VC_CAP_MS;
   const req = msg.content || '';
-  let mode = !v || VC_REWRITE.test(req) ? 'full' : 'edit';
+  let mode = gopt.contFrom ? 'full' : (!v || VC_REWRITE.test(req) ? 'full' : 'edit');
   try {
     const names = (await SEC.list(p.id).catch(() => [])).map(s => s.name);
     const sysText = vcSys(names);
@@ -7064,41 +7359,82 @@ async function vcGenerate(p, msg, atts) {
     const setCtx = async need => { ctx = vcCtxFor(p, v, req, mode, need); mo.content = await SEC.scrub(p.id, summary + ctx.text + 'Запрос пользователя: ' + (req || '(см. вложения)') + attText); };
     const build = () => [sysMsg].concat(histMsgs, [{ role: 'user', content: contentFor(mo, vis, vctx, mo.id) }]);
     const whole = () => vctx && (vctx.mode === 'video' || vctx.mode === 'av');
-    /* один запрос + тихие продолжения; стоимость всех частей складывается */
-    const ask = async first => {
-      let payload = build(); tinEst = payload.reduce((a, x) => a + msgTok(x.content), 0);
-      g.raw = ''; g.text = '';
-      const onDelta = t => { if (t && !g.tf) g.tf = Date.now(); g.last = Date.now(); g.raw += t; g.text = vcDisp(g.raw); if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; vcLiveUpd(); }); };
-      const opts = { maxTokens: maxTok };
-      const runOnce = () => whole() && vctx.via === 'gemini' ? streamGemini(svc, usedModel, payload, signal, onDelta) : streamChat(svc, usedModel, payload, signal, onDelta, opts);
-      let res = null;
-      try { res = await runOnce(); }
-      catch (e1) {
-        if (!signal.aborted && !g.raw && sysMsg.content !== sysText && /HTTP 400|400/.test(String(e1 && (e1.status || e1.message)))) { VC.noCache = true; sysMsg.content = sysText; payload = build(); res = await runOnce(); }
-        else {
-          if (!first || signal.aborted || g.raw || !vctx) throw e1;
-          if (whole()) { toast('Сервис не принял видео целиком — отправляю кадры + расшифровку речи', 5000); g.status = 'расшифровываю речь…'; vcLiveUpd(); await toTranscript(vctx, svc, signal); await sbReady(); g.status = ''; payload = build(); res = await streamChat(svc, usedModel, payload, signal, onDelta, opts); }
-          else if (vctx.sb) { let last = e1; for (let lv = (vctx.level || 0) + 1; lv <= 3 && !res; lv++) { await setSb(vctx, lv); payload = build(); try { res = await streamChat(svc, usedModel, payload, signal, onDelta, opts); } catch (e2) { last = e2; if (signal.aborted || g.raw) throw e2; } } if (!res) throw last; }
-          else throw e1;
+    const cacheOn = () => vcCacheOk(svc, usedModel);
+    // 0.7.9: один путь запроса (без «запасных» повторов), ограничение длины ответа и рассуждений, таймаут тишины потока
+    const opts = { maxTokens: maxTok, idleMs: VC_IDLE_MS, noFallback: true, effort: vcEffort(usedModel) };
+    const runOnce = (msgs, sig, od) => whole() && vctx.via === 'gemini' ? streamGemini(svc, usedModel, msgs, sig, od) : streamChat(svc, usedModel, msgs, sig, od, opts);
+    /* один запрос (раунд): свой AbortController — лимит стоимости/времени обрывает только этот раунд */
+    const round = async (mk, base, first) => {
+      let msgs = mk();
+      const rc = new AbortController(), onAb = () => rc.abort(); signal.addEventListener('abort', onAb);
+      g.rc = rc; g.capHit = false; g.rT0 = Date.now(); g.rTf = 0; g.rBuf = ''; g.rBase = base; g.r0 = STREAM_PULSE.r;
+      g.rTin = msgs.reduce((a, x) => a + msgTok(x.content), 0); if (first) tinEst = g.rTin;
+      if (!base) { g.raw = ''; g.text = ''; }
+      vcPartSave(g, true);
+      const od = t => { if (t && !g.tf) g.tf = Date.now(); if (t && !g.rTf) g.rTf = Date.now(); g.last = Date.now(); g.rBuf += t; if (!base || g.rBuf.length >= 240) { g.raw = base ? vcJoin(base, g.rBuf) : g.rBuf; g.text = vcDisp(g.raw); } vcLiveSched(g); const nw = Date.now(); if (nw - (g.capAt || 0) > 2000) { g.capAt = nw; vcCapTick(g, nw); vcPartSave(g, false); } };
+      let res = null, e0 = null;
+      try {
+        try { res = await runOnce(msgs, rc.signal, od); }
+        catch (e1) {
+          if (rc.signal.aborted || g.rBuf) throw e1;
+          const is400 = /HTTP 400|400/.test(String(e1 && (e1.status || e1.message)));
+          if (is400 && msgs.some(x => Array.isArray(x.content) && x.content.some(c => c && c.cache_control))) {
+            VC.noCache = true; sysMsg.content = sysText; msgs = mk(); g.rTin = msgs.reduce((a, x) => a + msgTok(x.content), 0); res = await runOnce(msgs, rc.signal, od);
+          } else if (first && vctx) {
+            if (whole()) { toast('Сервис не принял видео целиком — отправляю кадры + расшифровку речи', 5000); g.status = 'расшифровываю речь…'; vcLiveUpd(); await toTranscript(vctx, svc, signal); await sbReady(); g.status = ''; msgs = mk(); res = await streamChat(svc, usedModel, msgs, rc.signal, od, opts); }
+            else if (vctx.sb) { let last = e1; for (let lv = (vctx.level || 0) + 1; lv <= 3 && !res; lv++) { await setSb(vctx, lv); msgs = mk(); try { res = await streamChat(svc, usedModel, msgs, rc.signal, od, opts); } catch (e2) { last = e2; if (rc.signal.aborted || g.rBuf) throw e2; } } if (!res) throw last; }
+            else throw e1;
+          } else throw e1;
         }
+      } catch (e) { e0 = e; }
+      g.rEnd = Date.now(); signal.removeEventListener('abort', onAb); g.rc = null;
+      if (g.rBuf) { g.raw = base ? vcJoin(base, g.rBuf) : g.rBuf; g.text = vcDisp(g.raw); }
+      const tok = vcRoundTok(g);
+      if (res || g.rBuf || tok > 0) {
+        const c = vcRub(svc, usedModel, res && res.usage, g.rTin, Math.max(est(g.rBuf), tok));
+        if (c.rub != null) { cost.rub += c.rub; cost.any = true; } if (!c.real) cost.real = false; cost.rounds++;
       }
-      const add = r => { const c = vcRub(svc, usedModel, r && r.usage, tinEst, est(g.raw)); if (c.rub != null) { cost.rub += c.rub; cost.any = true; } if (!c.real) cost.real = false; cost.rounds++; };
-      add(res);
-      let n = 0;
-      while (n < VC_MAX_CONT && !signal.aborted && vcNeedsMore(g.raw, res, mode)) {
-        n++; const base = g.raw; let buf = '';
-        const cp = payload.concat([{ role: 'assistant', content: base }, { role: 'user', content: VC_CONT }]);
-        const od = t => { if (t && !g.tf) g.tf = Date.now(); g.last = Date.now(); buf += t; if (buf.length >= 240) { g.raw = vcJoin(base, buf); g.text = vcDisp(g.raw); } if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; vcLiveUpd(); }); };
-        const tin2 = cp.reduce((a, x) => a + msgTok(x.content), 0);
-        res = await streamChat(svc, usedModel, cp, signal, od, opts);
-        g.raw = vcJoin(base, buf); g.text = vcDisp(g.raw);
-        const c = vcRub(svc, usedModel, res && res.usage, tin2, est(buf)); if (c.rub != null) { cost.rub += c.rub; cost.any = true; } if (!c.real) cost.real = false; cost.rounds++;
+      g.liveRub = cost.rub; vcPartSave(g, true);
+      if (e0) { if (g.capHit && !signal.aborted) return { finish: 'cap' }; throw e0; }
+      return res || {};
+    };
+    /* ответ целиком: продолжение — только если модель упёрлась в лимит длины (finish_reason=length)
+       или в лимит стоимости/времени, и каждый раз — только после подтверждения пользователя */
+    const ask = async (first, contFrom) => {
+      let res = null, n = 0, ext = 0; const cuts = [];
+      // продолжение: прежние части — отдельными блоками с cache_control, чтобы следующий раунд читал их из кэша
+      const asst = base => {
+        if (!cacheOn()) return base;
+        const parts = []; let prev = 0;
+        cuts.forEach(c => { if (c > prev && c <= base.length) { parts.push(base.slice(prev, c)); prev = c; } });
+        if (prev < base.length) parts.push(base.slice(prev));
+        return parts.map((t, i) => i >= parts.length - 3 ? { type: 'text', text: t, cache_control: { type: 'ephemeral' } } : { type: 'text', text: t });
+      };
+      const cut = () => { if (g.raw.length && (!cuts.length || g.raw.length > cuts[cuts.length - 1])) cuts.push(g.raw.length); };
+      if (!contFrom) res = await round(build, '', first);
+      else { g.raw = contFrom; g.text = vcDisp(contFrom); }
+      cut();
+      for (;;) {
+        if (signal.aborted) break;
+        let need = '';
+        if (contFrom && !res) need = 'resume';
+        else if (res && res.finish === 'cap') need = 'cap';
+        else if (res && res.finish === 'length') need = 'length';
+        if (!need) break;
+        if (need === 'length' && n >= VC_MAX_CONT) { g.contMax = true; break; }
+        if (need !== 'resume') { const ok = await vcAskMore(g, need, n, maxTok, cacheOn()); if (!ok || signal.aborted) { g.userStop = true; break; } }
+        if (need === 'length') n++; else if (need === 'cap') ext++;
+        if (ext > 8) break;
+        const base = g.raw;
+        if (!base.trim()) { res = await round(build, '', first); continue; }
+        res = await round(() => build().concat([{ role: 'assistant', content: asst(base) }, { role: 'user', content: VC_CONT }]), base, false);
+        cut();
       }
       return { raw: g.raw, res, cont: n };
     };
     await setCtx();
-    let r = await ask(true);
-    if (mode === 'edit' && !signal.aborted) {
+    let r = await ask(true, gopt.contFrom || '');
+    if (mode === 'edit' && !signal.aborted && !g.userStop) {
       const need = r.raw.match(/\[\[NEED:([^\]]{1,300})\]\]/);
       if (need && !vcParseEdits(r.raw).length && !vcExtract(r.raw)) {
         g.st = 'смотрю нужные разделы…'; await setCtx(need[1].split(/[,;]\s*/).map(x => x.trim()).filter(Boolean)); g.st = '';
@@ -7108,9 +7444,12 @@ async function vcGenerate(p, msg, atts) {
       if (blocks.length) {
         const ap = vcApplyEdits(v.code, blocks);
         if (!ap.fails.length && ap.code !== v.code) result = { kind: 'edit', code: ap.code, summary: vcEditSummary(r.raw), n: blocks.length };
-        else if (!signal.aborted) {
-          mode = 'full'; g.st = 'переписываю файл целиком…'; await setCtx('retry'); g.st = '';
-          r = await ask(false);
+        else if (!signal.aborted && !g.userStop) {
+          // 0.7.9: переписать файл целиком — тоже только с согласия (это ещё один полный запрос)
+          if (await vcAskMore(g, 'rewrite', 0, maxTok, cacheOn(), est(v.code))) {
+            mode = 'full'; g.st = 'переписываю файл целиком…'; await setCtx('retry'); g.st = '';
+            r = await ask(false);
+          } else g.userStop = true;
         }
       }
     }
@@ -7121,10 +7460,17 @@ async function vcGenerate(p, msg, atts) {
   } catch (e) { err = e; }
   liveImgs.delete(msg.id); videoMem.delete(msg.id);
   if (g.raf) cancelAnimationFrame(g.raf);
-  const raw = g.raw, aborted = signal.aborted, tk = genTimes(g), intr = genIntr(g, err); VC.gen = null; g.endOk = !err; g.endUser = aborted && !intr; genEnd(g);
+  if (g.lt) { clearTimeout(g.lt); g.lt = 0; }
+  if (window.__chataiUnloading) { try { const o = ifRead(); if (o.vc && o.vc.pid === p.id && g.raw) { o.vc.part = String(g.raw).slice(-200000); ifWrite(o); } } catch (e) { } return; }   // 0.7.9: перезагрузка — ответ поднимет восстановление
+  const raw = g.raw, aborted = signal.aborted, tk = genTimes(g);
+  // 0.7.9: обрыв сети/тишина посреди ответа — это «Прервано» с сохранённой частью, а не ошибка без текста
+  const intr = genIntr(g, err) || (err && !aborted && raw.trim() ? 'stall' : '');
+  VC.gen = null; g.endOk = !err; g.endUser = aborted && !intr; genEnd(g);
   const rub = cost.any ? cost.rub : null, real = cost.real && cost.any;
-  const meta = (rub != null ? '≈ ' + fmtRub(rub) + ' ₽' + (real ? '' : ' (оценка)') + ' · ' : '') + m.name + (aborted ? ' · остановлено' : '');
+  const meta = (rub != null ? '≈ ' + fmtRub(rub) + ' ₽' + (real ? '' : ' (оценка)') + ' · ' : '') + m.name + (aborted ? ' · остановлено' : '') + (cost.rounds > 1 ? ' · частей: ' + cost.rounds : '');
   if (rub) { addSpent(rub); save(); if (typeof renderBalance === 'function') try { renderBalance(); } catch (e) { } }
+  try { if (typeof refreshBalance === 'function') setTimeout(() => { refreshBalance().catch(() => { }); }, 1500); } catch (e) { }
+  const done = async () => { const ok = await vcSave(p); if (ok !== false) vcPartDel(p.id); if (VC.cur === p) vcRenderMsgs(); vcBusy(); };
   const pushVer = async (code, reqLabel) => {
     code = await SEC.scrub(p.id, code);
     const nn = (p.versions.length ? p.versions[p.versions.length - 1].n : 0) + 1;
@@ -7137,40 +7483,42 @@ async function vcGenerate(p, msg, atts) {
     const nn = await pushVer(result.code, reqLabel);
     const sum = await SEC.scrub(p.id, result.summary || ('Готово: внёс правки (' + result.n + ').'));
     p.messages.push({ id: uid(), role: 'assistant', content: sum + '\n[[VCV:' + nn + ']]', ts: Date.now(), think: tk.think, took: tk.total, cost: rub, approx: !real, mname: m.name, diff: result.n, meta: meta + ' · правка', model: usedModel });
-    vcSave(p); if (VC.cur === p) { vcRenderMsgs(); VC.errs = []; vcTab('prev'); }
-    vcBusy(); return;
+    await done(); if (VC.cur === p) { VC.errs = []; vcTab('prev'); }
+    return;
   }
-  if (intr && !vcExtract(raw)) {
-    p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: intrText(intr), partial: raw.trim() ? await SEC.scrub(p.id, raw) : '', ts: Date.now() });
-    vcSave(p); if (VC.cur === p) vcRenderMsgs(); vcBusy(); return;
+  const docOpen = /<!doctype html|<html[\s>]/i.test(raw), docShut = /<\/html>/i.test(raw);
+  const cut = !aborted && raw.trim() && docOpen && !docShut;     // код начат, но не дописан
+  if ((intr && !vcExtract(raw)) || (intr && cut) || (cut && (g.userStop || g.contMax || err))) {
+    const why = intr ? intrText(intr) : g.userStop ? 'Остановлено по вашему решению — код не дописан.' : 'Модель не уложилась в ' + (VC_MAX_CONT + 1) + ' части — код не дописан.';
+    p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: why + (rub ? ' Потрачено ≈ ' + fmtRub(rub) + ' ₽.' : ''), partial: raw.trim() ? await SEC.scrub(p.id, raw) : '', ts: Date.now() });
+    await done(); return;
   }
   if (raw.trim() && (!err || aborted)) {
-    const ex = !aborted ? vcExtract(raw) : null; let content = raw;
+    const ex = !aborted && !cut ? vcExtract(raw) : null; let content = raw;
     if (ex) {
       const nn = await pushVer(ex.code, reqLabel);
       content = raw.slice(0, ex.start) + '\n[[VCV:' + nn + ']]\n' + raw.slice(ex.end);
-    } else if (/```(html|edit)|^<{5,9}[ \t]*SEARCH/im.test(raw)) {
+    } else if (/```(html|edit)|^<{5,9}[ \t]*SEARCH/im.test(raw) || cut) {
       const pre = vcEditSummary(raw);
       if (aborted) content = (pre ? pre + '\n\n' : '') + 'Остановлено — код этой правки не сохранён, текущая версия не изменилась.';
-      else { p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: 'Модель не смогла дописать код целиком (частей: ' + cost.rounds + '). Нажмите «Повторить» или выберите модель с большим лимитом ответа.', partial: '', ts: Date.now() }); vcSave(p); if (VC.cur === p) vcRenderMsgs(); vcBusy(); return; }
+      else { p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: 'Модель не дописала код целиком (частей: ' + cost.rounds + '). Можно «Продолжить» с того места или «Повторить».', partial: await SEC.scrub(p.id, raw), ts: Date.now() }); await done(); return; }
+      if (aborted && raw.length > 3000) vcStash(p, await SEC.scrub(p.id, raw), 'остановленный ответ');
     }
     content = content.replace(/\[\[NEED:[^\]]*\]\]/g, '');
-    if (ex) { const k = content.indexOf('[[VCV:'); if (k >= 0) { const e2 = content.indexOf(']]', k) + 2; content = content.slice(0, e2) + vcCleanPost(content.slice(e2)); } }
-    content = content.trim();
+    if (ex) { const k = content.indexOf('[[VCV:'); if (k >= 0) { const e2 = content.indexOf(']]', k) + 2; content = content.slice(0, k) + content.slice(k, e2) + vcCleanPost(vcChatSafe(content.slice(e2))); } }
+    content = vcChatSafe(content).trim();
     p.messages.push({ id: uid(), role: 'assistant', content: content, ts: Date.now(), think: tk.think, took: tk.total, cost: rub, approx: !real, mname: m.name, stopped: aborted && !intr ? true : undefined, meta: meta, model: usedModel });
-    vcSave(p);
-    if (VC.cur === p) { vcRenderMsgs(); if (ex) { VC.errs = []; vcTab('prev'); } }
+    await done();
+    if (VC.cur === p && ex) { VC.errs = []; vcTab('prev'); }
   } else if (err && !aborted) {
     const info = errInfo(err);
     p.messages.push({ id: uid(), role: 'error', content: await SEC.scrub(p.id, info.text || 'Ошибка'), ts: Date.now() });
-    vcSave(p); if (VC.cur === p) vcRenderMsgs();
+    await done();
   } else {
-    if (!aborted) { p.messages.push({ id: uid(), role: 'error', content: 'Модель вернула пустой ответ. Нажмите «Повторить» или выберите другую модель.', ts: Date.now() }); vcSave(p); }
-    if (VC.cur === p) vcRenderMsgs();
+    if (!aborted) p.messages.push({ id: uid(), role: 'error', content: 'Модель вернула пустой ответ. Нажмите «Повторить» или выберите другую модель.', ts: Date.now() });
+    await done();
   }
-  vcBusy();
 }
-
 /* ===== 0.7.3 ===== */
 /* tweetnacl 1.0.3 (public domain) — для шифрования секретов GitHub (sealed box) */
 !function(i){"use strict";var m=function(r,n){this.hi=0|r,this.lo=0|n},v=function(r){var n,e=new Float64Array(16);if(r)for(n=0;n<r.length;n++)e[n]=r[n];return e},a=function(){throw new Error("no PRNG")},o=new Uint8Array(16),e=new Uint8Array(32);e[0]=9;var c=v(),w=v([1]),g=v([56129,1]),y=v([30883,4953,19914,30187,55467,16705,2637,112,59544,30585,16505,36039,65139,11119,27886,20995]),l=v([61785,9906,39828,60374,45398,33411,5274,224,53552,61171,33010,6542,64743,22239,55772,9222]),t=v([54554,36645,11616,51542,42930,38181,51040,26924,56412,64982,57905,49316,21502,52590,14035,8553]),f=v([26200,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214]),s=v([41136,18958,6951,50414,58488,44335,6150,12099,55207,15867,153,11085,57099,20417,9344,11139]);function h(r,n){return r<<n|r>>>32-n}function b(r,n){var e=255&r[n+3];return(e=(e=e<<8|255&r[n+2])<<8|255&r[n+1])<<8|255&r[n+0]}function B(r,n){var e=r[n]<<24|r[n+1]<<16|r[n+2]<<8|r[n+3],t=r[n+4]<<24|r[n+5]<<16|r[n+6]<<8|r[n+7];return new m(e,t)}function p(r,n,e){var t;for(t=0;t<4;t++)r[n+t]=255&e,e>>>=8}function S(r,n,e){r[n]=e.hi>>24&255,r[n+1]=e.hi>>16&255,r[n+2]=e.hi>>8&255,r[n+3]=255&e.hi,r[n+4]=e.lo>>24&255,r[n+5]=e.lo>>16&255,r[n+6]=e.lo>>8&255,r[n+7]=255&e.lo}function u(r,n,e,t,o){var i,a=0;for(i=0;i<o;i++)a|=r[n+i]^e[t+i];return(1&a-1>>>8)-1}function A(r,n,e,t){return u(r,n,e,t,16)}function _(r,n,e,t){return u(r,n,e,t,32)}function U(r,n,e,t,o){var i,a,f,u=new Uint32Array(16),c=new Uint32Array(16),w=new Uint32Array(16),y=new Uint32Array(4);for(i=0;i<4;i++)c[5*i]=b(t,4*i),c[1+i]=b(e,4*i),c[6+i]=b(n,4*i),c[11+i]=b(e,16+4*i);for(i=0;i<16;i++)w[i]=c[i];for(i=0;i<20;i++){for(a=0;a<4;a++){for(f=0;f<4;f++)y[f]=c[(5*a+4*f)%16];for(y[1]^=h(y[0]+y[3]|0,7),y[2]^=h(y[1]+y[0]|0,9),y[3]^=h(y[2]+y[1]|0,13),y[0]^=h(y[3]+y[2]|0,18),f=0;f<4;f++)u[4*a+(a+f)%4]=y[f]}for(f=0;f<16;f++)c[f]=u[f]}if(o){for(i=0;i<16;i++)c[i]=c[i]+w[i]|0;for(i=0;i<4;i++)c[5*i]=c[5*i]-b(t,4*i)|0,c[6+i]=c[6+i]-b(n,4*i)|0;for(i=0;i<4;i++)p(r,4*i,c[5*i]),p(r,16+4*i,c[6+i])}else for(i=0;i<16;i++)p(r,4*i,c[i]+w[i]|0)}function E(r,n,e,t){U(r,n,e,t,!1)}function x(r,n,e,t){return U(r,n,e,t,!0),0}var d=new Uint8Array([101,120,112,97,110,100,32,51,50,45,98,121,116,101,32,107]);function K(r,n,e,t,o,i,a){var f,u,c=new Uint8Array(16),w=new Uint8Array(64);if(!o)return 0;for(u=0;u<16;u++)c[u]=0;for(u=0;u<8;u++)c[u]=i[u];for(;64<=o;){for(E(w,c,a,d),u=0;u<64;u++)r[n+u]=(e?e[t+u]:0)^w[u];for(f=1,u=8;u<16;u++)f=f+(255&c[u])|0,c[u]=255&f,f>>>=8;o-=64,n+=64,e&&(t+=64)}if(0<o)for(E(w,c,a,d),u=0;u<o;u++)r[n+u]=(e?e[t+u]:0)^w[u];return 0}function Y(r,n,e,t,o){return K(r,n,null,0,e,t,o)}function L(r,n,e,t,o){var i=new Uint8Array(32);return x(i,t,o,d),Y(r,n,e,t.subarray(16),i)}function T(r,n,e,t,o,i,a){var f=new Uint8Array(32);return x(f,i,a,d),K(r,n,e,t,o,i.subarray(16),f)}function k(r,n){var e,t=0;for(e=0;e<17;e++)t=t+(r[e]+n[e]|0)|0,r[e]=255&t,t>>>=8}var z=new Uint32Array([5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]);function R(r,n,e,t,o,i){var a,f,u,c,w=new Uint32Array(17),y=new Uint32Array(17),l=new Uint32Array(17),s=new Uint32Array(17),h=new Uint32Array(17);for(u=0;u<17;u++)y[u]=l[u]=0;for(u=0;u<16;u++)y[u]=i[u];for(y[3]&=15,y[4]&=252,y[7]&=15,y[8]&=252,y[11]&=15,y[12]&=252,y[15]&=15;0<o;){for(u=0;u<17;u++)s[u]=0;for(u=0;u<16&&u<o;++u)s[u]=e[t+u];for(s[u]=1,t+=u,o-=u,k(l,s),f=0;f<17;f++)for(u=w[f]=0;u<17;u++)w[f]=w[f]+l[u]*(u<=f?y[f-u]:320*y[f+17-u]|0)|0;for(f=0;f<17;f++)l[f]=w[f];for(u=c=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;for(c=c+l[16]|0,l[16]=3&c,c=5*(c>>>2)|0,u=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;c=c+l[16]|0,l[16]=c}for(u=0;u<17;u++)h[u]=l[u];for(k(l,z),a=0|-(l[16]>>>7),u=0;u<17;u++)l[u]^=a&(h[u]^l[u]);for(u=0;u<16;u++)s[u]=i[u+16];for(s[16]=0,k(l,s),u=0;u<16;u++)r[n+u]=l[u];return 0}function P(r,n,e,t,o,i){var a=new Uint8Array(16);return R(a,0,e,t,o,i),A(r,n,a,0)}function M(r,n,e,t,o){var i;if(e<32)return-1;for(T(r,0,n,0,e,t,o),R(r,16,r,32,e-32,r),i=0;i<16;i++)r[i]=0;return 0}function N(r,n,e,t,o){var i,a=new Uint8Array(32);if(e<32)return-1;if(L(a,0,32,t,o),0!==P(n,16,n,32,e-32,a))return-1;for(T(r,0,n,0,e,t,o),i=0;i<32;i++)r[i]=0;return 0}function O(r,n){var e;for(e=0;e<16;e++)r[e]=0|n[e]}function C(r){var n,e;for(e=0;e<16;e++)r[e]+=65536,n=Math.floor(r[e]/65536),r[(e+1)*(e<15?1:0)]+=n-1+37*(n-1)*(15===e?1:0),r[e]-=65536*n}function F(r,n,e){for(var t,o=~(e-1),i=0;i<16;i++)t=o&(r[i]^n[i]),r[i]^=t,n[i]^=t}function Z(r,n){var e,t,o,i=v(),a=v();for(e=0;e<16;e++)a[e]=n[e];for(C(a),C(a),C(a),t=0;t<2;t++){for(i[0]=a[0]-65517,e=1;e<15;e++)i[e]=a[e]-65535-(i[e-1]>>16&1),i[e-1]&=65535;i[15]=a[15]-32767-(i[14]>>16&1),o=i[15]>>16&1,i[14]&=65535,F(a,i,1-o)}for(e=0;e<16;e++)r[2*e]=255&a[e],r[2*e+1]=a[e]>>8}function G(r,n){var e=new Uint8Array(32),t=new Uint8Array(32);return Z(e,r),Z(t,n),_(e,0,t,0)}function q(r){var n=new Uint8Array(32);return Z(n,r),1&n[0]}function D(r,n){var e;for(e=0;e<16;e++)r[e]=n[2*e]+(n[2*e+1]<<8);r[15]&=32767}function I(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]+e[t]|0}function V(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]-e[t]|0}function X(r,n,e){var t,o,i=new Float64Array(31);for(t=0;t<31;t++)i[t]=0;for(t=0;t<16;t++)for(o=0;o<16;o++)i[t+o]+=n[t]*e[o];for(t=0;t<15;t++)i[t]+=38*i[t+16];for(t=0;t<16;t++)r[t]=i[t];C(r),C(r)}function j(r,n){X(r,n,n)}function H(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=253;0<=e;e--)j(t,t),2!==e&&4!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function J(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=250;0<=e;e--)j(t,t),1!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function Q(r,n,e){var t,o,i=new Uint8Array(32),a=new Float64Array(80),f=v(),u=v(),c=v(),w=v(),y=v(),l=v();for(o=0;o<31;o++)i[o]=n[o];for(i[31]=127&n[31]|64,i[0]&=248,D(a,e),o=0;o<16;o++)u[o]=a[o],w[o]=f[o]=c[o]=0;for(f[0]=w[0]=1,o=254;0<=o;--o)F(f,u,t=i[o>>>3]>>>(7&o)&1),F(c,w,t),I(y,f,c),V(f,f,c),I(c,u,w),V(u,u,w),j(w,y),j(l,f),X(f,c,f),X(c,u,y),I(y,f,c),V(f,f,c),j(u,f),V(c,w,l),X(f,c,g),I(f,f,w),X(c,c,f),X(f,w,l),X(w,u,a),j(u,y),F(f,u,t),F(c,w,t);for(o=0;o<16;o++)a[o+16]=f[o],a[o+32]=c[o],a[o+48]=u[o],a[o+64]=w[o];var s=a.subarray(32),h=a.subarray(16);return H(s,s),X(h,h,s),Z(r,h),0}function W(r,n){return Q(r,n,e)}function $(r,n){return a(n,32),W(r,n)}function rr(r,n,e){var t=new Uint8Array(32);return Q(t,e,n),x(r,o,t,d)}var nr=M,er=N;function tr(){var r,n,e,t=0,o=0,i=0,a=0,f=65535;for(e=0;e<arguments.length;e++)t+=(r=arguments[e].lo)&f,o+=r>>>16,i+=(n=arguments[e].hi)&f,a+=n>>>16;return new m((i+=(o+=t>>>16)>>>16)&f|(a+=i>>>16)<<16,t&f|o<<16)}function or(r,n){return new m(r.hi>>>n,r.lo>>>n|r.hi<<32-n)}function ir(){var r,n=0,e=0;for(r=0;r<arguments.length;r++)n^=arguments[r].lo,e^=arguments[r].hi;return new m(e,n)}function ar(r,n){var e,t,o=32-n;return n<32?(e=r.hi>>>n|r.lo<<o,t=r.lo>>>n|r.hi<<o):n<64&&(e=r.lo>>>n|r.hi<<o,t=r.hi>>>n|r.lo<<o),new m(e,t)}var fr=[new m(1116352408,3609767458),new m(1899447441,602891725),new m(3049323471,3964484399),new m(3921009573,2173295548),new m(961987163,4081628472),new m(1508970993,3053834265),new m(2453635748,2937671579),new m(2870763221,3664609560),new m(3624381080,2734883394),new m(310598401,1164996542),new m(607225278,1323610764),new m(1426881987,3590304994),new m(1925078388,4068182383),new m(2162078206,991336113),new m(2614888103,633803317),new m(3248222580,3479774868),new m(3835390401,2666613458),new m(4022224774,944711139),new m(264347078,2341262773),new m(604807628,2007800933),new m(770255983,1495990901),new m(1249150122,1856431235),new m(1555081692,3175218132),new m(1996064986,2198950837),new m(2554220882,3999719339),new m(2821834349,766784016),new m(2952996808,2566594879),new m(3210313671,3203337956),new m(3336571891,1034457026),new m(3584528711,2466948901),new m(113926993,3758326383),new m(338241895,168717936),new m(666307205,1188179964),new m(773529912,1546045734),new m(1294757372,1522805485),new m(1396182291,2643833823),new m(1695183700,2343527390),new m(1986661051,1014477480),new m(2177026350,1206759142),new m(2456956037,344077627),new m(2730485921,1290863460),new m(2820302411,3158454273),new m(3259730800,3505952657),new m(3345764771,106217008),new m(3516065817,3606008344),new m(3600352804,1432725776),new m(4094571909,1467031594),new m(275423344,851169720),new m(430227734,3100823752),new m(506948616,1363258195),new m(659060556,3750685593),new m(883997877,3785050280),new m(958139571,3318307427),new m(1322822218,3812723403),new m(1537002063,2003034995),new m(1747873779,3602036899),new m(1955562222,1575990012),new m(2024104815,1125592928),new m(2227730452,2716904306),new m(2361852424,442776044),new m(2428436474,593698344),new m(2756734187,3733110249),new m(3204031479,2999351573),new m(3329325298,3815920427),new m(3391569614,3928383900),new m(3515267271,566280711),new m(3940187606,3454069534),new m(4118630271,4000239992),new m(116418474,1914138554),new m(174292421,2731055270),new m(289380356,3203993006),new m(460393269,320620315),new m(685471733,587496836),new m(852142971,1086792851),new m(1017036298,365543100),new m(1126000580,2618297676),new m(1288033470,3409855158),new m(1501505948,4234509866),new m(1607167915,987167468),new m(1816402316,1246189591)];function ur(r,n,e){var t,o,i,a=[],f=[],u=[],c=[];for(o=0;o<8;o++)a[o]=u[o]=B(r,8*o);for(var w,y,l,s,h,v,g,b,p,A,_,U,E,x,d=0;128<=e;){for(o=0;o<16;o++)c[o]=B(n,8*o+d);for(o=0;o<80;o++){for(i=0;i<8;i++)f[i]=u[i];for(t=tr(u[7],ir(ar(x=u[4],14),ar(x,18),ar(x,41)),(p=u[4],A=u[5],_=u[6],0,U=p.hi&A.hi^~p.hi&_.hi,E=p.lo&A.lo^~p.lo&_.lo,new m(U,E)),fr[o],c[o%16]),f[7]=tr(t,ir(ar(b=u[0],28),ar(b,34),ar(b,39)),(l=u[0],s=u[1],h=u[2],0,v=l.hi&s.hi^l.hi&h.hi^s.hi&h.hi,g=l.lo&s.lo^l.lo&h.lo^s.lo&h.lo,new m(v,g))),f[3]=tr(f[3],t),i=0;i<8;i++)u[(i+1)%8]=f[i];if(o%16==15)for(i=0;i<16;i++)c[i]=tr(c[i],c[(i+9)%16],ir(ar(y=c[(i+1)%16],1),ar(y,8),or(y,7)),ir(ar(w=c[(i+14)%16],19),ar(w,61),or(w,6)))}for(o=0;o<8;o++)u[o]=tr(u[o],a[o]),a[o]=u[o];d+=128,e-=128}for(o=0;o<8;o++)S(r,8*o,a[o]);return e}var cr=new Uint8Array([106,9,230,103,243,188,201,8,187,103,174,133,132,202,167,59,60,110,243,114,254,148,248,43,165,79,245,58,95,29,54,241,81,14,82,127,173,230,130,209,155,5,104,140,43,62,108,31,31,131,217,171,251,65,189,107,91,224,205,25,19,126,33,121]);function wr(r,n,e){var t,o=new Uint8Array(64),i=new Uint8Array(256),a=e;for(t=0;t<64;t++)o[t]=cr[t];for(ur(o,n,e),e%=128,t=0;t<256;t++)i[t]=0;for(t=0;t<e;t++)i[t]=n[a-e+t];for(i[e]=128,i[(e=256-128*(e<112?1:0))-9]=0,S(i,e-8,new m(a/536870912|0,a<<3)),ur(o,i,e),t=0;t<64;t++)r[t]=o[t];return 0}function yr(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v(),c=v(),w=v();V(e,r[1],r[0]),V(w,n[1],n[0]),X(e,e,w),I(t,r[0],r[1]),I(w,n[0],n[1]),X(t,t,w),X(o,r[3],n[3]),X(o,o,l),X(i,r[2],n[2]),I(i,i,i),V(a,t,e),V(f,i,o),I(u,i,o),I(c,t,e),X(r[0],a,f),X(r[1],c,u),X(r[2],u,f),X(r[3],a,c)}function lr(r,n,e){var t;for(t=0;t<4;t++)F(r[t],n[t],e)}function sr(r,n){var e=v(),t=v(),o=v();H(o,n[2]),X(e,n[0],o),X(t,n[1],o),Z(r,t),r[31]^=q(e)<<7}function hr(r,n,e){var t,o;for(O(r[0],c),O(r[1],w),O(r[2],w),O(r[3],c),o=255;0<=o;--o)lr(r,n,t=e[o/8|0]>>(7&o)&1),yr(n,r),yr(r,r),lr(r,n,t)}function vr(r,n){var e=[v(),v(),v(),v()];O(e[0],t),O(e[1],f),O(e[2],w),X(e[3],t,f),hr(r,e,n)}function gr(r,n,e){var t,o=new Uint8Array(64),i=[v(),v(),v(),v()];for(e||a(n,32),wr(o,n,32),o[0]&=248,o[31]&=127,o[31]|=64,vr(i,o),sr(r,i),t=0;t<32;t++)n[t+32]=r[t];return 0}var br=new Float64Array([237,211,245,92,26,99,18,88,214,156,247,162,222,249,222,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16]);function pr(r,n){var e,t,o,i;for(t=63;32<=t;--t){for(e=0,o=t-32,i=t-12;o<i;++o)n[o]+=e-16*n[t]*br[o-(t-32)],e=Math.floor((n[o]+128)/256),n[o]-=256*e;n[o]+=e,n[t]=0}for(o=e=0;o<32;o++)n[o]+=e-(n[31]>>4)*br[o],e=n[o]>>8,n[o]&=255;for(o=0;o<32;o++)n[o]-=e*br[o];for(t=0;t<32;t++)n[t+1]+=n[t]>>8,r[t]=255&n[t]}function Ar(r){var n,e=new Float64Array(64);for(n=0;n<64;n++)e[n]=r[n];for(n=0;n<64;n++)r[n]=0;pr(r,e)}function _r(r,n,e,t){var o,i,a=new Uint8Array(64),f=new Uint8Array(64),u=new Uint8Array(64),c=new Float64Array(64),w=[v(),v(),v(),v()];wr(a,t,32),a[0]&=248,a[31]&=127,a[31]|=64;var y=e+64;for(o=0;o<e;o++)r[64+o]=n[o];for(o=0;o<32;o++)r[32+o]=a[32+o];for(wr(u,r.subarray(32),e+32),Ar(u),vr(w,u),sr(r,w),o=32;o<64;o++)r[o]=t[o];for(wr(f,r,e+64),Ar(f),o=0;o<64;o++)c[o]=0;for(o=0;o<32;o++)c[o]=u[o];for(o=0;o<32;o++)for(i=0;i<32;i++)c[o+i]+=f[o]*a[i];return pr(r.subarray(32),c),y}function Ur(r,n,e,t){var o,i=new Uint8Array(32),a=new Uint8Array(64),f=[v(),v(),v(),v()],u=[v(),v(),v(),v()];if(e<64)return-1;if(function(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v();if(O(r[2],w),D(r[1],n),j(o,r[1]),X(i,o,y),V(o,o,r[2]),I(i,r[2],i),j(a,i),j(f,a),X(u,f,a),X(e,u,o),X(e,e,i),J(e,e),X(e,e,o),X(e,e,i),X(e,e,i),X(r[0],e,i),j(t,r[0]),X(t,t,i),G(t,o)&&X(r[0],r[0],s),j(t,r[0]),X(t,t,i),G(t,o))return 1;q(r[0])===n[31]>>7&&V(r[0],c,r[0]),X(r[3],r[0],r[1])}(u,t))return-1;for(o=0;o<e;o++)r[o]=n[o];for(o=0;o<32;o++)r[o+32]=t[o];if(wr(a,r,e),Ar(a),hr(f,u,a),vr(u,n.subarray(32)),yr(f,u),sr(i,f),e-=64,_(n,0,i,0)){for(o=0;o<e;o++)r[o]=0;return-1}for(o=0;o<e;o++)r[o]=n[o+64];return e}function Er(r,n){if(32!==r.length)throw new Error("bad key size");if(24!==n.length)throw new Error("bad nonce size")}function xr(){for(var r=0;r<arguments.length;r++)if(!(arguments[r]instanceof Uint8Array))throw new TypeError("unexpected type, use Uint8Array")}function dr(r){for(var n=0;n<r.length;n++)r[n]=0}i.lowlevel={crypto_core_hsalsa20:x,crypto_stream_xor:T,crypto_stream:L,crypto_stream_salsa20_xor:K,crypto_stream_salsa20:Y,crypto_onetimeauth:R,crypto_onetimeauth_verify:P,crypto_verify_16:A,crypto_verify_32:_,crypto_secretbox:M,crypto_secretbox_open:N,crypto_scalarmult:Q,crypto_scalarmult_base:W,crypto_box_beforenm:rr,crypto_box_afternm:nr,crypto_box:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),nr(r,n,e,t,a)},crypto_box_open:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),er(r,n,e,t,a)},crypto_box_keypair:$,crypto_hash:wr,crypto_sign:_r,crypto_sign_keypair:gr,crypto_sign_open:Ur,crypto_secretbox_KEYBYTES:32,crypto_secretbox_NONCEBYTES:24,crypto_secretbox_ZEROBYTES:32,crypto_secretbox_BOXZEROBYTES:16,crypto_scalarmult_BYTES:32,crypto_scalarmult_SCALARBYTES:32,crypto_box_PUBLICKEYBYTES:32,crypto_box_SECRETKEYBYTES:32,crypto_box_BEFORENMBYTES:32,crypto_box_NONCEBYTES:24,crypto_box_ZEROBYTES:32,crypto_box_BOXZEROBYTES:16,crypto_sign_BYTES:64,crypto_sign_PUBLICKEYBYTES:32,crypto_sign_SECRETKEYBYTES:64,crypto_sign_SEEDBYTES:32,crypto_hash_BYTES:64,gf:v,D:y,L:br,pack25519:Z,unpack25519:D,M:X,A:I,S:j,Z:V,pow2523:J,add:yr,set25519:O,modL:pr,scalarmult:hr,scalarbase:vr},i.randomBytes=function(r){var n=new Uint8Array(r);return a(n,r),n},i.secretbox=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(32+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+32]=r[i];return M(o,t,t.length,n,e),o.subarray(16)},i.secretbox.open=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(16+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+16]=r[i];return t.length<32||0!==N(o,t,t.length,n,e)?null:o.subarray(32)},i.secretbox.keyLength=32,i.secretbox.nonceLength=24,i.secretbox.overheadLength=16,i.scalarMult=function(r,n){if(xr(r,n),32!==r.length)throw new Error("bad n size");if(32!==n.length)throw new Error("bad p size");var e=new Uint8Array(32);return Q(e,r,n),e},i.scalarMult.base=function(r){if(xr(r),32!==r.length)throw new Error("bad n size");var n=new Uint8Array(32);return W(n,r),n},i.scalarMult.scalarLength=32,i.scalarMult.groupElementLength=32,i.box=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox(r,n,o)},i.box.before=function(r,n){xr(r,n),function(r,n){if(32!==r.length)throw new Error("bad public key size");if(32!==n.length)throw new Error("bad secret key size")}(r,n);var e=new Uint8Array(32);return rr(e,r,n),e},i.box.after=i.secretbox,i.box.open=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox.open(r,n,o)},i.box.open.after=i.secretbox.open,i.box.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(32);return $(r,n),{publicKey:r,secretKey:n}},i.box.keyPair.fromSecretKey=function(r){if(xr(r),32!==r.length)throw new Error("bad secret key size");var n=new Uint8Array(32);return W(n,r),{publicKey:n,secretKey:new Uint8Array(r)}},i.box.publicKeyLength=32,i.box.secretKeyLength=32,i.box.sharedKeyLength=32,i.box.nonceLength=24,i.box.overheadLength=i.secretbox.overheadLength,i.sign=function(r,n){if(xr(r,n),64!==n.length)throw new Error("bad secret key size");var e=new Uint8Array(64+r.length);return _r(e,r,r.length,n),e},i.sign.open=function(r,n){if(xr(r,n),32!==n.length)throw new Error("bad public key size");var e=new Uint8Array(r.length),t=Ur(e,r,r.length,n);if(t<0)return null;for(var o=new Uint8Array(t),i=0;i<o.length;i++)o[i]=e[i];return o},i.sign.detached=function(r,n){for(var e=i.sign(r,n),t=new Uint8Array(64),o=0;o<t.length;o++)t[o]=e[o];return t},i.sign.detached.verify=function(r,n,e){if(xr(r,n,e),64!==n.length)throw new Error("bad signature size");if(32!==e.length)throw new Error("bad public key size");var t,o=new Uint8Array(64+r.length),i=new Uint8Array(64+r.length);for(t=0;t<64;t++)o[t]=n[t];for(t=0;t<r.length;t++)o[t+64]=r[t];return 0<=Ur(i,o,o.length,e)},i.sign.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(64);return gr(r,n),{publicKey:r,secretKey:n}},i.sign.keyPair.fromSecretKey=function(r){if(xr(r),64!==r.length)throw new Error("bad secret key size");for(var n=new Uint8Array(32),e=0;e<n.length;e++)n[e]=r[32+e];return{publicKey:n,secretKey:new Uint8Array(r)}},i.sign.keyPair.fromSeed=function(r){if(xr(r),32!==r.length)throw new Error("bad seed size");for(var n=new Uint8Array(32),e=new Uint8Array(64),t=0;t<32;t++)e[t]=r[t];return gr(n,e,!0),{publicKey:n,secretKey:e}},i.sign.publicKeyLength=32,i.sign.secretKeyLength=64,i.sign.seedLength=32,i.sign.signatureLength=64,i.hash=function(r){xr(r);var n=new Uint8Array(64);return wr(n,r,r.length),n},i.hash.hashLength=64,i.verify=function(r,n){return xr(r,n),0!==r.length&&0!==n.length&&(r.length===n.length&&0===u(r,0,n,0,r.length))},i.setPRNG=function(r){a=r},function(){var o="undefined"!=typeof self?self.crypto||self.msCrypto:null;if(o&&o.getRandomValues){i.setPRNG(function(r,n){var e,t=new Uint8Array(n);for(e=0;e<n;e+=65536)o.getRandomValues(t.subarray(e,e+Math.min(n-e,65536)));for(e=0;e<n;e++)r[e]=t[e];dr(t)})}else"undefined"!=typeof require&&(o=require("crypto"))&&o.randomBytes&&i.setPRNG(function(r,n){var e,t=o.randomBytes(n);for(e=0;e<n;e++)r[e]=t[e];dr(t)})}()}("undefined"!=typeof module&&module.exports?module.exports:self.nacl=self.nacl||{});

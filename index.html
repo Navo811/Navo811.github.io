@@ -760,6 +760,48 @@ body{touch-action:manipulation}
 .vcb:empty{display:none}
 .atts.umedia.n1 .ath{width:auto;height:auto;max-width:none;max-height:none}
 .atts.umedia.n1 .ath img{width:auto;height:auto;max-width:min(240px,64vw);max-height:300px;min-width:72px;min-height:72px;object-fit:cover}
+/* 0.7.5: «Возможности» — сочные градиентные карточки, белые значки */
+.capg{display:flex;align-items:center;gap:8px;margin:20px 4px 10px;font-size:13px;font-weight:700}
+.capg i{width:18px;height:6px;border-radius:3px;display:block;background:linear-gradient(90deg,var(--ga,#3390EC),var(--gb,#5AA9F5))}
+.capg.g0,.capc.g0{--ga:#2F7BF6;--gb:#5B5BEF}
+.capg.g1,.capc.g1{--ga:#0FA5A0;--gb:#12B981}
+.capg.g2,.capc.g2{--ga:#7C4DFF;--gb:#B44DE0}.capg.g3,.capc.g3{--ga:#FF7A3D;--gb:#F5478A}.capg.g4,.capc.g4{--ga:#33407A;--gb:#2B6CB0}
+.capg.g0{color:#2657C9}.capg.g1{color:#0B7F73}.capg.g2{color:#6B3FD6}.capg.g3{color:#C9432B}.capg.g4{color:#33407A}
+.capgrid{gap:10px}
+.capc{position:relative;overflow:hidden;min-height:132px;padding:13px 12px 14px;border-radius:20px;border:0;color:#fff;
+  background:linear-gradient(145deg,var(--a),var(--b));
+  box-shadow:0 8px 20px -8px var(--sh,rgba(37,99,235,.55)),0 2px 6px rgba(16,24,40,.08),inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s}
+.capc::before{content:"";position:absolute;right:-34px;top:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 68%);pointer-events:none}
+.capc::after{content:"";position:absolute;left:-30px;bottom:-50px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%);pointer-events:none}
+.capc:active{transform:scale(.965);box-shadow:0 4px 10px -6px var(--sh,rgba(37,99,235,.5)),0 1px 3px rgba(16,24,40,.08)}
+/* Учёба — синий → индиго */
+.capc.g0.k0{--a:#1F62E0;--b:#3F37D6;--sh:#1F62E0cc}
+.capc.g0.k1{--a:#1B58D6;--b:#4A36D6;--sh:#1B58D6cc}
+.capc.g0.k2{--a:#1A66D8;--b:#2E4CD4;--sh:#1A66D8cc}
+.capc.g0.k3{--a:#2B54DA;--b:#5A31D0;--sh:#2B54DAcc}
+/* Работа — бирюза → изумруд */
+.capc.g1.k0{--a:#0B7488;--b:#0A7463;--sh:#0B7488cc}
+.capc.g1.k1{--a:#0A6E78;--b:#086B59;--sh:#0A6E78cc}
+.capc.g1.k2{--a:#096C82;--b:#0D7A5E;--sh:#096C82cc}
+.capc.g1.k3{--a:#0B7470;--b:#08695F;--sh:#0B7470cc}
+/* Консультанты — фиолетовый */
+.capc.g2.k0{--a:#6A3BEA;--b:#8A2FC0;--sh:#6A3BEAcc}
+.capc.g2.k1{--a:#6638DC;--b:#9630BA;--sh:#6638DCcc}
+.capc.g2.k2{--a:#5F43DE;--b:#8B31C6;--sh:#5F43DEcc}
+.capc.g2.k3{--a:#6C36DA;--b:#9A34B4;--sh:#6C36DAcc}
+/* Жизнь — оранжевый → розовый */
+.capc.g3.k0{--a:#C7471A;--b:#C4274F;--sh:#C7471Acc}
+.capc.g3.k1{--a:#BC421C;--b:#BC2447;--sh:#BC421Ccc}
+.capc.g3.k2{--a:#C24C1E;--b:#C42A5A;--sh:#C24C1Ecc}
+.capc.g3.k3{--a:#B94220;--b:#B9274C;--sh:#B94220cc}
+/* Техника — глубокий синий */
+.capc.g4.k0{--a:#31408A;--b:#2455A6;--sh:#31408Acc}
+.capc.g4.k1{--a:#2C3A7E;--b:#2A5CA8;--sh:#2C3A7Ecc}
+.capi{position:relative;z-index:1;width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;margin-bottom:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.capi svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.capc b{position:relative;z-index:1;color:#fff;font-size:15px;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.10)}
+.capc small{position:relative;z-index:1;color:rgba(255,255,255,.94);font-size:12.5px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -1139,7 +1181,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.7.4';
+const APP_VER = '0.7.5';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -7382,6 +7424,41 @@ function vcAttRec(a) {
   const img = (a.kind === 'image' || a.kind === 'video') && a.thumb && a.file && /^data:image\/jpeg;base64,/.test(a.thumb);
   if (img) idbPut(a.id, a.file, a.name);
   return { name: a.name, kind: a.kind, size: a.size, sent: a.sent || '', id: img ? a.id : undefined, thumb: img ? a.thumb : undefined };
+}
+
+/* ================= 0.7.5: «Возможности» — градиентные карточки и белые значки ================= */
+var CAP_ICONS = {
+  essay: '<path d="M12 6.5C10.3 5.1 7.6 4.5 4 5v13c3.6-.5 6.3.1 8 1.5 1.7-1.4 4.4-2 8-1.5V5c-3.6-.5-6.3.1-8 1.5z"/><path d="M12 6.5v13"/>',
+  tasks: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7"/><path d="M9 11.5h1M14 11.5h1M9 15.5h1M14 15.5h1M9 18.5h6"/>',
+  english: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 12.5z"/><path d="M7.5 12.5l2.2-5.5 2.2 5.5M8.3 10.8h2.8"/><path d="M14.5 12.5V7M14.5 8.6c1.4-1.4 2.6-.6 2.6.8v3.1"/>',
+  exam: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c0 1.4 2.5 2.7 5.5 2.7s5.5-1.3 5.5-2.7v-4.2"/><path d="M21.5 9.5V15"/>',
+  resume: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="10.5" cy="12" r="1.6"/><path d="M8 16.5c.5-1.4 1.4-2 2.5-2s2 .6 2.5 2"/><path d="M14 12.5h2.5M14 15.5h2.5"/>',
+  letters: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.8 7l8.2 6 8.2-6"/>',
+  biz: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5c5.5 2.3 12.5 2.3 18 0"/><path d="M12 12.8v2"/>',
+  marketer: '<path d="M3.5 20.5h17"/><path d="M5.5 16.5l4.5-5 3.5 3 6-7.5"/><path d="M16 7h3.5v3.5"/>',
+  copy: '<path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>',
+  market: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M15 12.5l-6 3.5"/><circle cx="10" cy="12.4" r="1"/><circle cx="14" cy="15.9" r="1"/>',
+  lawyer: '<path d="M12 4v16.5M8 20.5h8"/><path d="M5 7h14"/><path d="M6.5 7L4 13h5zM17.5 7L15 13h5z"/><circle cx="12" cy="5" r="1.2"/>',
+  health: '<path d="M6 3.5v5a4 4 0 0 0 8 0v-5"/><path d="M10 12.5v2.5a5 5 0 0 0 10 0v-1.5"/><circle cx="20" cy="11.5" r="2"/>',
+  psych: '<path d="M12 20s-7.5-4.3-7.5-10A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 3c0 5.7-7.5 10-7.5 10z"/><path d="M9.3 12.3c.7 1.1 1.6 1.6 2.7 1.6s2-.5 2.7-1.6"/>',
+  finance: '<ellipse cx="9" cy="7" rx="5" ry="2.5"/><path d="M4 7v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7"/><path d="M4 11.5V16c0 1.4 2.2 2.5 5 2.5 1 0 1.9-.1 2.6-.4"/><circle cx="17" cy="16.5" r="4"/><path d="M15.7 16.5h2.6M17 15.2v2.6"/>',
+  diet: '<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 9c0-1.5 1.5-1.5 1.5-3M13.5 9c0-1.5 1.5-1.5 1.5-3"/>',
+  fitness: '<path d="M7 8v8M17 8v8M3.5 10v4M20.5 10v4M7 12h10"/>',
+  travel: '<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+  congrats: '<path d="M3.5 20.5L7 10l7 7z"/><path d="M6 15.3l2.7 2.7"/><path d="M11.5 5.5c1.6.8 2.4 2.2 2.2 4M15.5 3.5c2.2 1.2 3.2 3.2 2.8 5.8"/><path d="M15.5 11l3.5-1.5M17 14.5l3.5 1"/><circle cx="10" cy="3" r=".6"/><circle cx="20.5" cy="6.5" r=".6"/>',
+  vibe: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/><path d="M9.5 12.5L7 15l2.5 2.5M14.5 12.5L17 15l-2.5 2.5"/>',
+  excel: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M3.5 14.5h17M9.5 4v16M15 4v16"/>'
+};
+function capIcon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (CAP_ICONS[id] || '') + '</svg>'; }
+function capsBuild() {
+  if (CAPS_BUILT) return; CAPS_BUILT = true;
+  const host = $('#pnImage').parentNode, t = document.createElement('div');
+  t.innerHTML = '<div class="panel" id="pnCaps"><div class="ph"><button class="ib" data-close="pnCaps" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Возможности</h2></div><div class="pb caps" id="capsBody"></div></div>';
+  host.appendChild(t.firstElementChild);
+  const gi = g => Math.max(0, CAP_GROUPS.indexOf(g));
+  $('#capsBody').innerHTML = '<p class="capsub">Выберите помощника — откроется отдельный чат, настроенный под задачу.</p>' + CAP_GROUPS.map(g => '<div class="capg g' + gi(g) + '"><i></i>' + esc(g) + '</div><div class="capgrid">' +
+    CAPS.filter(c => c.g === g).map((c, i) => '<button type="button" class="capc g' + gi(g) + ' k' + (i % 4) + '" data-cap="' + c.id + '"><span class="capi">' + capIcon(c.id) + '</span><b>' + esc(c.t) + '</b><small>' + esc(c.d) + '</small></button>').join('') + '</div>').join('');
+  $('#capsBody').onclick = e => { const b = e.target.closest('[data-cap]'); if (b) capsPick(b.dataset.cap); };
 }
 
 </script>

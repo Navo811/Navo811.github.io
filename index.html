@@ -731,6 +731,35 @@ body{touch-action:manipulation}
 .ghres{margin:6px 2px 0;font-size:13px}.ghres:empty{display:none}.ghres.bad{color:var(--red)}.ghres.good{color:var(--green)}
 .ghhow{margin-top:8px;font-size:13.5px}.ghhow summary{color:#1C7CD5;font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}.ghhow ol{padding-left:20px;margin:4px 0 0;line-height:1.45}.ghhow li{margin:4px 0}
 .apkgh{margin:0 6px 4px}
+/* 0.7.4: голосовой ввод — «кардиограмма» */
+.card.dicting>:not(.dictbox){display:none!important}
+.dictbox{display:none}
+.card.dicting>.dictbox{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 4px}
+.dictbox .dbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .12s}
+.dictbox .dbtn:active{transform:scale(.92)}
+.dictbox .dx{color:var(--muted);background:var(--bg2)}
+.dictbox .dok{color:#fff;background:#3390EC}
+.dictbox.wait .dok{opacity:.6}
+.dictbox .dwave{position:relative;flex:1;min-width:0;height:44px}
+.dictbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dictbox .dcap{position:absolute;left:0;right:0;bottom:-2px;font-size:11px;line-height:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left;pointer-events:none;opacity:.85}
+.dictbox .dcap:not(.on){direction:ltr}
+.dictbox .dtime{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;min-width:34px;text-align:right}
+/* 0.7.4: остановленный ответ */
+.stopb{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0;padding:3px 10px 3px 8px;border-radius:10px;background:rgba(229,57,53,.1);color:#e53935;font-size:12.5px;font-weight:500}
+.stopb i{width:8px;height:8px;border-radius:2px;background:currentColor;display:block}
+.bub.md:empty{display:none}
+.mn.stopm{color:#e53935;font-weight:500}
+/* 0.7.4: фото пользователя над сообщением */
+.atts.umedia{justify-content:flex-end;margin:0 0 6px;gap:6px;max-width:100%}
+.atts.umedia .ath{width:200px;height:200px;max-width:62vw;max-height:62vw;border-radius:16px;background:var(--bg2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.atts.umedia.n2 .ath{width:140px;height:140px;max-width:40vw;max-height:40vw}
+.atts.umedia.n3 .ath{width:96px;height:96px;max-width:27vw;max-height:27vw}
+.atts.umedia .ath:active{opacity:.85}
+.vcm.u .atts.umedia{align-self:flex-end}
+.vcb:empty{display:none}
+.atts.umedia.n1 .ath{width:auto;height:auto;max-width:none;max-height:none}
+.atts.umedia.n1 .ath img{width:auto;height:auto;max-width:min(240px,64vw);max-height:300px;min-width:72px;min-height:72px;object-fit:cover}
 </style>
 </head>
 <body>
@@ -1110,7 +1139,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.7.3';
+const APP_VER = '0.7.4';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1594,13 +1623,13 @@ function footHtml(m) {
 }
 function msgEl(m) {
   const row = document.createElement('div'); row.dataset.id = m.id;
-  if (m.role === 'user') { row.className = 'row u'; row.innerHTML = '<div class="ubox"><div class="bub">' + attHtml(m) + esc(m.show !== undefined ? m.show : m.content) + '</div><button type="button" class="ucopy" data-act="copymsg" aria-label="Копировать">' + ICON.copy + '</button></div>'; }
+  if (m.role === 'user') { row.className = 'row u'; const ut = m.show !== undefined ? m.show : m.content, uf = attHtml(m, 'files'); row.innerHTML = '<div class="ubox">' + attHtml(m, 'media') + (uf || String(ut || '').trim() ? '<div class="bub">' + uf + esc(ut) + '</div>' : '') + '<button type="button" class="ucopy" data-act="copymsg" aria-label="Копировать">' + ICON.copy + '</button></div>'; }
   else if (m.role === 'error') {
     row.className = 'row';
     row.innerHTML = '<div class="err">' + esc(m.content) + (m.detail ? '<small>' + esc(m.detail) + '</small>' : '') +
       '<div class="eb">' + (m.action === 'settings' ? '<button data-act="gosettings">Открыть «Сервис»</button>' : '') + (m.action === 'model' ? '<button data-act="gomodel">Поменять модель</button>' : '') + (m.action === 'reattach' ? '<button data-act="reattach">Прикрепить заново</button>' : '') + (m.detail ? '<button data-act="copyerr">Скопировать подробности</button>' : '') + '<button data-act="retry">Повторить</button></div></div>';
   } else if (m.greet) { row.className = 'row a greet'; row.innerHTML = greetHtml(m); }
-  else { row.className = 'row a'; row.innerHTML = thinkHtml(m) + vnoteHtml(m) + '<div class="bub md">' + renderMd(m.content || '') + '</div>' + fileCardHtml(m) + fileErrHtml(m) + imgCtaHtml(m) + footHtml(m); }
+  else { row.className = 'row a'; row.innerHTML = thinkHtml(m) + vnoteHtml(m) + '<div class="bub md">' + renderMd(m.content || '') + '</div>' + fileCardHtml(m) + fileErrHtml(m) + imgCtaHtml(m) + stopHtml(m) + footHtml(m); }
   return row;
 }
 function renderChat() {
@@ -2394,6 +2423,7 @@ async function handleFileAct(act, m) {
   } catch (e) { toast('Не удалось собрать файл: ' + (e && e.message || 'ошибка')); }
 }
 async function send() {
+  if (!gen && dictBusy()) { toast('Сначала закончи диктовку: ✓ — вставить текст, ✕ — отменить'); return; }
   if (gen) { if (gen.chatId === curId) { gen.ctrl.abort(); return; } toast('Идёт ответ в другом чате'); return; }
   if (sendLock) return;
   const text = inp.value.trim(); if (!text && !pending.length) return;
@@ -2449,7 +2479,7 @@ async function send() {
   inp.value = ''; setCompMode('auto', true); renderChat(); generate(c);
 }
 var sendLock = false;
-function convOf(c) { return c.messages.filter(m => !m.greet && (m.role === 'user' || m.role === 'assistant')); }
+function convOf(c) { return c.messages.filter(m => !m.greet && (m.role === 'user' || (m.role === 'assistant' && !(m.stopped && !String(m.content || '').trim())))); }
 async function summarize(c, conv, keepStart) {
   const from = c.summaryUpto || 0, svc = S.service, mdl = curModel();
   const part = conv.slice(from, keepStart).map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content.slice(0, 6000)).join('\n\n');
@@ -2564,7 +2594,9 @@ async function generate(c) {
       if ((vctx.mode === 'video' || vctx.mode === 'av') && VMARK_RE.test(vis)) { vis = vis.replace(VMARK_RE, '').trim() || 'Модель сообщила, что видео не получила.'; vctx.missed = true; if (vctx.via === 'chat') S.vidNoInline = true; }
       vmode = { sent: vctx.sb ? vctx.sent : '', lv: vctx.level || 0, mode: vctx.mode, n: (vctx.v.frames || []).length, why: vctx.why || '', tr: vctx.tr ? vctx.tr.slice(0, 6000) : '', missed: !!vctx.missed, rejected: vctx.rejected || '', via: vctx.via || '' };
     }
-    c.messages.push({ id: uid(), role: 'assistant', content: vis, model: nameOf(svc, usedModel), modelId: usedModel, cost: rub, approx, tin, tout, ts: Date.now(), think: tk.think, took: tk.total, cut: intr ? true : undefined, file: file || undefined, fileErr: fileErr || undefined, vmode: vmode, imgPrompt: imgPromptOf(vis, lastUserText(c)) || undefined });
+    c.messages.push({ id: uid(), role: 'assistant', content: vis, model: nameOf(svc, usedModel), modelId: usedModel, cost: rub, approx, tin, tout, ts: Date.now(), think: tk.think, took: tk.total, cut: intr ? true : undefined, stopped: aborted && !intr ? true : undefined, file: file || undefined, fileErr: fileErr || undefined, vmode: vmode, imgPrompt: imgPromptOf(vis, lastUserText(c)) || undefined });
+  } else if (aborted && !intr) {
+    c.messages.push({ id: uid(), role: 'assistant', content: '', model: nameOf(svc, usedModel), modelId: usedModel, cost: 0, approx: true, tin: 0, tout: 0, ts: Date.now(), stopped: true });
   } else if (fileReq && !aborted) {
     const sug = suggestFileModel(usedModel);
     c.messages.push({ id: uid(), role: 'assistant', content: 'Не получилось собрать файл из ответа модели.', model: nameOf(svc, usedModel), modelId: usedModel, cost: 0, approx: true, tin: 0, tout: 0, ts: Date.now(), fileErr: { suggestId: sug && sug.id, suggestName: sug ? sug.name : '' } });
@@ -2603,7 +2635,7 @@ async function generate(c) {
 function retryLast() {
   if (gen) return; const c = chat();
   c.messages = c.messages.filter(m => m.role !== 'error');
-  while (c.messages.length && c.messages[c.messages.length - 1].role === 'assistant' && (c.messages[c.messages.length - 1].fileErr || (c.messages[c.messages.length - 1].vmode && c.messages[c.messages.length - 1].vmode.missed) || c.messages[c.messages.length - 1].cut)) c.messages.pop();
+  while (c.messages.length && c.messages[c.messages.length - 1].role === 'assistant' && (c.messages[c.messages.length - 1].fileErr || (c.messages[c.messages.length - 1].vmode && c.messages[c.messages.length - 1].vmode.missed) || c.messages[c.messages.length - 1].cut || (c.messages[c.messages.length - 1].stopped && !String(c.messages[c.messages.length - 1].content || '').trim()))) c.messages.pop();
   if (!c.messages.length || c.messages[c.messages.length - 1].role !== 'user') { renderChat(); return; }
   if (needSetup()) return; renderChat(); generate(c);
 }
@@ -3241,7 +3273,7 @@ async function procImage(f) {
   let full = scaleJpeg(src, w, h, 1024, 0.75);
   if (full.length > 300000) full = scaleJpeg(src, w, h, 896, 0.62);
   if (full.length > 300000) full = scaleJpeg(src, w, h, 768, 0.55);
-  const thumb = scaleJpeg(src, w, h, 160, 0.65);
+  const thumb = scaleJpeg(src, w, h, 288, 0.7);
   if (src.close) src.close(); if (url) URL.revokeObjectURL(url);
   return { full, thumb };
 }
@@ -5426,7 +5458,7 @@ async function vcSend() {
     const ok = await dialog({ title: 'Модель не видит картинки', text: '«' + m.name + '» работает только с текстом. Картинки и кадры видео она не получит. Выбрать другую модель?', ok: 'Выбрать модель', alt: 'Отправить без картинок' });
     if (ok === true) { vcOpenModels(); return; } if (ok !== 'alt') return;
   }
-  const msg = { id: uid(), role: 'user', content: await SEC.scrub(p.id, text), ts: Date.now(), atts: ready.map(a => ({ name: a.name, kind: a.kind, size: a.size, sent: a.sent || '' })) };
+  const msg = { id: uid(), role: 'user', content: await SEC.scrub(p.id, text), ts: Date.now(), atts: ready.map(vcAttRec) };
   p.messages = p.messages.filter(x => x.role !== 'error');
   p.messages.push(msg);
   ta.value = ''; ta.style.height = ''; VC.att = []; vcChips();
@@ -5872,7 +5904,7 @@ function vcAsstHtml(m) {
 function vcFoot(m) {
   let h = footHtml({ id: m.id, model: m.mname || '', cost: m.cost, approx: m.approx, vote: m.vote });
   if (m.cost === undefined) h = h.replace(/<span class="cost nop">[^<]*<\/span>/, '').replace('<span class="mn"></span>', '<span class="mn">' + esc(m.meta || '') + '</span>');
-  if (m.stopped) h = h.replace('</div><div class="fb">', '<span class="mn">· остановлено</span></div><div class="fb">');
+  if (m.stopped) h = h.replace('</div><div class="fb">', '<span class="mn stopm">⏹ Остановлено</span></div><div class="fb">');
   return h;
 }
 function vcRenderMsgs() {
@@ -5880,7 +5912,7 @@ function vcRenderMsgs() {
   let h = '';
   if (!p.messages.length && !VC.gen) h = '<div class="vcempty">' + VC_IC.code + '<p>Опишите приложение: что оно делает, как выглядит. Можно прикрепить ZIP, файлы, скриншоты или видео с правками.</p><div class="vctpl sm">' + VC_TPL.map((t, i) => '<button type="button" data-tpl="' + i + '"><i>' + t.e + '</i><span>' + esc(t.t) + '</span></button>').join('') + '</div></div>';
   p.messages.forEach(m => {
-    if (m.role === 'user') h += '<div class="vcm u" data-id="' + esc(m.id) + '"><div class="vcb">' + esc(m.show || m.content || '').replace(/\n/g, '<br>') + vcAttChips(m.atts) + '</div></div>';
+    if (m.role === 'user') h += '<div class="vcm u" data-id="' + esc(m.id) + '">' + vcImgsHtml(m.atts) + '<div class="vcb">' + esc(m.show || m.content || '').replace(/\n/g, '<br>') + vcAttChips(m.atts) + '</div></div>';
     else if (m.role === 'assistant') h += '<div class="vcm a" data-id="' + esc(m.id) + '">' + thinkHtml(m) + '<div class="vcb md">' + vcAsstHtml(m) + '</div>' + vcFoot(m) + '</div>';
     else if (m.role === 'error') h += '<div class="vcm a" data-id="' + esc(m.id) + '"><div class="vcb err">' + esc(m.content) +
       (m.partial ? '<small class="vcpartn">Сохранил то, что успело прийти' + (vcLive(m.partial).code ? ': ' + vcLive(m.partial).code.lines + ' строк кода' : '') + '.</small>' : '') +
@@ -5990,6 +6022,7 @@ var VC_KEY_INTENT = /(?:(?:да[мю]|дать|даю|добав\S*|встав\S
 
 /* ---------- отправка ---------- */
 async function vcSend() {
+  if (dictBusy()) { toast('Сначала закончи диктовку: ✓ — вставить текст, ✕ — отменить'); return; }
   const p = VC.cur; if (!p) return;
   if (VC.gen) { if (VC.gen.pid === p.id) { VC.gen.ctrl.abort(); return; } toast('Идёт ответ в другом проекте'); return; }
   if (VC.sending) return;
@@ -6024,7 +6057,7 @@ async function vcSendText(text, ready) {
     if (ok === true) { vcOpenModels(); return; } if (ok !== 'alt') return;
   }
   if (VC.gen) return;
-  const msg = { id: uid(), role: 'user', content: await SEC.scrub(p.id, text), ts: Date.now(), atts: ready.map(a => ({ name: a.name, kind: a.kind, size: a.size, sent: a.sent || '' })) };
+  const msg = { id: uid(), role: 'user', content: await SEC.scrub(p.id, text), ts: Date.now(), atts: ready.map(vcAttRec) };
   p.messages = p.messages.filter(x => x.role !== 'error');
   p.messages.push(msg);
   if (ready.length) VC.att = [];
@@ -7077,6 +7110,278 @@ async function ghCardClick(e) {
     if (card.id === 'apkGh') { APKB.tok = true; apkbRenderForm(); toast('GitHub подключён: ' + j.login); return; }
     await ghCard(); say('Подключено: ' + j.login + warn, !!warn);
   } catch (er) { say('Нет связи с GitHub', true); }
+}
+
+/* ================= 0.7.4 ================= */
+/* ---------- озвучка без длинных пауз: чистый текст, крупные куски, вся очередь сразу ---------- */
+function cleanForSpeech(md) {
+  let s = String(md || '')
+    .replace(/```[\s\S]*?(```|$)/g, '\n')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/https?:\/\/[^\s)]+/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/^\s*(?:[-*+•▪◦‣]|\d{1,3}[.)])\s+/gm, '')
+    .replace(/^\s*\|?[\s:|-]+\|?\s*$/gm, '\n')
+    .replace(/\s*\|\s*/g, ', ')
+    .replace(/\*\*|__|~~|\*/g, '')
+    .replace(/(^|\s)_(?=\S)|(\S)_(?=\s|$)/g, '$1$2')
+    .replace(/\b(Копировать|Скопировано|Озвучить|Скачать|Закрыть|Повторить|ТЕКСТ)\b/gi, ' ');
+  try { s = s.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, ' '); } catch (e) { }
+  s = s.replace(/[#*_~^=<>{}\[\]\\@$&|•·►▶◀→←↑↓⇒⇐✓✔✗✘✕×÷°§¶©®™★☆♦♥♠♣■□▪▫●○◆◇]/g, ' ')
+    .replace(/(^|\s)[\/+](?=\s|$)/g, ' ')
+    .replace(/\s+[-–—]\s+/g, ' — ')
+    .replace(/[ \t\u00a0]+/g, ' ');
+  // переводы строк → границы предложений, без двойной пунктуации
+  const lines = s.split(/\n+/).map(x => x.trim().replace(/^[,.;:!?—–-]+\s*/, '').replace(/\s*[,;:—–-]+$/, '')).filter(x => /[\p{L}\p{N}]/u.test(x));
+  s = lines.map(x => /[.!?…:;,]["»”')]*$/.test(x) ? x : x + '.').join(' ');
+  return s.replace(/\s+([.,!?…:;])/g, '$1')
+    .replace(/([!?…])[.,;:]+/g, '$1')
+    .replace(/([.;:,])[.;:,]+/g, (m0, a) => m0.slice(0, 3) === '...' ? '…' : a)
+    .replace(/\s{2,}/g, ' ').trim();
+}
+function speechTextOf(m, row) {
+  const bub = row && row.querySelector('.bub.md');
+  if (bub) {
+    const c = bub.cloneNode(true);
+    Array.from(c.querySelectorAll('.code, pre, button, .ch, .cdot, svg')).forEach(el => el.remove());
+    Array.from(c.querySelectorAll('p, li, h1, h2, h3, h4, h5, h6, tr, blockquote, div')).forEach(el => el.appendChild(document.createTextNode('\n')));
+    return cleanForSpeech(c.textContent || '');
+  }
+  return cleanForSpeech(m && m.content);
+}
+function speechMax() { return window.__CHATAI_NATIVE__ ? 2400 : 220; }
+function splitSpeech(text, max) {
+  max = max || speechMax();
+  const t = String(text || '').replace(/\s*\n+\s*/g, ' ').trim(), chunks = [];
+  if (!t) return chunks;
+  const sents = t.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [t];
+  let cur = '';
+  const pushLong = s => {
+    while (s.length > max) {
+      let k = Math.max(s.lastIndexOf(', ', max), s.lastIndexOf(' — ', max)); if (k < max * 0.5) k = s.lastIndexOf(' ', max); if (k < max * 0.4) k = max;
+      chunks.push(s.slice(0, k + 1).trim()); s = s.slice(k + 1);
+    }
+    return s;
+  };
+  sents.forEach(s => {
+    if ((cur + s).length <= max) { cur += s; return; }
+    if (cur.trim()) chunks.push(cur.trim());
+    cur = s.length > max ? pushLong(s) : s;
+  });
+  if (cur.trim()) chunks.push(cur.trim());
+  return chunks;
+}
+function speakChunks(chunks, id) {
+  if (!('speechSynthesis' in window)) { toast('Озвучка не поддерживается в этом браузере'); return; }
+  chunks = (chunks || []).filter(x => x && String(x).trim());
+  if (!chunks.length) { toast('Нечего озвучивать'); return; }
+  try { speechSynthesis.cancel(); } catch (e) { }
+  const tok = ++ttsTok; speaking = id; updateTtsUI(); loadVoices();
+  keep.length = 0;
+  let fails = 0, left = chunks.length;
+  const v = pickVoice();
+  const doneOne = u => { const k = keep.indexOf(u); if (k >= 0) keep.splice(k, 1); if (--left <= 0 && tok === ttsTok) { speaking = null; updateTtsUI(); } };
+  chunks.forEach(txt => {
+    const u = new SpeechSynthesisUtterance();
+    u.text = txt; u.lang = 'ru-RU'; u.rate = S.tts.rate; u.pitch = S.tts.pitch;
+    if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
+    u.onend = () => doneOne(u);
+    u.onerror = e => {
+      if (tok !== ttsTok) return;
+      if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
+      if (++fails > 2) { stopSpeech(); toast('Не удалось озвучить: проверь системный голос'); return; }
+      doneOne(u);
+    };
+    keep.push(u);
+  });
+  // вся очередь сразу: движок читает куски подряд, без пауз на ожидание следующего
+  keep.slice().forEach(u => { if (tok === ttsTok) speechSynthesis.speak(u); });
+}
+
+/* ---------- голосовой ввод: «кардиограмма», ✕ отмена, ✓ вставить текст ---------- */
+var DICT = null;
+function dictBusy(card) { return !!(DICT && DICT.st && (!card || DICT.st.card === card)); }
+(function () {
+  const IC_X = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const IC_OK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  let st = null;
+  const api = { get st() { return st; }, start, cancel, confirm };
+  DICT = api;
+  function box(card) {
+    let b = card.querySelector(':scope > .dictbox');
+    if (!b) {
+      b = document.createElement('div'); b.className = 'dictbox';
+      b.innerHTML = '<button type="button" class="dbtn dx" aria-label="Отменить диктовку">' + IC_X + '</button>' +
+        '<div class="dwave"><canvas></canvas><div class="dcap">Говорите…</div></div>' +
+        '<span class="dtime">0:00</span>' +
+        '<button type="button" class="dbtn dok" aria-label="Готово — вставить текст">' + IC_OK + '</button>';
+      card.appendChild(b);
+      b.querySelector('.dx').onclick = e => { e.preventDefault(); e.stopPropagation(); cancel(); };
+      b.querySelector('.dok').onclick = e => { e.preventDefault(); e.stopPropagation(); confirm(); };
+    }
+    return b;
+  }
+  function heard() { return ((st.acc ? st.acc + ' ' : '') + st.cur).replace(/\s+/g, ' ').trim(); }
+  function bump(x) { if (st) st.lvl = Math.min(1, Math.max(st.lvl, x)); }
+  window.addEventListener('chatai-rms', e => { if (!st) return; st.rms = Date.now(); const v = +e.detail || 0; bump(Math.max(0, Math.min(1, (v + 1) / 9))); });
+  function newRec() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const r = new SR(); r.lang = 'ru-RU'; r.interimResults = true; r.continuous = true;
+    r.onresult = e => {
+      if (!st || st.rec !== r) return;
+      let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      if (t !== st.cur) { st.cur = t; bump(0.75 + Math.random() * 0.25); }
+      const cap = st.b.querySelector('.dcap'), h = heard(); cap.textContent = h || 'Говорите…'; cap.classList.toggle('on', !!h);
+    };
+    r.onspeechstart = r.onsoundstart = () => bump(0.45);
+    r.onerror = e => {
+      if (!st || st.rec !== r) return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { st.fatal = true; toast(typeof srDenyMsg === 'function' ? srDenyMsg('Нет доступа к микрофону — разрешите его для приложения') : 'Нет доступа к микрофону'); }
+      else if (e.error === 'audio-capture') { st.fatal = true; toast('Микрофон недоступен'); }
+    };
+    r.onend = () => {
+      if (!st || st.rec !== r) return;
+      st.acc = heard(); st.cur = ''; st.rec = null;
+      if (st.done) { finish(); return; }
+      if (st.fatal) { close(); return; }
+      // распознавание само закончилось (пауза) — продолжаем слушать, пока не нажали ✓ или ✕
+      setTimeout(() => { if (st && !st.rec && !st.done) { try { st.rec = newRec(); st.rec.start(); } catch (e) { close(); } } }, 120);
+    };
+    return r;
+  }
+  function start(card, ta, after) {
+    if (st) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast(typeof srNoMsg === 'function' ? srNoMsg() : 'Голосовой ввод не поддерживается'); return; }
+    if (!(window.isSecureContext || location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) { toast('Микрофон работает только по https-ссылке'); return; }
+    try { if (speaking) stopSpeech(); } catch (e) { }
+    const b = box(card);
+    st = { card, ta, after, b, acc: '', cur: '', lvl: 0, t0: Date.now(), samp: [], pat: [], rec: null, done: false };
+    b.querySelector('.dcap').textContent = 'Говорите…'; b.querySelector('.dcap').classList.remove('on'); b.querySelector('.dtime').textContent = '0:00';
+    card.classList.add('dicting');
+    try { st.rec = newRec(); st.rec.start(); } catch (e) { close(); toast('Не удалось включить микрофон'); return; }
+    st.raf = requestAnimationFrame(draw);
+  }
+  function stopRec(abort) { const r = st && st.rec; if (!r) return; try { abort ? r.abort() : r.stop(); } catch (e) { } }
+  function cancel() { if (!st) return; const r = st.rec; st.rec = null; try { if (r) r.abort(); } catch (e) { } close(); }
+  function confirm() {
+    if (!st || st.done) return;
+    st.done = true; st.b.classList.add('wait');
+    if (!st.rec) { finish(); return; }
+    stopRec(false);
+    const s0 = st; setTimeout(() => { if (st === s0) { st.acc = heard(); st.cur = ''; const r = st.rec; st.rec = null; try { if (r) r.abort(); } catch (e) { } finish(); } }, 1500);
+  }
+  function finish() {
+    if (!st) return;
+    const t = heard(), ta = st.ta, after = st.after;
+    close();
+    if (t) {
+      const base = ta.value;
+      ta.value = ((base && !/\s$/.test(base) ? base + ' ' : base) + t).slice(0, +ta.getAttribute('maxlength') || 100000);
+      try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
+      if (after) try { after(); } catch (e) { }
+    } else toast('Ничего не расслышал');
+  }
+  function close() {
+    if (!st) return;
+    if (st.raf) cancelAnimationFrame(st.raf);
+    st.card.classList.remove('dicting'); st.b.classList.remove('wait');
+    st = null;
+  }
+  const BEAT = [0, .1, .18, .08, 0, -.12, 1, -.55, .12, 0, .05, .14, .2, .12, .04, 0];
+  function draw() {
+    if (!st) return;
+    st.raf = requestAnimationFrame(draw);
+    const cv = st.b.querySelector('canvas'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const sec = Math.floor((Date.now() - st.t0) / 1000); st.b.querySelector('.dtime').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    // уровень: события распознавания / уровень микрофона Android; затухает сам
+    st.lvl *= (Date.now() - (st.rms || 0) < 400) ? 0.9 : 0.975;
+    const N = Math.max(40, Math.round(w / 2.2));
+    for (let k = 0; k < 2; k++) {
+      if (!st.pat.length) {
+        if (st.lvl > 0.06) { const a = 0.25 + st.lvl * 0.75, j = 0.8 + Math.random() * 0.4; BEAT.forEach(x => st.pat.push(x * a * j)); const gap = Math.round(3 + (1 - st.lvl) * 14 + Math.random() * 4); for (let i = 0; i < gap; i++) st.pat.push((Math.random() - 0.5) * 0.04 * st.lvl); }
+        else for (let i = 0; i < 6; i++) st.pat.push((Math.random() - 0.5) * 0.025);
+      }
+      st.samp.push(st.pat.shift());
+    }
+    while (st.samp.length > N) st.samp.shift();
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const mid = h / 2, amp = h * 0.44, step = w / (N - 1), off = N - st.samp.length;
+    const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(51,144,236,0)'); g.addColorStop(0.25, 'rgba(51,144,236,.55)'); g.addColorStop(1, '#3390EC');
+    c.strokeStyle = g; c.lineWidth = 2; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath();
+    st.samp.forEach((y, i) => { const x = (off + i) * step, yy = mid - y * amp; if (i) c.lineTo(x, yy); else c.moveTo(x, yy); });
+    c.stroke();
+    const last = st.samp[st.samp.length - 1] || 0; c.fillStyle = '#3390EC'; c.beginPath(); c.arc(w - 3, mid - last * amp, 3, 0, Math.PI * 2); c.fill();
+  }
+})();
+// основной чат
+(function () {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('#btnMic'), card = $('#compCard');
+  if (!SR || !b || !card) return;
+  b.onclick = e => { if (e) { e.preventDefault(); e.stopPropagation(); } DICT.start(card, inp, () => { try { leaveCollapsed(); autosize(); updateCtx(); if (nearBottom()) pinLastMsg(); } catch (e2) { } }); };
+})();
+// вайб-кодинг: та же «кардиограмма»
+function vcStopMic() { if (dictBusy()) DICT.cancel(); }
+function vcDict() {
+  const card = document.querySelector('#vcComp .card'), ta = $('#vcInp');
+  if (!card || !ta) return;
+  if (dictBusy(card)) { DICT.confirm(); return; }
+  DICT.start(card, ta, null);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dictBusy()) { e.preventDefault(); DICT.cancel(); } }, true);
+
+/* ---------- картинки пользователя над сообщением ---------- */
+function attHtml(m, part) {
+  const all = (m && m.atts) || [];
+  const okThumb = a => a.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.thumb);
+  const list = all.filter(a => part === 'media' ? okThumb(a) : part === 'files' ? !okThumb(a) : true);
+  if (!list.length) return '';
+  return '<div class="atts' + (part === 'media' ? ' umedia n' + Math.min(list.length, 3) : '') + '">' + list.map(a => {
+    const da = a.id ? ' data-att="' + esc(a.id) + '"' : '';
+    if (okThumb(a)) return '<span class="ath' + (a.k === 'video' ? ' vid' : '') + '"' + da + ' role="button" aria-label="Открыть ' + esc(a.name || 'фото') + '"><img alt="" src="' + a.thumb + '"></span>';
+    return '<span class="atf"' + da + '>' + ICON.file + '<em>' + esc(a.name) + '</em></span>';
+  }).join('') + '</div>';
+}
+function stopHtml(m) { return m && m.stopped ? '<div class="stopb"><i></i>Остановлено</div>' : ''; }
+// вайб: превью картинок над сообщением, тап — на весь экран
+function vcImgsHtml(atts) {
+  const l = (atts || []).filter(a => a && a.id && a.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.thumb));
+  if (!l.length) return '';
+  return '<div class="atts umedia n' + Math.min(l.length, 3) + '">' + l.map(a => '<span class="ath' + (a.kind === 'video' ? ' vid' : '') + '" data-vatt="' + esc(a.id) + '" role="button" aria-label="Открыть ' + esc(a.name || 'фото') + '"><img alt="" src="' + a.thumb + '"></span>').join('') + '</div>';
+}
+function vcAttChips(atts) {
+  const l = (atts || []).filter(a => !(a && a.id && a.thumb));
+  return l.length ? '<div class="vcac">' + l.map(a => '<span class="vcca"><b>' + esc(a.name) + '</b>' + (a.sent ? '<small>' + esc(a.sent) + '</small>' : '') + '</span>').join('') + '</div>' : '';
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest && e.target.closest('#vcMsgs [data-vatt]'); if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  const p = VC.cur, row = el.closest('[data-id]'), m = p && row && p.messages.find(x => x.id === row.dataset.id);
+  const a = m && (m.atts || []).find(x => x.id === el.dataset.vatt); if (!a) return;
+  const rec = await idbGet(a.id);
+  previewFile(a.kind === 'video' ? 'video' : 'image', a.name, rec && rec.blob ? rec.blob : null, a.thumb);
+}, true);
+// просмотр фото: тап по фону вокруг картинки закрывает (плюс ✕ «Закрыть», «назад» и свайп вниз)
+(function () {
+  const st = $('#vStage'); if (!st) return; let d = null;
+  st.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, t: Date.now(), n: 1 }; }, true);
+  st.addEventListener('pointermove', e => { if (d && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 8) d.moved = true; }, true);
+  st.addEventListener('click', e => {
+    const tap = d && !d.moved && Date.now() - d.t < 450; d = null;
+    if (tap && e.target === st && st.querySelector(':scope > img.zi') && !$('#vCnt').textContent.trim()) closeOv('ovViewer');
+  });
+})();
+
+function vcAttRec(a) {
+  const img = (a.kind === 'image' || a.kind === 'video') && a.thumb && a.file && /^data:image\/jpeg;base64,/.test(a.thumb);
+  if (img) idbPut(a.id, a.file, a.name);
+  return { name: a.name, kind: a.kind, size: a.size, sent: a.sent || '', id: img ? a.id : undefined, thumb: img ? a.thumb : undefined };
 }
 
 </script>

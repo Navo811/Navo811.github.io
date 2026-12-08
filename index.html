@@ -1181,7 +1181,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.7.5';
+const APP_VER = '0.7.6';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -2612,7 +2612,7 @@ async function generate(c) {
   } catch (e) { err = e; }
   const text = gen.text, aborted = gen.ctrl.signal.aborted, tk = genTimes(gen), intr = genIntr(gen, err);
   if (gen.raf) cancelAnimationFrame(gen.raf);
-  genEnd(gen); gen = null;
+  gen.endOk = !err && !!text.trim(); gen.endUser = aborted && !intr; genEnd(gen); gen = null;
   if (text.trim()) {
     const usage = res && res.usage, real = usage && usage.prompt_tokens != null;
     const tin = real ? usage.prompt_tokens : payload.reduce((a, m) => a + msgTok(m.content), 0);
@@ -4432,6 +4432,8 @@ function igTrim() {
 async function igPoll(ent, it) {
   if (!it.tid || IG.polling.has(it.tid)) return;
   IG.polling.add(it.tid);
+  const hk = 'img' + String(it.tid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if (window.__chataiHold) try { window.__chataiHold(hk, { kind: 'img' }); } catch (e) { }
   let fails = 0;
   try {
     while (true) {
@@ -4456,7 +4458,7 @@ async function igPoll(ent, it) {
       if (st === 'fail' || st === 'failed' || st === 'error') { it.st = 'fail'; it.err = (d.failMsg ? String(d.failMsg).slice(0, 200) : 'Модель не смогла создать картинку') + (d.failCode ? ' (' + d.failCode + ')' : '') + '. Деньги за неё МиксМедиа возвращает.'; break; }
       it.ph = st; igOutItem(ent, it);
     }
-  } finally { IG.polling.delete(it.tid); igStore(); igOut(); if (typeof refreshBalance === 'function' && !IG.polling.size) try { refreshBalance(); } catch (e) { } }
+  } finally { IG.polling.delete(it.tid); if (window.__chataiRelease) try { window.__chataiRelease(hk, { ok: it.st === 'ok' }); } catch (e) { } igStore(); igOut(); if (typeof refreshBalance === 'function' && !IG.polling.size) try { refreshBalance(); } catch (e) { } }
 }
 // Скачиваем картинку сразу (ссылки МиксМедиа живут сутки) и кладём в память телефона (IndexedDB)
 async function igBlob(it) {
@@ -5558,7 +5560,7 @@ async function vcGenerate(p, msg, atts) {
   } catch (e) { err = e; }
   liveImgs.delete(msg.id); videoMem.delete(msg.id);
   if (g.raf) cancelAnimationFrame(g.raf);
-  const text = g.text, aborted = signal.aborted, tk = genTimes(g), intr = genIntr(g, err); VC.gen = null; genEnd(g);
+  const text = g.text, aborted = signal.aborted, tk = genTimes(g), intr = genIntr(g, err); VC.gen = null; g.endOk = !err; g.endUser = aborted && !intr; genEnd(g);
   if (intr && !vcExtract(text)) {
     p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: intrText(intr), partial: text.trim() ? await SEC.scrub(p.id, text) : '', ts: Date.now() });
     vcSave(p); if (VC.cur === p) vcRenderMsgs(); vcBusy(); return;
@@ -5756,9 +5758,11 @@ function genStart(kind, g, info) {
   const o = ifRead(); o[kind] = Object.assign({ t0: g.t0 }, g.info); ifWrite(o);
   if (!GEN_TICK) GEN_TICK = setInterval(genTick, 500);
   genTick();
+  if (window.__chataiHold) try { g.holdKey = 'g' + kind + g.t0; window.__chataiHold(g.holdKey, { kind: kind, info: g.info }); } catch (e) { }
 }
 function genEnd(g) {
   GENS.delete(g);
+  if (window.__chataiRelease && g.holdKey) try { window.__chataiRelease(g.holdKey, { ok: g.endOk !== false, notify: !g.endUser }); } catch (e) { }
   const o = ifRead(); delete o[g.kind]; ifWrite(o);
   if (!GENS.size) { wlDrop(); clearInterval(GEN_TICK); GEN_TICK = 0; }
 }
@@ -6651,7 +6655,7 @@ async function vcGenerate(p, msg, atts) {
   } catch (e) { err = e; }
   liveImgs.delete(msg.id); videoMem.delete(msg.id);
   if (g.raf) cancelAnimationFrame(g.raf);
-  const raw = g.raw, aborted = signal.aborted, tk = genTimes(g), intr = genIntr(g, err); VC.gen = null; genEnd(g);
+  const raw = g.raw, aborted = signal.aborted, tk = genTimes(g), intr = genIntr(g, err); VC.gen = null; g.endOk = !err; g.endUser = aborted && !intr; genEnd(g);
   const rub = cost.any ? cost.rub : null, real = cost.real && cost.any;
   const meta = (rub != null ? '≈ ' + fmtRub(rub) + ' ₽' + (real ? '' : ' (оценка)') + ' · ' : '') + m.name + (aborted ? ' · остановлено' : '');
   if (rub) { addSpent(rub); save(); if (typeof renderBalance === 'function') try { renderBalance(); } catch (e) { } }
@@ -7291,7 +7295,8 @@ function dictBusy(card) { return !!(DICT && DICT.st && (!card || DICT.st.card ==
       if (st.done) { finish(); return; }
       if (st.fatal) { close(); return; }
       // распознавание само закончилось (пауза) — продолжаем слушать, пока не нажали ✓ или ✕
-      setTimeout(() => { if (st && !st.rec && !st.done) { try { st.rec = newRec(); st.rec.start(); } catch (e) { close(); } } }, 120);
+      const now = Date.now(); st.rs = (st.rs || []).filter(t => now - t < 5000); st.rs.push(now);
+      setTimeout(() => { if (st && !st.rec && !st.done) { try { st.rec = newRec(); st.rec.start(); } catch (e) { setTimeout(() => { if (st && !st.rec && !st.done) { try { st.rec = newRec(); st.rec.start(); } catch (e2) { close(); } } }, 1000); } } }, st.rs.length > 6 ? 1000 : 40);
     };
     return r;
   }

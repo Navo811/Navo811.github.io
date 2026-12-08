@@ -610,6 +610,7 @@ html.kb{--sab:0px}
 .vcchip{display:flex;align-items:center;gap:6px;flex:none;max-width:240px;padding:4px 4px 4px 4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}.vcchip img,.vcchip i{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--teal-bg)}.vcchip i svg{width:18px;height:18px;stroke:#3390EC;fill:none;stroke-width:1.9}
 .vcchip>span{min-width:0;display:flex;flex-direction:column}.vcchip b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcchip small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcchip.ld small{color:#1C7CD5}.vcchip.bad small{color:#b42318}
 .vcchip button{width:28px;height:28px;display:grid;place-items:center;flex:none}.vcchip button svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.vcexp{display:flex;gap:8px;padding:0 12px 8px;flex:none}.vcexp[hidden]{display:none}.vcexb{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14.5px;font-weight:600;padding:0 12px}.vcexb svg{width:20px;height:20px;flex:none}.vcexb span{white-space:nowrap}.vcexb.pri{background:var(--teal);border-color:transparent;color:#fff}.vcexb:active{transform:scale(.98)}.vcexp.msg{padding:6px 0 2px}
 .vctb{display:flex;align-items:center;gap:4px;padding:0 10px 6px 14px;flex:none}.vctb span{flex:1;font-size:13px;color:var(--muted);font-weight:600}.vctbb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text)}.vctbb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9}
 .vcfh{flex:1;min-height:0;display:flex;margin:0 10px calc(10px + var(--sab));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.vcfr{flex:1;width:100%;height:100%;border:0;background:#fff;display:block}
 .vcerr{flex:none;margin:-4px 10px calc(10px + var(--sab));padding:8px 10px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;max-height:40%;overflow-y:auto}.vcerr[hidden]{display:none}
@@ -1181,7 +1182,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.7.6';
+const APP_VER = '0.7.7';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -3286,7 +3287,7 @@ $('#pkBody').addEventListener('change', e => { if (e.target.id === 'pkSort') { p
 /* ---------- вложения ---------- */
 var pending = [];
 const liveImgs = new Map();
-const MAX_ATT = 8, MAX_TEXT = 100 * 1024, MAX_IMGS = 10, MAX_FRAMES = 8;
+const MAX_ATT = 8, MAX_TEXT = 200 * 1024,   /* 0.7.7: текстовые файлы — до ~200 КБ */ MAX_IMGS = 10, MAX_FRAMES = 8;
 const attMem = new Map();
 function pendTok() { return pending.reduce((a, it) => a + est(it.text || '') + (it.imgs ? it.imgs.length * 700 : 0), 0); }
 function waitEv(el, ev, ms, msg) {
@@ -3342,12 +3343,29 @@ async function procVideo(f) {
   } finally { URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); }
 }
 async function readTextFile(f) {
-  const truncated = f.size > MAX_TEXT;
-  const u8 = new Uint8Array(await f.slice(0, MAX_TEXT).arrayBuffer());
+  // 0.7.7: читаем файл целиком (потом отрезаем до лимита) — slice() у content:// в Android WebView иногда отдаёт пусто
+  let all;
+  try { all = new Uint8Array(await f.arrayBuffer()); }
+  catch (e) { all = new Uint8Array(await f.slice(0, MAX_TEXT + 4).arrayBuffer()); }
+  const cut = all.length > MAX_TEXT, truncated = cut || f.size > MAX_TEXT;
+  const u8 = cut ? all.subarray(0, MAX_TEXT) : all;
   if (looksBinary(u8)) throw new Error('это бинарный файл, а не текст');
-  return { text: decodeText(u8, truncated), truncated };
+  const text = decodeText(u8, cut);
+  if (!text.trim()) throw new Error('файл пустой — в нём нет текста');
+  return { text, truncated };
 }
-function fileBlock(name, text, truncated) { return '[Файл «' + name + '»' + (truncated ? ', текст обрезан: ниже только первые ~100 КБ' : '') + ']\n```\n' + text + '\n```'; }
+/* 0.7.7: единый блок файла для модели — и в обычном чате, и в вайбкодинге */
+function fileBlock(name, text, truncated) {
+  let t = String(text == null ? '' : text).replace(/\s+$/, '');
+  t = t.replace(/^([ \t]*)```/gm, '$1`\u200b``');   // тройные кавычки внутри файла не должны путать блоки кода
+  return '=== Файл: ' + name + ' ===\n' + t + (truncated ? '\n[…файл обрезан: выше только первые ~200 КБ]' : '') + '\n=== конец файла ===';
+}
+function attTextBlock(a) {
+  const t = String((a && a.text) || '');
+  if (!t) return '';
+  if (/^\s*(\[Файл «|\[ZIP-архив|=== Файл: )/.test(t)) return t;   // уже оформлено
+  return fileBlock(a.name || 'файл', t, false);
+}
 /* PDF через pdf.js (CDN, грузится только при первом PDF) */
 const PDFJS_V = '4.10.38';
 let pdfjsP = null;
@@ -3415,16 +3433,16 @@ async function processItem(it, f) {
       if (!r.scans.length) throw new Error('в PDF не нашлось текста');
       toast('В PDF нет текста (скан) — отправлю страницы картинками, нужна модель со зрением', 5000); return;
     }
-    it.text = fileBlock(it.name, r.text, r.truncated); if (r.truncated) toast('«' + it.name + '» длинный — модели уйдут первые ~100 КБ текста', 4000); return;
+    it.text = fileBlock(it.name, r.text, r.truncated); if (r.truncated) toast('«' + it.name + '» длинный — модели уйдут первые ~200 КБ текста', 4000); return;
   }
-  if (k === 'text' || k === 'sniff') { const r = await readTextFile(f); it.kind = 'text'; it.text = fileBlock(it.name, r.text, r.truncated); if (r.truncated) toast('«' + it.name + '» обрезан до ~100 КБ', 4000); return; }
+  if (k === 'text' || k === 'sniff') { const r = await readTextFile(f); it.kind = 'text'; it.text = fileBlock(it.name, r.text, r.truncated); if (r.truncated) toast('«' + it.name + '» обрезан до ~200 КБ', 4000); return; }
   if (k === 'docx' || k === 'xlsx' || k === 'pptx') {
     if (f.size > 25 * 1048576) throw new Error('файл больше 25 МБ');
     const d = new Uint8Array(await f.arrayBuffer()); let text, tr = false;
     if (k === 'docx') text = await docxToText(d); else if (k === 'pptx') text = await pptxToText(d); else { const r = await xlsxToText(d, MAX_TEXT); text = r.text; tr = r.truncated; }
     if (text.length > MAX_TEXT) { text = text.slice(0, MAX_TEXT); tr = true; }
     if (!text.trim()) throw new Error('в файле не нашлось текста');
-    it.text = fileBlock(it.name, text, tr); if (tr) toast('«' + it.name + '» обрезан до ~100 КБ', 4000); return;
+    it.text = fileBlock(it.name, text, tr); if (tr) toast('«' + it.name + '» обрезан до ~200 КБ', 4000); return;
   }
   throw new Error('неподдерживаемый формат');
 }
@@ -5106,17 +5124,100 @@ function vcSys(names) {
     'Для запросов к внешним API с ключом используй готовую глобальную функцию secretFetch(url, { method, headers, body }) — она уже есть в окне, объявлять её не нужно. Ключ подставляй плейсхолдером {{SECRET:ИМЯ}} в url, заголовок или тело, например: secretFetch(\'https://api.example.com/v1/data?q=1\', { headers: { Authorization: \'Bearer {{SECRET:WEATHER_KEY}}\' } }).then(r => r.json()). Возвращает Promise с { ok, status, text(), json() }. Работает только https. Для запросов без ключа — обычный fetch.';
 }
 
+/* 0.7.7: хвост кода после рано закрытого блока ``` и «болтовня» тихих продолжений */
+var VC_FENCE_LINE = /^[ \t]*```[^\n`]*$/;
+function vcNoFences(t) { return String(t || '').split('\n').filter(l => !VC_FENCE_LINE.test(l)).join('\n').trim(); }
+function vcIsCodeTail(t) {
+  t = vcNoFences(t);
+  if (!t) return false;
+  return /^(<\/?(html|head|body|script|style|meta|link|title|div|section|main|header|footer|nav|p|span|a|ul|ol|li|button|input|form|label|textarea|select|option|img|svg|canvas|table|tr|td|th|h[1-6]|br|hr|template|noscript|article|aside|details|summary|dialog)\b|<!--|\/\*|\/\/|[{}();,]|@media\b|@keyframes\b|[.#][\w-]+[^{]*\{|(const|let|var|function|if|for|while|return)\b)/i.test(t);
+}
+function vcIsContChat(t) {
+  t = vcNoFences(t);
+  if (!t || /<\/?[a-z!][^>]*>/i.test(t)) return false;
+  return t.length <= 700 && /(продолжать нечего|нечего продолжать|продолжени[ея] не (нужно|требуется|понадобится)|код (уже )?(полностью |целиком )?(заверш[её]н|готов|закончен|дописан)|ответ (уже )?(заверш[её]н|полный|закончен)|файл (уже )?(заверш[её]н|полный|закончен)|nothing (more )?to continue|already complete)/i.test(t);
+}
+function vcTailMerge(ex, text) {
+  if (!ex) return ex;
+  const tail = text.slice(ex.end);
+  if (!tail.trim()) return ex;
+  const fence = tail.search(/```/);
+  const head = fence >= 0 ? tail.slice(0, fence) : tail;
+  if (vcIsCodeTail(head)) {
+    const ct = vcNoFences(head);
+    if (!/<\/html>/i.test(ex.code)) ex.code = ex.code.replace(/\s+$/, '') + '\n' + ct + '\n';
+    ex.end += head.length;
+  }
+  // продолжение могло заново открыть ```html только ради концовки
+  const rest = text.slice(ex.end);
+  const m = rest.match(/^\s*```html[^\n]*\n([\s\S]*?)```/i);
+  if (m && vcIsCodeTail(m[1]) && !/<!doctype html|<html[\s>]/i.test(m[1])) {
+    if (!/<\/html>/i.test(ex.code)) ex.code = ex.code.replace(/\s+$/, '') + '\n' + vcNoFences(m[1]) + '\n';
+    ex.end += m.index + m[0].length;
+  }
+  return ex;
+}
+function vcCleanPost(post) {
+  const parts = String(post || '').split(/(```[^\n`]*\n?[\s\S]*?(?:```|$))/g);
+  let out = '';
+  for (const seg of parts) {
+    if (!seg) continue;
+    if (/^```/.test(seg)) { if (!vcIsContChat(seg.replace(/^```[^\n`]*\n?/, '').replace(/```\s*$/, ''))) out += seg; continue; }
+    out += seg.split('\n').filter(l => { const x = l.trim(); if (!x) return true; if (vcIsCodeTail(x) && /^<\/?(html|head|body|script|style)\b/i.test(x)) return false; if (vcIsContChat(x)) return false; return true; }).join('\n');
+  }
+  return out.replace(/\n{3,}/g, '\n\n');
+}
 /* ---------- извлечение кода ---------- */
+function vcSegs(text) {
+  const segs = []; let i = 0;
+  const re = /^[ \t]*```([^\n`]*)$/gm; let m, open = null;
+  while ((m = re.exec(text))) {
+    const lineEnd = m.index + m[0].length;
+    if (!open) open = { lang: m[1].trim().toLowerCase(), tick: m.index, body: lineEnd < text.length && text[lineEnd] === '\n' ? lineEnd + 1 : lineEnd };
+    else { segs.push({ lang: open.lang, tick: open.tick, body: open.body, close: m.index, end: lineEnd }); open = null; }
+  }
+  if (open) segs.push({ lang: open.lang, tick: open.tick, body: open.body, close: -1, end: text.length, open: true });
+  return segs;
+}
 function vcExtract(text) {
-  const re = /```html[^\n]*\n([\s\S]*?)```/gi; let m, last = null;
-  while ((m = re.exec(text))) last = m;
-  if (last && /<\/?[a-z!][\s\S]*>/i.test(last[1])) return { code: last[1].replace(/\s+$/, '') + '\n', start: last.index, end: last.index + last[0].length };
-  const re2 = /```[a-z]*\n(\s*<!doctype html[\s\S]*?<\/html>\s*)```/gi; last = null;
-  while ((m = re2.exec(text))) last = m;
-  if (last) return { code: last[1].trim() + '\n', start: last.index, end: last.index + last[0].length };
-  const i = text.search(/<!doctype html|<html[\s>]/i), j = text.toLowerCase().lastIndexOf('</html>');
-  if (i >= 0 && j > i && text.indexOf('```') < 0) return { code: text.slice(i, j + 7) + '\n', start: i, end: j + 7 };
-  return null;
+  text = String(text || '');
+  const segs = vcSegs(text);
+  // первый блок кода, в котором начинается HTML-документ
+  let k = segs.findIndex(g => /^(html)?$/.test(g.lang) && /<!doctype html|<html[\s>]/i.test(text.slice(g.body, g.close >= 0 ? g.close : g.end)));
+  if (k < 0) k = segs.findIndex(g => /^html$/.test(g.lang) && /<[a-z!][^>]*>/i.test(text.slice(g.body, g.close >= 0 ? g.close : g.end)));
+  if (k < 0) {
+    const i = text.search(/<!doctype html|<html[\s>]/i), j = text.toLowerCase().lastIndexOf('</html>');
+    if (i >= 0 && j > i && text.indexOf('```') < 0) return { code: text.slice(i, j + 7) + '\n', start: i, end: j + 7 };
+    return null;
+  }
+  const first = segs[k];
+  let code = '', end = first.tick;
+  for (let q = k; q < segs.length; q++) {
+    const g = segs[q];
+    const body = text.slice(g.body, g.close >= 0 ? g.close : g.end);
+    if (q > k) {
+      // между блоками: хвост кода без ограждения?
+      const gap = text.slice(end, g.tick);
+      if (vcIsCodeTail(gap)) { code = code.replace(/\s+$/, '') + '\n' + vcNoFences(gap); end = g.tick; }
+      if (!/^(html)?$/.test(g.lang)) break;
+      if (/<\/html>/i.test(code) && !/<!doctype html|<html[\s>]/i.test(body) && !vcIsCodeTail(body)) break;
+      if (/<!doctype html|<html[\s>]/i.test(body) && /<\/html>/i.test(code)) break;   // новый полный документ — не склеиваем
+    }
+    code += (code && !/\n$/.test(code) ? '\n' : '') + body.replace(/^\n/, '');
+    end = Math.max(end, g.end);
+  }
+  // хвост после последнего блока (без ограждения), до следующего ограждения или болтовни
+  const tail = text.slice(end);
+  const nf = tail.search(/```/);
+  const head = nf >= 0 ? tail.slice(0, nf) : tail;
+  if (vcIsCodeTail(head)) { code = code.replace(/\s+$/, '') + '\n' + vcNoFences(head); end += head.length; }
+  else if (nf === 0 || /^\s*```/.test(tail)) {
+    const m2 = tail.match(/^\s*```html[^\n]*\n([\s\S]*?)(?:```|$)/i);
+    if (m2 && vcIsCodeTail(m2[1]) && !/<!doctype html|<html[\s>]/i.test(m2[1])) { code = code.replace(/\s+$/, '') + '\n' + vcNoFences(m2[1]); end += m2.index + m2[0].length; }
+  }
+  code = code.replace(/^[ \t]*```[^\n`]*$/gm, '').replace(/^\n+/, '').replace(/\s+$/, '') + '\n';
+  if (!/<[a-z!][^>]*>/i.test(code)) return null;
+  return { code, start: first.tick, end };
 }
 function vcLive(t) {
   const i = t.search(/```html/i);
@@ -5210,8 +5311,8 @@ function vcBuild() {
     '<button type="button" class="ib" id="vcMore" aria-label="Ещё">' + VC_IC.dots + '</button></div>' +
     '<div class="vcseg" id="vcSeg" role="tablist"><button type="button" data-t="chat" role="tab">Чат</button><button type="button" data-t="prev" role="tab">Предпросмотр</button><button type="button" data-t="code" role="tab">Код</button></div>' +
     '<div class="vcpane" id="vcPChat"><div class="vcmb"><button type="button" class="vcmodel" id="vcModelBtn"></button></div><div class="vcmsgs" id="vcMsgs"></div></div>' +
-    '<div class="vcpane" id="vcPPrev" hidden><div class="vctb"><span id="vcPvL"></span><button type="button" class="vctbb" id="vcRel" aria-label="Перезапустить">' + IG_IC.redo + '</button><button type="button" class="vctbb" id="vcFull" aria-label="На весь экран">' + VC_IC.full + '</button></div><div class="vcfh" id="vcFH"></div><div class="vcerr" id="vcErr" hidden></div></div>' +
-    '<div class="vcpane" id="vcPCode" hidden><div class="vctb"><span id="vcCdL"></span><button type="button" class="vctbb" id="vcCopy" aria-label="Копировать">' + IG_IC.copy + '</button><button type="button" class="vctbb" id="vcDl" aria-label="Скачать">' + IG_IC.dl + '</button></div><pre class="vccode" id="vcCode"></pre></div>' +
+    '<div class="vcpane" id="vcPPrev" hidden><div class="vctb"><span id="vcPvL"></span><button type="button" class="vctbb" id="vcRel" aria-label="Перезапустить">' + IG_IC.redo + '</button><button type="button" class="vctbb" id="vcFull" aria-label="На весь экран">' + VC_IC.full + '</button></div><div class="vcexp" id="vcExpP" hidden><button type="button" class="vcexb" id="vcDlP">' + IG_IC.dl + '<span>Скачать HTML</span></button><button type="button" class="vcexb pri" id="vcShP">' + IG_IC.share + '<span>Поделиться</span></button></div><div class="vcfh" id="vcFH"></div><div class="vcerr" id="vcErr" hidden></div></div>' +
+    '<div class="vcpane" id="vcPCode" hidden><div class="vctb"><span id="vcCdL"></span><button type="button" class="vctbb" id="vcCopy" aria-label="Копировать">' + IG_IC.copy + '</button><button type="button" class="vctbb" id="vcDl" aria-label="Скачать">' + IG_IC.dl + '</button></div><div class="vcexp" id="vcExpC" hidden><button type="button" class="vcexb" id="vcDlC">' + IG_IC.dl + '<span>Скачать HTML</span></button><button type="button" class="vcexb pri" id="vcShC">' + IG_IC.share + '<span>Поделиться</span></button></div><pre class="vccode" id="vcCode"></pre></div>' +
     '<div class="vcbar vcdock" id="vcBar"><div class="vcctxbar"><div class="bar"><i></i></div></div><div class="vcctx" id="vcCtx"></div><footer class="composer vccomp" id="vcComp"><button type="button" class="handle" id="vcHandle" aria-label="Развернуть или свернуть поле"></button><div class="card"><div class="chips hide" id="vcChips"></div><div class="input-wrap"><textarea id="vcInp" rows="1" maxlength="20000" placeholder="Напиши сообщение…" enterkeyhint="enter"></textarea></div><div class="actions"><button type="button" class="ib" id="vcAtt" aria-label="Добавить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="spacer"></span><button type="button" class="mic2" id="vcMic" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="send off" id="vcSend" aria-label="Отправить" disabled>' + ICON.send + '</button></div></div></footer><input type="file" id="vcFile" multiple hidden><input type="file" id="vcFPhoto" accept="image/*" capture="environment" hidden><input type="file" id="vcFVideo" accept="video/*" capture="environment" hidden><input type="file" id="vcFGal" accept="image/*,video/*" multiple hidden></div></div>');
   add('<div class="ov top2 vcfull" id="ovVcFull"><div class="vcfbar"><button type="button" class="ib" data-close="ovVcFull" aria-label="Свернуть">' + VC_IC.back + '</button><b id="vcFT"></b><button type="button" class="ib" id="vcFRel" aria-label="Перезапустить">' + IG_IC.redo + '</button></div><div class="vcfh" id="vcFFH"></div></div>');
   add('<div class="ov top2" id="ovVcModel"><div class="scrim" data-close="ovVcModel"></div><div class="sheet igs" id="vcModelSheet"></div></div>');
@@ -5233,6 +5334,8 @@ function vcBuild() {
   $('#vcErr').onclick = e => { if (e.target.closest('#vcErrClr')) { VC.errs = []; vcRenderErrs(); } else if (e.target.closest('#vcFix')) vcFix(); };
   $('#vcCopy').onclick = () => { const v = vcVer(); if (v) { copyText(v.code); toast('Код скопирован'); } };
   $('#vcDl').onclick = vcExport;
+  ['#vcDlP', '#vcDlC'].forEach(q => { const b = $(q); if (b) b.onclick = vcExport; });
+  ['#vcShP', '#vcShC'].forEach(q => { const b = $(q); if (b) b.onclick = vcShare; });
   $('#vcSend').onclick = vcSend;
   $('#vcMic').onclick = vcDict;
   $('#vcAtt').onclick = () => $('#vcFile').click();
@@ -5294,6 +5397,7 @@ function vcTab(t) {
   $$('#vcSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $('#vcPChat').hidden = t !== 'chat'; $('#vcPPrev').hidden = t !== 'prev'; $('#vcPCode').hidden = t !== 'code'; $('#vcBar').hidden = t !== 'chat';
   const v = vcVer();
+  ['#vcExpP', '#vcExpC'].forEach(q => { const e = $(q); if (e) e.hidden = !v; });   // 0.7.7: «Скачать HTML» / «Поделиться»
   if (t === 'prev') {
     $('#vcPvL').textContent = v ? 'Версия ' + v.n : 'Кода пока нет';
     if (!v) $('#vcFH').innerHTML = '<div class="vcempty">' + VC_IC.code + '<p>Опишите приложение во вкладке «Чат» — здесь появится результат.</p></div>';
@@ -5340,10 +5444,10 @@ function vcRestore(n) {
   vcSave(); closeOv('ovVcVer'); VC.errs = []; vcRenderMsgs(); vcTab('prev'); toast('Вернул версию ' + n);
 }
 function vcFileName() { return (VC.cur.name || 'app').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().slice(0, 60) + '.html'; }
-async function vcExportBlob() { const v = vcVer(); if (!v) return null; const code = await SEC.scrub(VC.cur.id, v.code); return new Blob([code], { type: 'text/html' }); }
-async function vcExport() { const b = await vcExportBlob(); if (!b) { toast('Кода пока нет'); return; } await downloadRec({ blob: b, name: vcFileName(), mime: 'text/html' }); }
-async function vcShare() {
-  const b = await vcExportBlob(); if (!b) { toast('Кода пока нет'); return; }
+async function vcExportBlob(ver) { const v = ver && typeof ver.code === 'string' ? ver : vcVer(); if (!v) return null; const code = await SEC.scrub(VC.cur.id, v.code); return new Blob([code], { type: 'text/html' }); }
+async function vcExport(ver) { const b = await vcExportBlob(ver); if (!b) { toast('Кода пока нет'); return; } await downloadRec({ blob: b, name: vcFileName(), mime: 'text/html' }); }
+async function vcShare(ver) {
+  const b = await vcExportBlob(ver); if (!b) { toast('Кода пока нет'); return; }
   const name = vcFileName();
   if (window.__chataiShareBlob) { try { await window.__chataiShareBlob(b, name); return; } catch (e) { } }
   try { const f = new File([b], name, { type: 'text/html' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -5474,9 +5578,10 @@ async function vcAddFiles(files) {
     if (kind === 'video' && VC.att.some(a => a.kind === 'video')) { toast('Одно видео за раз'); continue; }
     VC.att.push(it); vcChips();
     try {
-      if (isZip) { const r = await vcZip(f); it.text = r.text; it.imgs = r.imgs; it.sent = r.sent; }
+      const mf = await ownCopy(f, it); it.file = mf;   // 0.7.7: сразу копия в памяти (content:// потом может не читаться)
+      if (isZip) { const r = await vcZip(mf); it.text = r.text; it.imgs = r.imgs; it.sent = r.sent; }
       else {
-        await processItem(it, f);
+        await processItem(it, mf);
         if (it.kind === 'image') it.sent = 'фото';
         else if (it.kind === 'video') it.sent = 'видео ' + Math.round(it.dur || 0) + ' с';
         else if (it.text) it.sent = 'текст ' + fmtSize(it.text.length) + (/обрезан/.test(it.text.slice(0, 200)) ? ', обрезан' : '');
@@ -5509,8 +5614,14 @@ async function vcSend() {
   vcSave(); vcRenderMsgs();
   vcGenerate(p, msg, ready);
 }
+function vcAttHist(m) {
+  const at = (m && m.atts) || [], withT = at.filter(a => a && a.text), noT = at.filter(a => !(a && a.text));
+  let s = withT.map(a => '\n\n' + a.text).join('');
+  if (noT.length) s += '\n[Вложения: ' + noT.map(a => a.name).join(', ') + ']';
+  return s;
+}
 function vcHistText(m) {
-  if (m.role === 'user') return m.content + (m.atts && m.atts.length ? '\n[Вложения: ' + m.atts.map(a => a.name).join(', ') + ']' : '');
+  if (m.role === 'user') return m.content + vcAttHist(m);
   return String(m.content || '').replace(/\[\[VCV:(\d+)\]\]/g, '[Здесь был полный код версии $1 — актуальный код ниже]');
 }
 async function vcGenerate(p, msg, atts) {
@@ -5530,7 +5641,7 @@ async function vcGenerate(p, msg, atts) {
     let budget = VC_ATT_BUDGET, imgs = [], vid = null;
     for (const a of atts) {
       if (a.note) text += '\n' + a.note;
-      if (a.text) { let t = a.text; if (t.length > budget) { t = t.slice(0, Math.max(0, budget)) + '\n[…вложение обрезано: лимит контекста]'; a.sent = (a.sent || '') + ' · обрезано'; } budget -= t.length; text += '\n\n' + t; }
+      if (a.text) { let t = attTextBlock(a); if (t.length > budget) { t = t.slice(0, Math.max(0, budget)) + '\n[…вложение обрезано: лимит контекста]'; a.sent = (a.sent || '') + ' · обрезано'; } budget -= t.length; text += '\n\n' + t; }
       if (a.kind === 'video') vid = a; else (a.imgs || []).forEach(u => imgs.push(u));
     }
     if (imgs.length > MAX_IMGS) imgs = Array.from({ length: MAX_IMGS }, (_, i) => imgs[Math.floor(i * imgs.length / MAX_IMGS)]);
@@ -5936,6 +6047,10 @@ function vcSecCard(name, desc, opt) {
     (opt.skip ? '<button type="button" class="vcs2b" data-a="secskip">Отправить без ключа</button>' : '') +
     '<small class="vcs2f">Значение не увидит модель, оно не попадёт в код, экспорт и переписку. В приложении подставится через {{SECRET:' + esc(name || 'ИМЯ') + '}}.</small></div>';
 }
+/* 0.7.7: «Скачать HTML» и «Поделиться» под карточкой версии */
+function vcExpRow(n) {
+  return '<div class="vcexp msg"><button type="button" class="vcexb" data-vexp="dl" data-vn="' + esc(n) + '">' + IG_IC.dl + '<span>Скачать HTML</span></button><button type="button" class="vcexb pri" data-vexp="sh" data-vn="' + esc(n) + '">' + IG_IC.share + '<span>Поделиться</span></button></div>';
+}
 function vcAsstHtml(m) {
   const parts = String(m.content || '').split(/\[\[VCV:(\d+)\]\]/); let h = '';
   for (let i = 0; i < parts.length; i++) {
@@ -5943,7 +6058,7 @@ function vcAsstHtml(m) {
       const seg = parts[i]; let last = 0, mm; VC_SR.lastIndex = 0;
       while ((mm = VC_SR.exec(seg))) { const t = seg.slice(last, mm.index); if (t.trim()) h += renderMd(t.trim()); h += vcSecCard(mm[1], mm[2] || ''); last = mm.index + mm[0].length; }
       const t = seg.slice(last); if (t.trim()) h += renderMd(t.trim());
-    } else h += '<button type="button" class="vcvc" data-v="' + parts[i] + '">' + VC_IC.code + '<span><b>Версия ' + parts[i] + '</b><small>Открыть предпросмотр</small></span>' + IG_IC.chev + '</button>';
+    } else h += '<button type="button" class="vcvc" data-v="' + parts[i] + '">' + VC_IC.code + '<span><b>Версия ' + parts[i] + '</b><small>Открыть предпросмотр</small></span>' + IG_IC.chev + '</button>' + vcExpRow(parts[i]);
   }
   return h;
 }
@@ -5958,7 +6073,7 @@ function vcRenderMsgs() {
   let h = '';
   if (!p.messages.length && !VC.gen) h = '<div class="vcempty">' + VC_IC.code + '<p>Опишите приложение: что оно делает, как выглядит. Можно прикрепить ZIP, файлы, скриншоты или видео с правками.</p><div class="vctpl sm">' + VC_TPL.map((t, i) => '<button type="button" data-tpl="' + i + '"><i>' + t.e + '</i><span>' + esc(t.t) + '</span></button>').join('') + '</div></div>';
   p.messages.forEach(m => {
-    if (m.role === 'user') h += '<div class="vcm u" data-id="' + esc(m.id) + '">' + vcImgsHtml(m.atts) + '<div class="vcb">' + esc(m.show || m.content || '').replace(/\n/g, '<br>') + vcAttChips(m.atts) + '</div></div>';
+    if (m.role === 'user') h += '<div class="vcm u" data-id="' + esc(m.id) + '">' + vcImgsHtml(m.atts) + vcAttChips((m.atts || []).filter(a => a && !(a.id && a.thumb))) + '<div class="vcb">' + esc(m.show || m.content || '').replace(/\n/g, '<br>') + '</div></div>';
     else if (m.role === 'assistant') h += '<div class="vcm a" data-id="' + esc(m.id) + '">' + thinkHtml(m) + '<div class="vcb md">' + vcAsstHtml(m) + '</div>' + vcFoot(m) + '</div>';
     else if (m.role === 'error') h += '<div class="vcm a" data-id="' + esc(m.id) + '"><div class="vcb err">' + esc(m.content) +
       (m.partial ? '<small class="vcpartn">Сохранил то, что успело прийти' + (vcLive(m.partial).code ? ': ' + vcLive(m.partial).code.lines + ' строк кода' : '') + '.</small>' : '') +
@@ -6001,6 +6116,8 @@ function vcPlain(m) {
 }
 async function vcMsgClick(e) {
   const p = VC.cur; if (!p) return;
+  const xb = e.target.closest('[data-vexp]');
+  if (xb) { e.preventDefault(); const vv = p.versions.find(x => x.n === +xb.dataset.vn) || null; if (xb.dataset.vexp === 'dl') vcExport(vv); else vcShare(vv); return; }
   const v = e.target.closest('.vcvc[data-v]');
   if (v) { const n = +v.dataset.v; if (p.versions.some(x => x.n === n) && p.cur !== n) { p.cur = n; vcSave(); } vcTab('prev'); return; }
   const t = e.target.closest('[data-tpl]'); if (t) { vcPickTpl(VC_TPL[+t.dataset.tpl]); return; }
@@ -6026,7 +6143,7 @@ async function vcMsgClick(e) {
     if (speaking) stopSpeech();
     const i = p.messages.indexOf(m), u = p.messages.slice(0, i).reverse().find(x => x.role === 'user'); if (!u) return;
     p.messages = p.messages.slice(0, i).filter(x => x.role !== 'error');
-    if (u.atts && u.atts.length) toast('Вложения заново не отправляются — только текст запроса', 3500);
+    if (u.atts && u.atts.some(a => a && !a.text)) toast('Картинки и видео при «Повторить» заново не отправляются — только текст и текстовые файлы', 3500);
     vcSave(p); vcRenderMsgs(); vcGenerate(p, u, []); return;
   }
   if (a === 'secrep') { const c = b.closest('.vcsec2'); c.outerHTML = vcSecCard(c.dataset.sn, '', { force: true }); return; }
@@ -6113,7 +6230,7 @@ async function vcSendText(text, ready) {
   vcGenerate(p, msg, ready);
 }
 function vcHistText(m) {
-  if (m.role === 'user') return (m.content || '') + (m.atts && m.atts.length ? '\n[Вложения: ' + m.atts.map(a => a.name).join(', ') + ']' : '');
+  if (m.role === 'user') return (m.content || '') + vcAttHist(m);
   return String(m.content || '').replace(/\[\[VCV:(\d+)\]\]/g, '[Здесь был полный код версии $1 — актуальный код ниже]');
 }
 function vcMore() {
@@ -6442,7 +6559,7 @@ function vcSummary(older) {
   return 'Краткая сводка более ранних ходов проекта:\n' + rows.join('\n') + '\n\n';
 }
 function vcHistText(m) {
-  if (m.role === 'user') return (m.content || '') + (m.atts && m.atts.length ? '\n[Вложения: ' + m.atts.map(a => a.name).join(', ') + ']' : '');
+  if (m.role === 'user') return (m.content || '') + vcAttHist(m);
   return String(m.content || '').replace(/```[\s\S]*?(```|$)/g, '[код]').replace(/\[\[VCV:(\d+)\]\]/g, '[версия $1 сохранена — актуальный код в последнем сообщении]').trim() || '[версия кода]';
 }
 
@@ -6506,6 +6623,9 @@ function vcJoin(base, add) {
   let a = String(add || '');
   const openFence = ((base.match(/```/g) || []).length % 2) === 1;
   if (openFence) a = a.replace(/^\s*```[a-z]*[ \t]*\n/i, '');
+  // 0.7.7: блок уже закрыт, а продолжение снова открывает ```html — ставим перенос, чтобы ограждения не слиплись в ``````html
+  else if (/```[ \t]*$/.test(base) && a && !/^\s*\n/.test(a)) base = base.replace(/[ \t]*$/, '') + '\n';
+  else if (/^```[^\n]/.test(a) && base && !/\n[ \t]*$/.test(base)) base += '\n';
   const max = Math.min(1500, a.length, base.length);
   for (let k = max; k >= 12; k--) if (base.endsWith(a.slice(0, k))) return base + a.slice(k);
   // модель могла повторить последнюю строку целиком с другим началом — ищем последнюю строку base в начале a
@@ -6581,9 +6701,11 @@ async function vcGenerate(p, msg, atts) {
     for (const h of hist) histMsgs.push({ role: h.role, content: await SEC.scrub(p.id, vcHistText(h)) });
     const summary = await SEC.scrub(p.id, vcSummary(older));
     let attText = '', budget = VC_ATT_BUDGET, imgs = [], vid = null;
-    for (const a of atts) {
+    // 0.7.7: «Повторить» передаёт пустой список — берём сохранённый в сообщении текст файлов
+    const attSrc = atts.length ? atts : ((msg.atts || []).filter(a => a && a.text).map(a => ({ name: a.name, kind: a.kind, text: a.text })));
+    for (const a of attSrc) {
       if (a.note) attText += '\n' + a.note;
-      if (a.text) { let t = a.text; if (t.length > budget) { t = t.slice(0, Math.max(0, budget)) + '\n[…вложение обрезано: лимит контекста]'; a.sent = (a.sent || '') + ' · обрезано'; } budget -= t.length; attText += '\n\n' + t; }
+      if (a.text) { let t = attTextBlock(a); if (t.length > budget) { t = t.slice(0, Math.max(0, budget)) + '\n[…вложение обрезано: лимит контекста]'; a.sent = (a.sent || '') + ' · обрезано'; } budget -= t.length; attText += '\n\n' + t; }
       if (a.kind === 'video') vid = a; else (a.imgs || []).forEach(u => imgs.push(u));
     }
     if (imgs.length > MAX_IMGS) imgs = Array.from({ length: MAX_IMGS }, (_, i) => imgs[Math.floor(i * imgs.length / MAX_IMGS)]);
@@ -6688,7 +6810,9 @@ async function vcGenerate(p, msg, atts) {
       if (aborted) content = (pre ? pre + '\n\n' : '') + 'Остановлено — код этой правки не сохранён, текущая версия не изменилась.';
       else { p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: 'Модель не смогла дописать код целиком (частей: ' + cost.rounds + '). Нажмите «Повторить» или выберите модель с большим лимитом ответа.', partial: '', ts: Date.now() }); vcSave(p); if (VC.cur === p) vcRenderMsgs(); vcBusy(); return; }
     }
-    content = content.replace(/\[\[NEED:[^\]]*\]\]/g, '').trim();
+    content = content.replace(/\[\[NEED:[^\]]*\]\]/g, '');
+    if (ex) { const k = content.indexOf('[[VCV:'); if (k >= 0) { const e2 = content.indexOf(']]', k) + 2; content = content.slice(0, e2) + vcCleanPost(content.slice(e2)); } }
+    content = content.trim();
     p.messages.push({ id: uid(), role: 'assistant', content: content, ts: Date.now(), think: tk.think, took: tk.total, cost: rub, approx: !real, mname: m.name, stopped: aborted && !intr ? true : undefined, meta: meta, model: usedModel });
     vcSave(p);
     if (VC.cur === p) { vcRenderMsgs(); if (ex) { VC.errs = []; vcTab('prev'); } }
@@ -7428,7 +7552,14 @@ document.addEventListener('click', async e => {
 function vcAttRec(a) {
   const img = (a.kind === 'image' || a.kind === 'video') && a.thumb && a.file && /^data:image\/jpeg;base64,/.test(a.thumb);
   if (img) idbPut(a.id, a.file, a.name);
-  return { name: a.name, kind: a.kind, size: a.size, sent: a.sent || '', id: img ? a.id : undefined, thumb: img ? a.thumb : undefined };
+  const r = { name: a.name, kind: a.kind, size: a.size, sent: a.sent || '', id: img ? a.id : undefined, thumb: img ? a.thumb : undefined };
+  // 0.7.7: текст файла хранится в сообщении — модель получает его и в следующих ходах, и при «Повторить»
+  if (!img && (a.text || a.note)) {
+    let t = attTextBlock(a);
+    if (a.note && t.indexOf(a.note) < 0) t += (t ? '\n' : '') + a.note;
+    if (t.trim()) r.text = t.length > MAX_TEXT + 4000 ? t.slice(0, MAX_TEXT + 4000) + '\n[…обрезано]' : t;
+  }
+  return r;
 }
 
 /* ================= 0.7.5: «Возможности» — градиентные карточки и белые значки ================= */

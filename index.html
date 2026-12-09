@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob: https://mixmedia.tech; media-src blob: data:; font-src data:; connect-src https://api.mixmedia.tech https://mixmedia.tech https://cdn.jsdelivr.net https://unpkg.com https:; worker-src 'self' blob: https://cdn.jsdelivr.net https://unpkg.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob: https://mixmedia.tech; media-src blob: data:; font-src data:; connect-src 'self' https://api.mixmedia.tech https://mixmedia.tech https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Чат с ИИ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="application-name" content="Чат с ИИ">
@@ -15,8 +15,8 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSI0NCA0OSAxMjA5IDEyMTAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxkZWZzPjxjbGlwUGF0aCBpZD0iYyI+PHBhdGggZD0iTTMzMy41MCwxMjU3Ljk3IEMyOTQuNjEsMTI1Ni43MSAyNTcuNzUsMTI1MS45NCAyMzYuMzEsMTI0NS40MCBDMjI5LjgyLDEyNDMuNDEgMjIyLjM4LDEyNDEuMTUgMjE5LjgwLDEyNDAuMzcgQzE3MC4xOCwxMjI1LjM4IDExNS4xOCwxMTgxLjEzIDg2LjIwLDExMzIuODggQzgxLjI5LDExMjQuNzAgNzAuOTEsMTEwMy43OCA2NC4xOSwxMDg4LjUwIEM1NS4xNywxMDY3Ljk4IDQ4LjQzLDEwMjkuNzkgNDUuNDksOTgyLjUwIEM0My4xMCw5NDQuMDAgNDMuNzksMzMyLjQ2IDQ2LjI1LDMwNC41MCBDNTAuMzIsMjU4LjMyIDYwLjgwLDIyMS4yMyA3OS40NywxODYuOTEgQzk0Ljk4LDE1OC40MCAxMjAuNTEsMTI2LjkxIDEzOS4wNSwxMTMuNDQgQzE0My41NCwxMTAuMTcgMTUxLjMzLDEwNC40MyAxNTYuMzUsMTAwLjY5IEMxOTcuMTEsNzAuMjcgMjQ3LjkzLDU0Ljc3IDMyMi40OCw1MC4wMiBDMzQ0LjIwLDQ4LjYzIDk1MS45Nyw0OC42NSA5NzYuMDAsNTAuMDQgQzEwNDEuODcsNTMuODMgMTA5OS4xMSw3MC44MiAxMTM1LjgyLDk3LjQ2IEMxMTQwLjQwLDEwMC43OCAxMTQ2LjE5LDEwNC45MyAxMTQ4LjY5LDEwNi42NyBDMTE3NS4xNSwxMjUuMTUgMTIwNS4zNCwxNjIuMjggMTIyMi41NCwxOTcuNTAgQzEyNDQuODUsMjQzLjIxIDEyNDkuOTMsMjcyLjUxIDEyNTIuMTIsMzY4LjAwIEMxMjUzLjIxLDQxNS41MSAxMjUyLjY2LDk1NS4xOCAxMjUxLjUxLDk3Mi41MCBDMTI1MS4yMiw5NzYuOTAgMTI1MC41MSw5ODguNjAgMTI0OS45NSw5OTguNTAgQzEyNDQuNDEsMTA5NS4wNCAxMTkyLjgwLDExODQuMDkgMTEyMS44NCwxMjE5LjU1IEMxMTE3LjgwLDEyMjEuNTcgMTExMi4wMywxMjI0LjcxIDExMDkuMDAsMTIyNi41MiBDMTA4NS43NCwxMjQwLjQ5IDEwMzcuOTIsMTI1Mi41MyA5ODcuNTAsMTI1Ny4xMSBDOTcyLjUyLDEyNTguNDYgMzczLjE2LDEyNTkuMjYgMzMzLjUwLDEyNTcuOTcgWiIvPjwvY2xpcFBhdGg+PC9kZWZzPjxwYXRoIGQ9Ik0zMzMuNTAsMTI1Ny45NyBDMjk0LjYxLDEyNTYuNzEgMjU3Ljc1LDEyNTEuOTQgMjM2LjMxLDEyNDUuNDAgQzIyOS44MiwxMjQzLjQxIDIyMi4zOCwxMjQxLjE1IDIxOS44MCwxMjQwLjM3IEMxNzAuMTgsMTIyNS4zOCAxMTUuMTgsMTE4MS4xMyA4Ni4yMCwxMTMyLjg4IEM4MS4yOSwxMTI0LjcwIDcwLjkxLDExMDMuNzggNjQuMTksMTA4OC41MCBDNTUuMTcsMTA2Ny45OCA0OC40MywxMDI5Ljc5IDQ1LjQ5LDk4Mi41MCBDNDMuMTAsOTQ0LjAwIDQzLjc5LDMzMi40NiA0Ni4yNSwzMDQuNTAgQzUwLjMyLDI1OC4zMiA2MC44MCwyMjEuMjMgNzkuNDcsMTg2LjkxIEM5NC45OCwxNTguNDAgMTIwLjUxLDEyNi45MSAxMzkuMDUsMTEzLjQ0IEMxNDMuNTQsMTEwLjE3IDE1MS4zMywxMDQuNDMgMTU2LjM1LDEwMC42OSBDMTk3LjExLDcwLjI3IDI0Ny45Myw1NC43NyAzMjIuNDgsNTAuMDIgQzM0NC4yMCw0OC42MyA5NTEuOTcsNDguNjUgOTc2LjAwLDUwLjA0IEMxMDQxLjg3LDUzLjgzIDEwOTkuMTEsNzAuODIgMTEzNS44Miw5Ny40NiBDMTE0MC40MCwxMDAuNzggMTE0Ni4xOSwxMDQuOTMgMTE0OC42OSwxMDYuNjcgQzExNzUuMTUsMTI1LjE1IDEyMDUuMzQsMTYyLjI4IDEyMjIuNTQsMTk3LjUwIEMxMjQ0Ljg1LDI0My4yMSAxMjQ5LjkzLDI3Mi41MSAxMjUyLjEyLDM2OC4wMCBDMTI1My4yMSw0MTUuNTEgMTI1Mi42Niw5NTUuMTggMTI1MS41MSw5NzIuNTAgQzEyNTEuMjIsOTc2LjkwIDEyNTAuNTEsOTg4LjYwIDEyNDkuOTUsOTk4LjUwIEMxMjQ0LjQxLDEwOTUuMDQgMTE5Mi44MCwxMTg0LjA5IDExMjEuODQsMTIxOS41NSBDMTExNy44MCwxMjIxLjU3IDExMTIuMDMsMTIyNC43MSAxMTA5LjAwLDEyMjYuNTIgQzEwODUuNzQsMTI0MC40OSAxMDM3LjkyLDEyNTIuNTMgOTg3LjUwLDEyNTcuMTEgQzk3Mi41MiwxMjU4LjQ2IDM3My4xNiwxMjU5LjI2IDMzMy41MCwxMjU3Ljk3IFoiIGZpbGw9IiM2N0M2RkQiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjxnIGNsaXAtcGF0aD0idXJsKCNjKSI+PHBhdGggZD0iTTM1OC4xNiwxMDIwLjg4IEMzMjMuNTQsMTAxNS4xMiAyOTUuMjgsOTgxLjI0IDI5MS41Myw5NDEuMDAgQzI5MS4xNSw5MzYuODggMjg5LjA0LDkyMi40OCAyODYuODQsOTA5LjAwIEMyNTkuMTYsNzM4Ljg4IDI1OS4zNCw2MjkuMTcgMjg3LjQzLDU0OS41MCBDMjg5LjM3LDU0NC4wMCAyOTAuOTcsNTM4Ljg4IDI5MC45OCw1MzguMTMgQzI5MS4wMCw1MzYuNDcgMzAyLjMwLDUxMi42MyAzMDcuMTQsNTA0LjAwIEMzMDcuNjAsNTAzLjE4IDMwOS40OSw0OTkuMTEgMzExLjM0LDQ5NC45NiBDMzE4LjE0LDQ3OS42NyAzMzguMjIsNDQ4LjQ5IDM0OS45NSw0MzUuMDAgQzM1My4wNiw0MzEuNDMgMzU3LjQzLDQyNi4wMiAzNTkuNjcsNDIzLjAwIEMzNzAuMjksNDA4LjY1IDQwMy4xNywzNzYuOTYgNDIxLjUwLDM2My40MSBDNDI1LjkwLDM2MC4xNiA0MzMuMzIsMzU0LjU0IDQzOC4wMCwzNTAuOTIgQzU0MS43MCwyNzAuNjcgNjk1LjkwLDI0Mi44OCA4MDYuNTUsMjg0LjUwIEM4MTAuMzcsMjg1Ljk0IDgxNy4xMCwyODguNDEgODIxLjUwLDI4OS45OSBDODgwLjg1LDMxMS4yOSA5NDIuMTYsMzUzLjM0IDk3Ny41NiwzOTcuMDIgQzk5MC4zNyw0MTIuODMgMTAxMS45MSw0NDUuNDkgMTAxNy43OCw0NTguMDAgQzEwNTguNzMsNTQ1LjI4IDEwNjMuNjgsNjQyLjk2IDEwMzEuNDksNzI4LjUwIEMxMDA1Ljg2LDc5Ni42MSA5NDEuNDksODgxLjA4IDg4NS41MCw5MjAuMDcgQzg4MS42NSw5MjIuNzUgODc1LjkwLDkyNi45NSA4NzIuNzMsOTI5LjQyIEM4NTcuNTksOTQxLjE3IDgxNC41Myw5NjMuNDIgNzk2LjM3LDk2OC44NyBDNzkwLjk0LDk3MC41MCA3ODMuNTIsOTcyLjk3IDc3OS44OCw5NzQuMzYgQzc3Ni4yMyw5NzUuNzUgNzYzLjE4LDk3OC45OCA3NTAuODgsOTgxLjU0IEM3MzguNTcsOTg0LjExIDcyOC4yNCw5ODYuMzYgNzI3LjkyLDk4Ni41NSBDNzIxLjc4LDk5MC4yOSA2NDYuMTMsOTkxLjc0IDYyMC41MCw5ODguNjAgQzYwMS4yMCw5ODYuMjQgNTYyLjYzLDk3OC42OCA1NDguMzUsOTc0LjQ2IEM1MDYuMjgsOTYyLjAyIDQ4Ny4xMSw5NjUuNjggNDQzLjAwLDk5NC41NiBDNDA1LjM5LDEwMTkuMTkgMzg1LjM2LDEwMjUuNDAgMzU4LjE2LDEwMjAuODggWiBNNDM4LjgyLDkwNC41MiBDNDQyLjgyLDkwMi42MCA0NDkuMzMsODk4Ljk4IDQ1My4yOSw4OTYuNDYgQzQ1Ny4yNiw4OTMuOTQgNDY1LjAwLDg4OS4xNSA0NzAuNTAsODg1LjgxIEM0NzYuMDAsODgyLjQ4IDQ4My44OCw4NzcuNjEgNDg4LjAwLDg3NC45OSBDNTI4LjQ3LDg0OS4zNCA1NTkuNjMsODQ3LjAwIDYyMy41Myw4NjQuODIgQzY5Mi45Nyw4ODQuMTggNzgyLjgzLDg3OS4xOCA4NDIuNjAsODUyLjYyIEM4OTYuMjcsODI4Ljc3IDkzNS4yOSw3OTUuMDkgOTYyLjQ5LDc0OS4xMyBDOTgwLjIyLDcxOS4xNyA5OTQuMTksNjc0LjEyIDk5Ny4wOSw2MzcuNTQgQzEwMDUuNTYsNTMwLjY2IDk2Mi4wMCw0MzYuMDcgODc4LjIyLDM3OS40MiBDODU3LjUwLDM2NS40MiA4MDkuMDYsMzQwLjAwIDgwMy4wOCwzNDAuMDAgQzgwMi41MSwzNDAuMDAgNzk0Ljk0LDMzNy43OSA3ODYuMjcsMzM1LjA5IEM3NDQuOTUsMzIyLjIzIDcxNi4yOCwzMTcuOTkgNjcwLjY3LDMxOC4wMCBDNjQyLjI1LDMxOC4wMSA2MjAuNDEsMzIwLjM2IDYwMC41MCwzMjUuNTYgQzU5My4zNSwzMjcuNDIgNTgzLjIzLDMzMC4wMyA1NzguMDAsMzMxLjM2IEM1NDkuMDIsMzM4LjcwIDUwNC4xMiwzNjAuMjYgNDgyLjcyLDM3Ny4xMSBDNDM3LjIxLDQxMi45NSA0MDEuNzEsNDYyLjU5IDM4OS40Nyw1MDcuNTEgQzM4OC4wNyw1MTIuNjcgMzg1Ljc3LDUyMC4xNyAzODQuMzcsNTI0LjE4IEMzODIuOTcsNTI4LjE4IDM4MC41NCw1MzkuNTcgMzc4Ljk2LDU0OS40OCBDMzcwLjc2LDYwMS4wNCAzNzEuNTAsNTkxLjgyIDM3MS41MCw2NDMuMDAgQzM3MS41MCw2ODcuNjIgMzcxLjYxLDY5MC4zOSAzNzQuMjMsNzExLjUwIEMzNzUuNzQsNzIzLjYwIDM3OC4xMyw3NDMuNjIgMzc5LjU0LDc1Ni4wMCBDMzgwLjk2LDc2OC4zOCAzODMuMzksNzg2LjE1IDM4NC45NCw3OTUuNTAgQzM4Ni40OSw4MDQuODUgMzg4LjUzLDgxOC41OCAzODkuNDcsODI2LjAwIEMzOTAuNDAsODMzLjQyIDM5Mi4yNCw4NDUuODAgMzkzLjU1LDg1My41MCBDMzk0Ljg1LDg2MS4yMCAzOTYuNDEsODcxLjMzIDM5Ny4wMCw4NzYuMDAgQzQwMC40NSw5MDMuMDQgNDE3LjU2LDkxNC43MSA0MzguODIsOTA0LjUyIFogTTYyOC4yMyw2MjUuOTEgQzU5Ny44Myw2MTUuOTMgNTc4LjAzLDU4OS40NCA1NzYuMzYsNTU2LjUwIEM1NzUuNTksNTQxLjMyIDU3OS40Nyw1MzYuNjQgNTkwLjkyLDUzOC45MiBDNjE1LjE2LDU0My43NSA2MzMuMTMsNTIzLjE4IDYyMi45Miw1MDIuMjcgQzYxNC40MSw0ODQuODUgNjIxLjIxLDQ3OS41MiA2NTIuMDAsNDc5LjUxIEM2NzIuMDUsNDc5LjUwIDY3Mi42Nyw0NzkuNjQgNjg3LjkzLDQ4Ny44NyBDNzY5LjAzLDUzMS42MyA3MTUuODIsNjU0LjY3IDYyOC4yMyw2MjUuOTEgWiBNODM2LjAwLDYxNC44NCBDODAxLjQwLDYxMS4zNSA3NzEuNzAsNTgxLjUzIDc2OC45Myw1NDcuNTAgQzc2Ny4yNiw1MjcuMDEgNzY5Ljc1LDUyMS45NyA3ODAuNzgsNTIzLjU0IEM4MDguNDksNTI3LjQ4IDgyNy4zNyw1MDYuNzIgODE0LjcxLDQ4Ni4yMiBDNzk4LjkzLDQ2MC42NCA4NTQuNDQsNDUzLjg3IDg4Ny4zNSw0NzcuMzUgQzk1MS4xOSw1MjIuOTEgOTEzLjkyLDYyMi43MSA4MzYuMDAsNjE0Ljg0IFoiIGZpbGw9IiMwMDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjxwYXRoIGQ9Ik00MTYuNzUsOTA2LjU3IEM0MDUuMTMsOTAyLjQzIDM5OS4zNCw4OTMuNDQgMzk3LjAzLDg3NS45MyBDMzk2LjQyLDg3MS4yOSAzOTQuODUsODYxLjIwIDM5My41NSw4NTMuNTAgQzM5Mi4yNCw4NDUuODAgMzkwLjQwLDgzMy40MiAzODkuNDcsODI2LjAwIEMzODguNTMsODE4LjU4IDM4Ni40OSw4MDQuODUgMzg0Ljk0LDc5NS41MCBDMzgzLjM5LDc4Ni4xNSAzODAuOTYsNzY4LjM4IDM3OS41NCw3NTYuMDAgQzM3OC4xMyw3NDMuNjIgMzc1Ljc0LDcyMy42MCAzNzQuMjMsNzExLjUwIEMzNzAuMzMsNjgwLjA2IDM3MC4wOCw2MDUuNDMgMzczLjgwLDU4Mi4wMCBDMzc1LjA3LDU3NC4wMiAzNzcuMjYsNTYwLjA4IDM3OC42Nyw1NTEuMDAgQzM4MC4zNCw1NDAuMzIgMzgyLjc0LDUyOS43NCAzODUuNTEsNTIxLjAwIEMzODcuODYsNTEzLjU4IDM5MC4xMCw1MDUuOTMgMzkwLjUwLDUwNC4wMCBDMzk2LjY5LDQ3NC4wMyA0MzEuNDQsNDIxLjk5IDQ2Ni4wMywzOTAuODcgQzQ5MC4zNCwzNjkuMDEgNTAzLjAwLDM2MC44NSA1MzYuNTAsMzQ1LjQzIEM2MzcuOTEsMjk4Ljc1IDc5NS40NCwzMTQuMzIgODc4LjAwLDM3OS4xNyBDOTM1LjU2LDQyNC4zOSA5NTYuNTYsNDUwLjk3IDk4MC4yMSw1MDguNTAgQzk4Ny42Myw1MjYuNTYgOTg4LjgzLDUzMC4zMyA5OTAuOTUsNTQyLjQxIEM5OTIuMDIsNTQ4LjUxIDk5My41Niw1NTcuMTAgOTk0LjM4LDU2MS41MCBDOTk5LjU5LDU4OS43MSA5OTguODgsNjQwLjk2IDk5Mi44OSw2NjkuNTAgQzk4Ni4xMiw3MDEuNzAgOTgxLjE3LDcxNC4yMSA5NjAuNDcsNzUxLjQ1IEM5MTYuOTksODI5LjY3IDgxNy41OCw4NzkuMjIgNzA5LjE0LDg3Ni43MyBDNjgwLjQ2LDg3Ni4wNyA2NDQuOTEsODcxLjA5IDYyMi40OSw4NjQuNTggQzU2MS4wOSw4NDYuNzYgNTI3LjE3LDg0OS42NCA0ODYuMDQsODc2LjE4IEM0NzAuNDEsODg2LjI2IDQ2My4zNSw4OTAuNTkgNDQ2LjAwLDkwMC42OSBDNDMzLjg4LDkwNy43NCA0MjUuMDIsOTA5LjUyIDQxNi43NSw5MDYuNTcgWiBNNjY4LjIwLDYyOC45MyBDNzM2LjQwLDYxNS4yMiA3NDkuNTYsNTIxLjEyIDY4Ny45Myw0ODcuODcgQzY3Mi42Myw0NzkuNjIgNjcyLjEwLDQ3OS41MCA2NTEuNTAsNDc5LjUwIEM2MjEuMTMsNDc5LjUwIDYxNC40MSw0ODQuODUgNjIyLjkyLDUwMi4yNyBDNjMzLjE2LDUyMy4yMiA2MTUuMTQsNTQzLjc4IDU5MC44Miw1MzguODkgQzU3OS42Myw1MzYuNjUgNTc1LjMyLDU0Mi4xOCA1NzYuMzUsNTU3LjUwIEM1NzkuNTAsNjA0LjcwIDYyMi40OSw2MzguMTMgNjY4LjIwLDYyOC45MyBaIE04NjUuMzcsNjEyLjEwIEM5NDQuOTEsNTkwLjI4IDkzNC4wOCw0NzQuMjMgODUxLjUzLDQ2My44MCBDODIyLjI2LDQ2MC4xMCA4MDUuMDYsNDcwLjU3IDgxNC43MSw0ODYuMjIgQzgyNy4zNyw1MDYuNzIgODA4LjQ5LDUyNy40OCA3ODAuNzgsNTIzLjU0IEM3NjkuNzUsNTIxLjk3IDc2Ny4yNiw1MjcuMDEgNzY4LjkzLDU0Ny41MCBDNzcyLjY3LDU5My40MyA4MTkuMzgsNjI0LjcyIDg2NS4zNyw2MTIuMTAgWiIgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIi8+PC9nPjwvc3ZnPg==">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAttUlEQVR42u19d5yU1fX+Oefed8pW2KX3Ik1FEZAmNlQsUaN+Y4saWwImkZiYoknUaIpJjCam/9KNxpgYY4klih0Bg4BKkSJVpMP23Wnve8/5/XFnhtnd2WUWmNk21w+47M7OvO+9z3vOczrOXWwgRwsBAEQAQEAQUUTsdyX5CrQ/b+GXEaGzLxF7w9L6TiHYbQJEAMHEf0ho9y9105rs4RFcOnvbAEjCggTCgoTKQVIAgHGQGBAGYRABFBERJAIElJZ2VVoETidaiIgIdHCYIwAiIAEgoLIgAQAwMWAjLIKEwoCIEH/KDvwmypHBij7ymBBEIgHjK0QkFAPsgfHAixkQwMRd2vvBlD/CpsV76gIyoxHKOZPTE7tTCCDxDbByB7VSGpQDpIA9cEMilHx1QiwdCWFyWOBIuQABJADRPqV8YFwwURWrM4Lx16CFBbauIpIv6PIr0zvFRv9LQMQzngETAbu9qJTjB9IQreO4PuIUZAgc8q7qw8GFlQCoCQGcAvQi6EaMGwWQ+PkjpIqH/DpyuikFYOIZ11h+QtqPpCHWwJaWiEUGAvChHMGhgkMAAEgjEikfxOohUmcO4CEPhdxiJamYYyEAAKWVUwixkKCgMMclTNsXHYrBAQAIpEH70YuZWJ0BYATEPCg6At1FZM9E6oww+oqQHAUIccMQswoOARBRCgIlxB7G6g0CAmJeVnQ8vYMgHKk1YsBfREojSELLZAscAORD0hSuNiDclYyILqpvUIyJ1BrlJ+VXST5whMEhAqjAX0zsghsxiJhHRidSNbEGwwZ8hSkOFjlS4BBRGnwFFKkzIIJ5WHRChLBnYvXGX0pICftWDhscIqIcVH6K1CYZRn51Uh6CkSrjL8oUHwcHB2kkh2INJi8wugZGwjXGV0xIkmKAHio4nADFQnlkdCkREqkx/hJloSGHBg4B8JdStD6PjK6Ij2oOlFI8YodtBIcIBEooUpNHRlcFiERqjK+AQFqM4VKLJNQPsXpGye9i10WHgHEZdYu8lFrynhARe5K3Tbq4feuKEyTJXHKwgL9EuWGDlEdG1wdIrJ4DJSqt6ULNSKhoR6J1Ji8yus0SNwJIICCNEkHSSA4G7VfAkI+ldR/pYaLGX0SJ3KHm4EikHOmgitabPNXoXuggjNaxclriHGKNFFY6LzG6pWoR0QFqnKncWK0oJy82uq1dC7EGJo3p1AqACDjBPNPovmaLMPsKSPgAzYhbqwKCAG5YIO/16sb4cMOJAgebI5xwrqOvmIzLeWd598UGIHvsL1JJ9UGpJUZ5ndLdaSlAMhvZgsO61sWLQD6SkqelXsSyDEkQUgGnQBk3b6e09DgJdBMuhmg84wSV1SEaAARQOeB1W2CIJKq0E9oVEWxgKbXqQkSEk50BADBeFd21nigEUD7wIhgHByLEDZjuhQYWAFIqXpesARN2PRtgF+IFzxwXG6SV8itSifdgMC6wC2xcEUFEROoiQBGwd6TtXpnY4RTcdpJbZhZhRCTtaB+QBkRwQxCtq2nYt7N+z7a6XVvr924PV+wOV+2NherFuOy57LkCAgI6UBAoKfMX9wz06FXYZ1Dp4NGlg0YW9x/mL/GTBvbAiwK7LgggdWKUiIBx41DQtgyKPcAuig6LCVLaCWrlAzYQqqirWbu+YtOqvR+8U7FxRe32TdH6anZjbX1n5fgL+wzqNXpCrzEn9B43pc8xU4p6lwKAGwbjuoiARJ1uTxGAPVukLTh3sacc5cW6WjqgiAgbIqWDSvkgVgdVW9fuXrlg+9LXdq9c3LB3e9NNIbJ6Jd4/QBrZdwlHQLy03Vr/wo2aIhX0GjBw4qkjzvjUwBPPKOpdyh64YWHjIhEidaKdQ1JsDCDg3MXsBLEr5ZdbUaH9PicIbhj2r39/64L/bF3wTMWmVey5KWhQ8dZTwimunrZxewQEQgAEYeE4cSvsM2jkrE8NP+2TfcfPCJT4vAh4ERcQkaizPFfKUewanLPI+ArIDZsuoFTs8Vj1Ub1t18b5j2167Ym9q5dIgm8jKUAAFskCA0dEIAKBpEQpG3HMUbOvGHX2p8tGjGADbsgF6AQQERFfgYqFGecsMr5CckOdGxxxWBRoJNi7duW6p//84fy/R6r2xY9NaRBO2h0tatuWe0i0SbQgEhIJG2v3+gpLRp55+fjLvtDnmAnC4Da4QNiRFY0FhxtmnLvY6AC54c6qVkQEmJ1CBxXsenfpisd+uvm1J9mLAQAqBSJpMYEpy2KLmVsFjm3fRmgrxUREhPkg4seaLWIMAJByRp516XFXfGXAxMkmCm7EJdVh6ao4QRULMc5Z7Dl+FS+c72yLjecEfMoHu1a8u+LR+zfM/0fc76t08sFtAggiEhFj0jXYRKV8vkBBUer3PDcWjUbA9QBMc8SQUojIzGJ9Jy3pGyILEUQac8F1k66/o3zU8GgtizGoVEcEh5Ucc9422kde1HSuvjzCjET+Yqr6aPuyP9y97rm/ivHs+QpzqgqwgACAVEAg0ohRowcPGTx+0rQhg/oPGjy034BBJcVFRcFAUUEgdSMirlcbcWsbIvsrKnbt2P7xjh2bN23asnbVju0f79yyoZFlqxQAWKCkx4iKQ8Rf3HPi9d887spbnKAvWudSh/OLiFOQkBzap7xYZwIHG89X6DMxb/W/frP8zz8IV+2Nw6KxPLCwSGJCa33s+PEnn3zytGnTTjhh4rARI4O+Q2+mWBWKbtq8ZdnSpcuWLVuyaMHaDz4wCVOodZQkr7PP0SdOv+W+IdNPc0PArtuRREhCcsxd6KlApwGHCINAoIfe+e67C++ft3vl4rSwICIi8jwPAHw+38yTT77okxedNfussWPGNAIZs1iqkWQf0FS7xhkGxJ3KAIKI1MwuXbf+wzfeeOP5F154a8GCmuqqJErSQwSRiNgYABx/+bypn/9eoLQkWhcjrTvGJotToLww45xFnvYpz2XsBALDaL9DGlY8+su3f3WbiYZRaWHTXIlYaVFWXn7dddd/9sYbx40bm3yBMV4qHz0sJ5sIMyOCUgcOdfv2Hc+9+NJjf3/0rTdet7DQWhtjmkMEiey7lI0cf/qdfxw4aUqk2u0IrncRcYLKDRucs9hohzq+h5SNFyjx1e3e/eYPv7Dljaes0yLVR5kKiyFDh372c5+7/rrrBg0caAmKYbbiJFuXx8yNP2L5u+/+/ne/e+RvfwuHQlaKpGXBpDQbT/mDJ3/9V8ddfkO0zghD+9YaCoj2KxNlnLvIkI9MBwaHFeaBUv3Rwtdfvfv6+t0fIWmRRgKDiKxh2bdfv3nz5t10003lZWWWhCYJaY5ALMLMisju57p1637zm988/PDDNTU18T6QzQzgJMqPv+qrJ33lJ2LAuKYdfWUCEqehcxcb0sQdNdNHmElr5YNlf7j3nd/dJWxQaWuYpJoJxhi/P3DzvHlfvfXW/v37AYDneUqpdkS8ZRuWnG7atOmee+555JFHWhQhCXN3+GmXnPm9h51goRdxkVR7PY3Kp0zM4NxFHjmqY4JDjHEKnGh97evf/dymVx+3VEFSnjzLDQ3ztBkn/eqXv5g0cWJHgEVzdaO1BoDnnnvuli9/efOmTYqI0/lFrIrpc+z08x74d0Gv/m7IpXYxYUTIUexxx3Xisuf5ip2a7Vue/tzpm159HJUGgVRkEBECGOYv3nLrgjffnDRxoud5IqK17jgqkoi01sxsjDn//POX/G/JtdffaJhFpPnBs/FI672r335m7pkNe3f5Chwxpp2eSxAQSphrHQ4ZgVLfvrWrnpk7a/+H71JclTQjGaR+/fs//urBB7QiY0yHgkUTiFht0qtX+UN//uND//x3cXlfNkY3s13Z80jpqq1rnr35nFDFPh10hNsnSw8FqGPKjGBP3/ali575/Bl1u7eiUtyYZBApZi4sKX362ee+8LkbrT9DdUQ/NDThRiJijHftZZe8vnDxMdNP9zxPKd0kwsLGI6UrN618dt650boa5SNhaQ/ZAdR6P7l2MVmDPX2bX3/puXnnRKr3ITV3cClmU96774svzr/g3LM9z+uwAiPN44iolPY8b9LYEW+9Ov+Caz9vjKdV0yxlNh4qvX/98pduvxyAkdpnSpWadMNdiATSITo8WZmx8ZUXXvzGJV40hERNhKrVJr369n/xpZemnTjR9TynY3gV26pljOECH11x0fn7oWjJ6/OVouZ2Gimn5uMPI9U1R83+hBfOrXFLJCJq8o13IRF0gPxiMSbQw7dt0Zsvfv0iEw03RwYiAUiwqOT5F1+aNumEToqMxOYjCwCbT8yaGS7qt/Cl57RS3MykRKX3rn67ZMC4/scf54W9nOEDiYSFOohOEWN8Rc7ule+/+I2LvUgoHTKQCAXVo//818wpk7zOjIw4PhCRtPHcH3/tpjse+K1njFZNfOcCzIi08P4vVm/brgMql+QULedIfN2eni7lo0h1zcvfuiJaVxUPuze+VMv27//17y8+b7bnurqTIyOBeCDlGM/93q033f6D+z3P6Ma0WoSBMFJTseDHN5NDOa69U5NuuMtGgNoPGoIoKqDn337V7pULSenmxr3S2njeZ+Z88b57vu26ruM40FUWIiAqY7zZp87cVR1a+vZC6xdp5JJSumrr2sLeIwZMmpgb8oFIIoJzFnlEStqv5I2NF+zhW/Dj29//24+bu8Yh4W8eP/HEJW8v9ut4wBy61hIRZgOkzzr/otdfeKapix0JAXzFPS579P3ifgO9GGc3BVUElWJjqH33mY0J9vCteeofcWSwaW77AYC/oPCRRx4J+rStO4Qut+IZjCCP/vUvA4cOZ2MaBQuFgTBaW/n2L25TvtyJeUo4PNqHaviCet/6DQvuuwmRoHF6X4rVZ+7+/g+PP3qM53lpTL4OvKzX3POMMcYwc6uHSkSGuX+vnn/56yOCqkm6iRiDpDa+/NjWhW/4ipzmT1FWwCHt1elJBAmY+fXvXh+rrwHE5qrNStcJU0+69Us3G2M6vg80VU0Is/Waa62UUoqIEIVN2sQfu7RSnueddepJX7jly8aYtFG3Jb+5zUQ9jI/TybI8m7vIg/YgpOKZQJmz7A8PLv75V2w0Mu3DBIhvLvrfzKmTsw2OeCZgY3V2mGvDlm2r1qyrqa4MBIIDBw0aPnTw4H597I9auh2bYFYXCo8/7vjtWzc3yf+wmR/nPvD8UWeeF63LWkw/wTl0uzi/hFkX6P3rNy3743eaJHQ1ERuXffrqbCPDUj+lVOpOmHixicK2ywwA2LNv/5wvfunF5/7jRkLJHxX1LJ8ybcYVV3/mmsv/L6BU2ptCRGO4tKjwu9+/9/qrLm+apoQAgKv/9cuRp58H2Y+LtVtUlhQufvCrsYba1CZUqZvEzNpx7vj2tyXLIweVUkopBoi6JuqZqGtM4psILVS4tEqxEfGHP/nps0/8g2MRq1lsYlh9VcVr/312zlWXTpoy/an/vtJS4qDSipmvvuLSCVNnMHOqchFjAGH70pd3r3rfKci6T4ww5+gQNv5ivfn1l7a+9UzzuFpS+4rIJf/3qfFHj7W5mdliBgB/+9dTF192xcQpM449fsL440849vgJEyZNvfiyK//x1H844XzLfIPsK/v07QsASGQ5qU3gQESllFZqzbtLLjnvrB8+8PP4m0tT6SAimvC2b94hItikNIuUGLNh/qPKB9l2QODcxTlPJxEhB5+8Ycae1Uta0ik2wLZg4eKZM6YxczZ0ipXqb/1v6SnTp7T0mklTZ3znO9+54NzZiXHfmAngEHFfRdUx48fv27UDkZofISmFIob5ez+8747bv55WvwhzjGXCpCnrV75rGUCKe4pLBgy/7LHV2h8Uk4XRz0k/R66BYYyvSG1b/Mqe1UtstXFLyBgzdty0qSciAGWHdtmTLggElHa041h7IrmsLli+ZPGF550978u3AiK0UvDYlDR4vct7zpg2DQDS2t5sDItore/85jdee/OttPrFiPi1mnfLl5uQQhFGotqdW3Yuf9MJokgWn+2cuw0Q2cCKR39iv27J4geAU04/w9HaM9ma/EJEwjxpwvhTZp3puS4k8j3tsrrA2qC/+vnPPn31Z6yOyES/2Nwcz5hWFHaytvaWeTdHY7F4p5Amlydy5aWX9B0wyDTxiSEBwLbFz2OWrUzKsdjwF+uPFr6yfekrydrilgj/GbPPzvb1GGYAuPDCC1sCqvVeOY7zj0cfuf1bd6gU8d7kfbzEcl1XO86W7TsXvvUWInLLfNZqk9WrVj7x7ydTyzYTZBCZTc/iwquuuSb5wBxwmAJ8/M7L4eooaSd7lDGn4EAi4/LyP3+3FbGBiMaYkp7lp598EmQ/+Y+Ze5aXJxGZdtlksx//6N7F/1uSVgUoIp1YjuNs2Lrt4osvqamqaC4P0t7vXx96qOnxJ+gFAFz/mWviH5rYMWEGxJqPN1RsWKX9mL0kwtwFvoWNv9jZ9NpLu95/qxWxQUoZz5tx8ql9ynsymyNOOGyZkz02m+L7v7ffTpwEt6YCRO65556X/vtCI6+2CCIuXvrumrXrSgt8NaHoG2+88fyz/6nevxcTdVatQ1NEli5dur+iold5eROj3XKvY8aNmz5jxsK3GlETIsXG271y4aATJ8eEMTsPeS6zIoiNrPzHT1sRG5AgX2eefQ4AMMsRtmETVUb2kfX5/W8sXvLwn/9oxVXrp4iIr7/6yvoPN4wZPcpa1/Ys91fVnHvO2bWV+5tz6szcslBdVbl1+87m4LCfqzVd9MlPWiWVYjALAOx8902+7svZq4CnXIkNdoJq79oPdix7FQBbLMdAZGOQ9PTJE60aOuJ0eNmy5Ws+3Li/NrR+05bv3/fA+WfPDtXXta5W7E+JyHXd1157zZ5Z8lf2V1bVVVdZhaK1VlqnrXls6Y2JEAB27diZ9hrsT2fMnAmAVuYlUCMAULHhvXBViBydJV6aI8khwsoP25fMF2PSJm0kxAaycFmvsrHjxllSdmS9Gr/47e9v+cJcf7CwtKy8urIiFm6wIiRDGxUA3nvvvSbfd7QiIs9zM3yf5rcMIKFIOK1pY2nH2DFjysp6VlZWJsFhP6h+z/b6PdvKjxrrGcmG/MiR5CBSXgS2vvn0AWGa/gAAAIYMHd6zuODIPgt25154cT4iutHw3h3bYuEGWzWZ6YkKAMC+yqokUOzfJUWFxaWlh86IhQGgV7+BkD7IhSLSo7R09NijG4tSsV6iys2rtQ+y5EfPBTiEWQdUxYa1e9cssVKkFd8DAIweezQmghRHFh3+YNAqCCSyPCPzZ92q+ajrHXCVIopIWVnZ0BFHHZoSREQRcIKFI4YOTuuBRYwz6JEjhjcRpVao1Gz7MHtnmBNwCCs/fPzOfOPGUB1cQQ4fOuigJKDtABUAKCstSeK1re9vT66osCCJb7TaCmHGjJmHpgSJCBHHT5oydEA/2+WspVeecOKUdIIMandsEgNHODCJOQQHIrELO5a+0rpOSQLi2BMmAxzhG7afOnbsmINeQ+ubNmrU6NQ3sMd5zbWfAVTMbQ5z2BjblVd/hhAMt9ZcafjgZg+MiAUHGzjSaRfxkSGUfbEhytEN+6r2rlma9O61ooAAccTgAVkgPQQAZ555BpIyh6ShmVkAT5l1ZipwFRGzmX7C+HMu/hQz67a47IiUYdNn6KjrrrpcUmzstJy0f/8BYO3tA/gTAIhUV7hh26/yiJI0yU0htbDyQ8WGFeHKPYAkrbFRYpHS8j7Dho9I6zE8TOesME845ugJk6ccguOVSInIkNFHz5w6GUQaXxuK8C9++kBprz6e52XYUQMRFaEI3Pfgr3oVBa0fpRWSXt63n88fbCQiBADADdV64XrErFQ850JykIa9a5ce9LztLvQoKSkr69lI9R0hQckiivAbt912CNlDRCgiX/rq1wv9jml8kETEAqOGDnzsiad1sChtY4XmXmAidD3vK/f85NqLZh8kz81ynaIiv9+fhiDX13qRBqKsxFdyUB6DYmD/+vcyfH1hcXFAYatO1ENcSilmc8Ulnzz3wos9z9MZV0YprT3PGz/9tM/fcA0zN/foKyJjzLmnTn/muRfK+/bzPA8RtdaWbyZXPBNAkY35fvP79/30rq9xC4nETdih3+ekjf6bWNjEYkCQjfBb9sFByg1J1ZbVrRuxSUVe3qcfQLYMd0QS5r/88Q8jRo3xMqucs8V2wZ59/vLQXwo0SguotYGP82ad/M47Sy+78ioR8Twv2fY62ZfShnmPmzDxP/+df++3v85sMkxTVWQbGTXl2Oy6bNxOacqKCGkKVe6p27M9Q+u0qLg4KTOzIsYA+vYuf/75548ae4zrukSotMY0EVEkpbTWxvNKyvs89ezzk0YPMyyqZc1o8TFiyKB//v1vC5cs/cK8W8ZPOCFQUADKQe3zB4JDhw3/9DXXPvPs88uWLbvgnLOMaUNYURE2e7Htn8vGjSEeecEhWXefi5CGhn073PpqO872oBaUz+cAZDGr1dYOjR018q0FC770ta//6+G/AHsAQBgfzwOJvqViDANMPnnW73//+xPGjswkA14pxSwActKUySdNmWxYPt65q6KmThMVFwb79SovKAjG1UEb8+lZWny04n2xsxB9ywk49m4XkZbSRZvub/aznRURM/frXfb4X//06pw5f3no4fnzX9q3bROkhAN1oHDKSSffeMMN11x5qYNtOEsiBEBjWIS11sMGDRg2KIUi2IoHoraaS4abTfBAtDXWSjtZygfLduBNEKF+z7aMoI3xk8uBX84G3EXkjJOmnnHS1D214RVr1m9a90Hljq06WDhs1Ljjjxk3dsSQpIejrWepFAFQIhVQDpivh5q7FHU9ky6phxwHVbYOMbvgsAN66/duBwA86DR0yao+ScM/bAURgPQtCc6eNgGmTWgs9ZhZiNQhe1wS5a6HJfFtQ65QOBJz3abeVQAnWKz9BQlvfieTHAAAker9beKwkMNl7UMRG2zhVNwQUccozhUArKrYHwmHmqsVf3EPp6BYOCsJPzrbTyd7EKuvzdwAaZe2m4ioFELHbLzJTEQ7P94KxmucwYoA4Cvu6SsMmGhWGlBTtnedDbjh+swUhkAiI7yLD8du+9q5Zz80CUYiAEBxv6HkZKv0jbL9RIoHbqgu81/xPAN5dDRbq99/txl9RwAoHTzKjm050ieXdXAIALHhuOTITK00oV35Zenw6g9WQ7qQfemQ0ZKtBzvragWE2bRlTHwkEsnLjVR6TkRVNTWrVq6ARGJzgosYQCw/6jiOQZZahFF2BQekzHyXjF7eUF8fx21+JdCwcsXKyooKSkl3tWgo7DWgZOBI40E2WlRItvM5EFCEW8o1T3M5AA11NQKAeXCkGPZvvvkGADQyrG2Q8qjjgj2L2fWO9LMkObFW2m6dhiORqElCpbsvO2jh+edfaEI47MMzcNLp2evSkRPLHjHD1lX23kPhSF1DKHMC2+V1yuo1a5cvX4aIqdmNVlP3n3gau5C9nqRZDtmDIGCGjkbrJavat2f39m2Qc1dpx9QpiPjwI48Yz1NKJWUpEolIjyGje406zo1I9kZJZhMc2Fhy4ME3g4iMG9u1Z08eHGztlNq6Rx5+GBrPWrf9OYbOvCDQw8+emyXbTrJuyoogkfIFMldBALBjz37o9osNI+LDj/1rz66dlnmk/gwAh516MXvZZe5ZBQcCACpS/iBkJDrit7pxzapuLjlEQBHWR90HH3ywScEmEolA2VHj+42f4oY5e+NFs1+aIEIEOg6OTNeu3bu7PRU1SPSnvz+xdd2qpt0cEAFk7Ceu85c4nKGP4BAt2eznkKICHSzITHDEKde+yhpIdB/otjy0OhS77/v3NBUbiMIcKC0fdfZVbkgom1OJJeumrDBp8BWUQCJQdLB9YQDYsmGdiNg6ou5pwRLRTx785c7N65uKDVIgMvaCG0sH9/GiXrb9yNk2ZQEJfIUlmetaANi3d099JNY9xQYzK6K1Gzf/7N670ygUNr7CkmMvnedFhCi7lmaO0lv8JT3bpO7qQ5H9ldXQ/bxgtrYFEG++eV64ob4ZFVUiMu6iuWUjB7mRrIuNXBRSg0CgtBdklgkmIkQYqqvevnUztFNWWDsuzxit9Q/ue+C1l15QSjf2bSAwB3r0mnD1V90QY/YJWW4CbxAs6wMZywE75Hbn3n3dTaHYeZevLFh85zdvs5WbjbaFSIQnXH1b6eC+XnzeCmRbcuhsfwAIBHv2bZtvBGDLR93Lg26M0Vqv37jpyss+BcICzXwbxvQcfvRxV3wxWmdykPeMAMBZVyvIBvzFPSARK8pEdADAByve6z4yw1ZM7dq776KLLtq/Z1e6BqYIADO+9IC/OMge5ygXKheZYAb8JWU6WJg8+IPQdREA2LBpi9jBGt1Amyildu7ee8655637YHXzDtq2UnDU2VePmHVOtNbNXbkEZp9zsIFAj14JV0cmnhEGgI3rPqirb7ClGV0bGVrrtRs2nXHGGSvfXaa0Nk2RQSAcLOsz48v3e1HOaYKcZL80QZh9BcX+0rIMJYddtXX1O/dVQtdN+bHtGLTW/33tzVNOOXXdmtVKKeN5zR4uEpGZX/1VycC+JmpyNsse4gnGWd5+ESEHC8r7p9DNg7xeEbmR0OYP1wJAO05DzqrAsLXUP3rw1+efPXv/7h1p++0jKTHeuAs/N+7CS6M1Lua8/k5nndwIK0cV9R4IifYYB8csETDv2L236xksxhgi1Fpv3b7zK1/92tOPP4Z2mEQaZJCw12Po2Jlf+2msIacyI6FVgCSzB/qwJIeGon6D2/qLWz76uGvBgtn2cUD63UN/O/HEKU8//phSymredCYbotKz7nrIX1JkXG6HdHxBDVmeHWo5aVG/YW0VA+tXv384sJXkLCSRxC0iIjSZ9Jz1HRZhZkK0FdvzX19w9913v73gdUh0Akr7W3ZixsxbfzloytRwtdsOBd0IGFcrmM0wBoIwFPcbAhnTS3umtjq0rfsSD08A2L7mLRlEdiBXvM91tjAhAGJHkALAqwsW/eLnD/7nyScAQClibnEoqR3BfPRFN51w3c2Rmhgp3S6iTkBy8MEoBgp7D0yMnT44Em2v+I3r11TX1vUoKc6wM6SFRfIw6kKRrR99VFVbX11dXV9b4w8ESsvKB/Yu7z9gYI+iYEqLGDGeEURCsnIFDk9WsQjGx9IiANQ0hP87/9U//emPrzz/jFUXSKqV2S6oNBtvwKRZp37rl7F6D7H9mkAg2P542TWJ2INgWb9Aj16hit0ZeS4EAKBi3/6Pd+/LEBzWyaiUCoUjL7388pNPPvXWwkUfbfqw+cUMGDpi2JAhJ04/adKEY6dNm3HUsMEqpW2o8TyJvxCbKaBGsJYDqis+VdTKKgu6sJGFby998sknn3vmye2bN8QtQ1LGGGkNGUqMVzJo1Nk/egxQCRtsv4wnzEHzFkRkw8HSnsGefUMVuzPxa9kCUWZv4/q140ePaJ2pJJVIbUP4d3/40//79S83b/wwldghom0qZA9y59ZNO7duWrzgdQBw/IFjJ0w85dTTTpo2ZdLkKUMG9T9Yf1ls9FVjyIaj7uYdu5cuf/eNN99ctGDBxlXL7fcVke1M3fowKDtNONizzyd++p+C8j5uQzvYro1PAXUO/PTCTEFdMmBYxcYVGYopm+eyddvHrdBYERuvUgDw6ONPfOfOOzd9uA4SowislpF4E75kI3tMto0VETcaeW/J4veWLP45gD9YeNTYo8eMGnH8hIkjRh7Vu6zHgKEjepX1KAn6Ha204xCi2HmRnhfzTE1DuLKycue2rXsqazasX7dq5YqVq1Z/vO0jEw0ncamUZuZMWq3b4SlOsOic+5/uNWZspMYl3e5dhUTbllNZxiArB0oGjczc1WHXmjVrQQRb1iNaqzUbt9z+zduffeJxANBKsUhrI7REuHFKJhLZAuVouOGD95Z+8N7SJx//Z/yJDxQUBoMBnw4EAkXFpb5g0BgO19eFG+pirhuJeQ2hBo5Fm3yCVS52OK3nZZQAbPuyK8d/9n1PDZ4yPVwVI63bExSJzdGQZWMl+YGlg0dnbs3aI1z+zv8AsYneZWZrBURc74GfPfjDH9zbUFulFInE5/y2jUIawwdIRqJLsIiImEioNhKqbfUdFJG1jyUxw8W08RpsXE05gbPv+/eI084MV7czMg7YmCI6Bza/7QxWOsSCIyN3uDAT4qoV7y1/b8WkE46PxWJaa0saLC149sWX77zjjhXL32ndYdBGW8M0TtnExl8ceIiSEDeHl6uGSokxTrBo9o/+NfKMc8KVHQMZAGgZdC7c04hsoLjfMOULQGZqTEQA0XPdz3/h87X1DT6fzwYjtNYbNm+99MqrLzx39orl7yilDzr18zBNU8td7Ajz5DBzSbFTDnmR0mJMYa+BF/z65RGzzml3bdL82DRC1hULArIHBWV9C3sNqN25GQEzySdlZiRa+r+3Tzr51M9/5esTJxxfX7n3yaefefSvD9VWVyYaBXvQGRcikmLj9T76xNn3PlY2fGSkwyEDRATnLPKIVLaDn8LsBPVTnz1153sLMuxznWq2AACQtk3Kj5QeaTdgJG5/1DlXn/at3/qKimINbgfpeHrAN+ooL2aosfWexU8kDaVDxgK0raWTrfBRSgHHh5hkT4/kYJHSwkYHi0657bfn/PgR5St0Q16HQsYBaZ+LkH1SRikoHTLqEHSYlRzWM5GhcdgxBQaIsPF6Hz1l1l1/6nvMsZEaDxBzH4vP9MgwzjmscYvZBCIIQ3H/4XCoKRqdN7HDHr9VJcddccvUL97rLyzoePQzrRMsN1oFkT0o7jcUMk9D7/wLkQAx3qLphFMm33jnsFPPdBskFnI7PDIABBKSI/vhNzFQ0Ku/DhR4kVCXzxxGIkAUY0CgfNTxk67/1sizLlMaItUuESGpDg9rAECdG0KKgMaTgrLexf2HV235oA0T5DM3DhHjPCoRMM09/hARiIDFJneVDhk94apbx5x/rb84EK0zJsodkXumkxkWHxokJ+5zRPG8QA9fn2OnVm1ZA0gAfISeUWVVVXO0IZLtrQbCWaUsiASENqPEjnvqPXbi0ZfcNGr2FQXlxdF6iacHY2dARpIkAmjB3H0eMxw167L1z/4ZjoRbBUmJsNXoyvGXDBxR0Ku/r7Ak1lAbqd5fu3OLG6oTkzJChZSAgA3UHiZWEsNABUCMEWEwAADBsr4DJ50++rxrh0w7y1ekYg0Qro4RKVSdBxYpK+s5pKln6YZ40NTTew4bV/XRuja5wtIRvUQvzgknjz73moGTzyjqM8hX5LNi0A2ZhordFRvf37t6ye4Viyo3rwpX7UttpGzlf9xXK8kRUWkgg43+srF+tjE2SQi/4n5D+59w8tCZ5w+YdEZxv16A4DZwuNolovZK8jsCjjAQnLvYI0eZmMlB2q0Yz1/q++CJv7323WtQaTkk5zclCgYHTp418brbB009ywmAFwXjihhjqTUSkUPaB6jAi0Jo397KzWt3r1xUuWl19dY19Xt3RGoOq2Gh9geLBwzve8zU8qPG9zl2etmIYwrKiwHBC4Nx3YT52lnbVomIE1Ru2ODcxUYHyA2b3ORki7AT0M/e/Iltb7+QyCptgwlgaWbpkDFT5t4z6uzLSUOswQgbJELAFN+rTfFhsb0uHa18cf+7F4Fw5Z6qresqNrxfu3NL3a6PGvbtYM91Q3VuqK759SjHT1oDoK+oNNizd/moCQMmnlY2Ylxx/xG+QkIFxgUTBfZckLiR0vmNLXEKlBtinLPI8xUqN2Ry5EUXVg6Fq/Y+ef1JtTs3Zyg/LOOz2Zfjr7hlyty7C8p7ROsMSEa9FpOc1DIP0qR8QAoQwYuBicUTO9xQnXGjqaeLgMofVD4/AJDSyiEdAGEwLpgYWxZsk8u61pgHcQpUrCHn4AAAMcZX5Oxbv/q5eec07NtBWovhliJ/BxwGAH2OPnHavB8Nmzkr1gDGPfSc/VT7xVo0cQBSmqZ2wo1sY2aTqH4h6LJLnKDyIoxzFxmngNywyaWOtPio+mjLq3dds3vlIgsCRDpgRCCinTcjAgDF/YdN/uydY867VgdUrN4Fm3+VDQ6WlpA2TivuDssJUizEOHcxO0GMhUyOR5yIMU6B44ajKx/72Zqn/1C7Y3Pal5WPOn70edeMPf+G4n49o3UsbDq+e7HTyw0RX4Fyw4xzFnnar7I0e/IgF8GMSvmLMFRZv33Jq3tWvV29bX20tkoHCgp6D+w5dEzfY6f3HT/NX6xiITAxl1QeFjlCB2oSwzh3sWdptgi3g9i0ZWqO4wTBMn8xgAikARWwC25Y2HjURayAzoIMxZ5BRG17aaNCcdtDpSKSUmJMtM5aExYEcSdmh5oL3V2wAaA0iEEA0MAgAKTBuO1HtxARVaN5upgfENleRwHKAS9qOxjbThBO/jDyKy45kkY6HbDW8ujILwAQYC8uuCnOCt38NMb8AhAhrWINccdf3DkYCzNplQdIt2ccoP0AGA9TJ+pQRbQ/r1nyC0glutNivGFcfIRjXm50c50CqKIJnQIAlEREtM4ohXnN0p11ihMEMQcAQAfsFEankCQvPrqz4KBESwGEpLUSnx0da2A77iS/U93PgBXtU9E6k/w3HBjjhYAI7Im/iCRPS7vl0sGEXxqTaqWx1nGjgPkQV/fTKEphpM4kCEY6cCCgibG/kCSvWboVNhCcQkJBq19akBwAABCL2PaXeXx0F7ahHBWtZdubLzXi2RQciMAu+ospLzu6jQELTiB+9k3oZhrJgSiRWuMEVF65dAe24RSqSC2nGimtgQMAUUCYSUHerO3SwBDU6EUZW6AQlE4JASB6UfAX51OwurhGcYLEbouNuNKpFbHN/SFcbQKl+VBtVxUbHCxV0TpuxXFBaQFl24UjYqTO+Evy5KMLKhR/sQ7XcuuVWXSwd8FYA/iL8/joUsjwFSovzCjxyEnbwZHsXmvYDbG/JK9fug4yTJRNMvqKhyo54lqGwW3gQKk60M0ivzqpNimKIyOT9P5Mq4HFQLSBAyUKCPMqpjPCAkSCpcoNM5tMCz8yK1SX+FT6aC0rH4GAFzP5+FznwQVon1J+iNaxcBvm62QmOVLezYsYlriK6ZLjorsWLhhJBUoVCMfqWaRtvcXb2GQCAQnFg1iDaJ/yFegj0Hwtv7IACxABwECJBsXROjbuoZwRtfVDExRETExMDHxFygkqEQbJc9UOAgoBQF+xQg2xBhEv3ibtEEoLDqU5TiKcL+xJrAGQxFegkcCNAHsG0VKUPCPJKauwp6J9SgcgFmI3zGIST7Ptmig5AYc05iLC6EYESQDBCSpbhmuiBgAE4UDuSJ7AHkE02PNGQABUSvtAOWBi4MWY6xvjQBofWbbBkf5yDQCI54kbFsA4hAGBXTAuCIMY05gPoUij7sndCjuZnhYeaDYNNkEckbRCDcoBJGADbphNBNwIoCA0D7AexrYe2RaqCCD2NozHph4EANkOlBbyqXiHN0yoR4bkzNc4Y+kOpAWhDc0H7SsRkGwGH3hhYWPEA44RJ2Z1xxsNo6Ti6fCXPsKPAyYuNHGd8XxlQXaFPQAWO5Yy6SZJdFDuLkYPIrCNbWKmsgUJhRNiN7GnYifuNt+1I7eN/x8u6qhOVL0oUwAAAABJRU5ErkJggg==">
-<!-- chat-preview-ver: 0.6.9 -->
-<!-- CSP 0.5.8: connect-src keeps https: so a confirmed custom HTTPS API host still works; official MixMedia and the two CDNs are named first. Custom HTTP is rejected in JS. -->
+<!-- chat-preview-ver: 0.8.0 -->
+<!-- CSP 0.8.0: libraries are served from this site (lib/, SHA-384 checked); connect-src keeps https: for a confirmed custom HTTPS API host, secretFetch and GitHub. Custom HTTP is rejected in JS. -->
 <!--
   SAFE AREAS / APK - STANDING REQUIREMENT (do not remove, do not forget)
   The app is edge-to-edge: the page may be drawn under the status bar, notch and
@@ -902,6 +902,51 @@ body{touch-action:manipulation}
 .vcnone.sel{border-color:#3390EC;box-shadow:0 0 0 1px #3390EC}.vcnone.sel svg{opacity:1}
 .vcedprev{margin:2px 0 4px}.vcedprev .vcpr{pointer-events:none}.vcedprev .vcpo{padding:8px 12px}
 .vcedprev small{color:var(--muted)}
+/* 0.8.0: архив */
+.archt{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:12px 12px;border-radius:14px;border:1px dashed var(--line);background:var(--bg2);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.archt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.archt span{flex:1}
+.archt .archv{transition:transform .2s}
+.archt.open .archv{transform:rotate(180deg)}
+.archl{opacity:.85}
+.vcnet{font-size:11px;font-weight:600;color:var(--muted);background:var(--bg2);border-radius:8px;padding:2px 7px;margin-left:6px}
+.vcnet.on{color:#1a7f37;background:#e7f6ec}
+/* 0.8.0: «Авто» в выборе модели вайбкодинга */
+.vcautos{display:flex;flex-direction:column;gap:10px}
+.vcautos .igl{margin:8px 2px 2px}
+.igmc.vcauto{align-items:flex-start;gap:12px;padding:14px 12px 14px 14px;min-height:96px;border-radius:18px;cursor:pointer}
+.igmc.vcauto.va-eco{background:linear-gradient(135deg,#eafaf1,#f6fffa)}
+.igmc.vcauto.va-bal{background:linear-gradient(135deg,#eaf3ff,#f6faff)}
+.igmc.vcauto.va-max{background:linear-gradient(135deg,#f3edff,#fbf8ff)}
+.igmc.vcauto.sel{padding:13px 11px 13px 13px}
+.vca-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:#3390EC}
+.eco .vca-ic,.vca-ic.eco{background:linear-gradient(135deg,#5fd38d,#26a86e)}
+.bal .vca-ic,.vca-ic.bal{background:linear-gradient(135deg,#5bc0ff,#3478f0)}
+.max .vca-ic,.vca-ic.max{background:linear-gradient(135deg,#b892ff,#7357f0)}
+.vca-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.vca-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.vca-t b{font-size:16px;font-weight:700}
+.vca-i{font-size:13.5px;line-height:1.35;color:var(--text,#111)}
+.vca-ch{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.vchip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid var(--line);white-space:nowrap}
+.vchip i{font-style:normal;color:var(--muted)}
+.vca-q{flex:0 0 64px;width:64px!important;max-width:64px;align-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:4px 2px;border:0;background:none;color:#1C7CD5;cursor:pointer}
+.vca-q span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:700;background:#fff;border:2px solid #1C7CD5;box-shadow:0 2px 6px rgba(28,124,213,.18)}
+.vca-q small{font-size:11px;font-weight:600;background:none!important;color:#1C7CD5!important;padding:0!important;position:static!important;border:0!important}
+#vcAutoHelp{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center}
+#vcAutoHelp.show{display:flex}
+.vah-s{width:100%;max-width:560px;max-height:86vh;max-height:86dvh;overflow:auto;background:var(--bg,#fff);border-radius:20px 20px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+.vah-h{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.vah-h b{flex:1;font-size:18px}
+.vah-b{padding:10px 0;border-top:1px solid var(--line)}
+.vah-b h4{margin:0 0 4px;font-size:14px}
+.vah-b p{margin:0;font-size:14px;line-height:1.45;color:var(--text,#222)}
+.vah-ok{width:100%;margin-top:10px;min-height:48px;border-radius:14px;border:0;background:#3390EC;color:#fff;font-size:16px;font-weight:600}
+.vcbetter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.vcbetter small{font-size:11px;color:var(--muted)}
+.vca-q:hover,.vca-q:active,.vca-q:focus{background:none!important;box-shadow:none!important}
+.vca-q:hover span,.vca-q:active span{background:#eaf3ff;color:#1C7CD5}
+.vca-q span{color:#1C7CD5!important}
 </style>
 </head>
 <body>
@@ -1203,8 +1248,11 @@ async function zipRead(d, ent) {
   if (ent.method === 0) return raw;
   if (ent.method !== 8) throw new Error('неподдерживаемое сжатие в архиве');
   if (typeof DecompressionStream === 'undefined') throw new Error('браузер не умеет распаковывать архивы (нужен свежий Chrome)');
-  const buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-  return new Uint8Array(buf);
+  // 0.8.0: не больше 64 МБ на файл после распаковки (защита от «zip-бомбы»)
+  const ZMAX = 64 * 1048576, rd = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > ZMAX) { try { rd.cancel(); } catch (e) { } throw new Error('файл в архиве слишком большой после распаковки (больше 64 МБ)'); } parts.push(value); }
+  const out = new Uint8Array(n); let o = 0; for (const q of parts) { out.set(q, o); o += q.length; }
+  return out;
 }
 async function zipStr(d, L, name) { const e = L[name]; if (!e) return null; return new TextDecoder().decode(await zipRead(d, e)); }
 function xmlDec(s) {
@@ -1284,7 +1332,7 @@ function visionGuess(id) {
 function hashStr(t) { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + t.length.toString(36); }
 function msgTok(c) { if (typeof c === 'string') return est(c); return c.reduce((a, p) => a + (p.type === 'text' ? est(p.text) : 700), 0); }
 // ==PURE-END==
-const APP_VER = '0.7.9';
+const APP_VER = '0.8.0';
 
 /* ---------- хранилище ---------- */
 let memStore = {}, lsOK = true;
@@ -1295,11 +1343,11 @@ const KEY = 'chatai.v1';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const DEF = () => ({
   service: 'mixmedia', keys: {}, bases: { mixmedia: 'https://api.mixmedia.tech/v1', custom: '' },
-  model: {}, manual: {}, fallbackOn: false, fallback: {}, rate: 83,
+  model: {}, manual: {}, fallbackOn: false, fallback: {}, rate: 90,
   system: 'Ты полезный ассистент. Отвечай по-русски, если не просят иначе.',
   memory: 'normal', compress: false, tts: { rate: 1, voice: '', pitch: 1 }, spent: {}
 });
-const RATE = 83; // внутренний курс ₽/$ для расчёта цен (без UI)
+let RATE = 90; // 0.8.0: курс ₽/$ ≈ 90 (уточняется по балансу МиксМедиа: balanceRub / balance)
 let S = DEF(), chats = [], curId = null, sessionSpent = 0, credits = null, gen = null;
 /* Ошибки, сохранённые старыми версиями (до 0.5.9), писали «Запрос с картинками… модель не умеет читать изображения»
    даже для видео и даже когда запрос вообще не дошёл до сервера. Переписываем их по сохранённым подробностям. */
@@ -1327,25 +1375,26 @@ function loadState() {
     const j = JSON.parse(lsGet(KEY) || '{}');
     const d = DEF();
     S = Object.assign(d, j.S || {});
-    S.keys = Object.assign({}, j.S && j.S.keys); S.bases = Object.assign(d.bases, j.S && j.S.bases);
+    S.keys = keysIn(j.S && j.S.keys); S.bases = Object.assign(d.bases, j.S && j.S.bases);
     S.tts = Object.assign(DEF().tts, j.S && j.S.tts);
     S.stream = Object.assign({}, j.S && j.S.stream);
     chats = Array.isArray(j.chats) ? j.chats : []; curId = j.curId || null;
     fixOldErrors(chats);
-  } catch (e) { S = DEF(); chats = []; STATE_BAD = true; try { const raw = lsGet(KEY); if (raw) setTimeout(() => idbPut('bak:corrupt', new Blob([raw], { type: 'text/plain' }), 'corrupt.json'), 0); } catch (x) { } }
-  S.service = 'mixmedia'; S.fallbackOn = false; S.rate = RATE;
+  } catch (e) { S = DEF(); chats = []; STATE_BAD = true; try { const mk = /"keys"\s*:\s*(\{[^{}]*\})/.exec(lsGet(KEY) || ''); if (mk) S.keys = keysIn(JSON.parse(mk[1])); } catch (x) { }   /* 0.8.0: ключ спасаем из повреждённых данных (в резервной копии его нет) */ try { const raw = lsGet(KEY); if (raw) setTimeout(() => idbPut('bak:corrupt', new Blob([bakStripKeys(raw)], { type: 'text/plain' }), 'corrupt.json'), 0); } catch (x) { } }
+  S.service = 'mixmedia'; S.fallbackOn = false; S.rate = RATE = rateGet();
   chats.forEach(c => { c.messages = c.messages || []; c.messages.forEach(m => { if (!m.id) m.id = uid(); }); });
   if (!chats.length) { const c = newChatObj(); chats.push(c); curId = c.id; }
   if (!chats.find(c => c.id === curId)) curId = chats[0].id;
 }
 let quotaWarned = false, STATE_BAD = false;
 function lsWarn() { const now = Date.now(); if (now - (lsWarn.t || 0) < 30000) return; lsWarn.t = now; toast('Не удалось сохранить: память приложения заполнена. Удалите старые чаты или вложения.', 5000); }
+var VAULT = { on: false, ok: false, last: '', oc: {} };   // 0.8.0: в APK ключи — в Android Keystore (см. keysBoot)
 function save() {
-  const ok = lsSet(KEY, JSON.stringify({ S, chats, curId }));
+  const ok = lsSet(KEY, JSON.stringify({ S: Object.assign({}, S, { keys: keysOut() }), chats, curId })); vaultSync();
   if (!ok) { quotaWarned = true; lsWarn(); }
   return ok;
 }
-function newChatObj() { return { id: uid(), title: 'Новый чат', auto: true, pinned: false, created: Date.now(), updated: Date.now(), messages: [], summary: '', summaryUpto: 0 }; }
+function newChatObj() { return { id: uid(), title: 'Новый чат', auto: true, pinned: false, created: Date.now(), updated: Date.now(), messages: [], summary: '', summaryUpto: 0, model: chatModelDef() }; }
 const chat = () => chats.find(c => c.id === curId);
 const SERV = { openrouter: 'OpenRouter', mixmedia: 'МиксМедиа', custom: 'Другой' };
 function baseUrl(svc) {
@@ -1606,7 +1655,7 @@ function errInfo(e) {
   if (e instanceof HttpError) {
     const s = e.status;
     if (s === 401) { text = 'Неверный API-ключ или он отозван. Проверь ключ в окне «Сервис».'; action = 'settings'; }
-    else if (s === 402) { text = 'Недостаточно средств на балансе. Пополни баланс и попробуй снова.'; }
+    else if (s === 402) { text = 'Баланс закончился. Пополни баланс и попробуй снова.'; }
     else if (s === 403) { text = 'Поменяйте модель. Эта модель недоступна для ключа (403). История чата сохранена — выберите другую и продолжайте.'; action = 'model'; }
     else if (s === 404) { text = 'Поменяйте модель. Модель не найдена (404). История чата сохранена — выберите другую и продолжайте.'; action = 'model'; }
     else if (s === 400 || s === 422) { text = 'Поменяйте модель. Сервис отклонил запрос (' + s + '): модель может не подходить для такого запроса. История чата сохранена.'; action = 'model'; }
@@ -1632,7 +1681,7 @@ async function readChatResponse(r, onDelta, idleMs) {
   const ct = r.headers.get('content-type') || '';
   if (ct.indexOf('application/json') >= 0) {
     const j = await r.json();
-    if (j.error) throw new HttpError(+j.error.code || 500, j.error.message || '');
+    if (j.error) throw apiErr(j.error);
     const t = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
     onDelta(t); return { text: t, usage: j.usage, model: j.model, finish: j.choices && j.choices[0] && j.choices[0].finish_reason || null };
   }
@@ -1644,7 +1693,7 @@ async function readChatResponse(r, onDelta, idleMs) {
     if (!line || line[0] === ':' || line.slice(0, 5) !== 'data:') return;
     const d = line.slice(5).trim(); if (d === '[DONE]') return;
     let j; try { j = JSON.parse(d); } catch (e) { return; }
-    if (j.error) throw new HttpError(+j.error.code || 500, j.error.message || '');
+    if (j.error) throw apiErr(j.error);
     if (j.model) mdl = j.model;
     if (j.usage) usage = j.usage;
     const c = j.choices && j.choices[0];
@@ -1705,45 +1754,22 @@ async function streamChat(svc, model, messages, signal, onDelta, opts) {
     }
   };
   const rememberNoStream = why => { if (why) toast(why, 5000); };
+  // 0.8.0: ОДИН запрос. max_tokens и stream_options никогда не убираются, 400 не повторяется молча:
+  // запоминаем, чего модель не принимает, и показываем ошибку — следующий запрос уйдёт только по нажатию «Повторить».
   let r = null, via = 'stream';
   const wantStream = streamOn(svc);
-  if (wantStream) {
-    const b = { model: model, messages: messages, stream: true };
-    if (opts.maxTokens) b.max_tokens = opts.maxTokens;
-    if (opts.effort) b.reasoning_effort = opts.effort;   // 0.7.9: рассуждения — коротко
-    b.stream_options = { include_usage: true };
-    try {
-      r = await tryPost(b, 'stream', 'поток');
-      if (r.status === 400 && b.stream_options) {
-        delete b.stream_options;
-        r = await tryPost(b, 'stream', 'поток без stream_options');
-      }
-      if (r.status === 400 && b.reasoning_effort) {
-        const et = await r.clone().text().catch(() => '');
-        if (/reasoning|effort|unknown|unrecognized|not supported|extra/i.test(et)) { delete b.reasoning_effort; r = await tryPost(b, 'stream', 'поток без reasoning_effort'); }
-      }
-      if (r.status === 400 && b.max_tokens) {
-        const et = await r.clone().text().catch(() => '');
-        if (/max_?(completion_|output_)?tokens|max.{0,20}output|maximum.{0,30}tokens|too (large|many|big)/i.test(et)) { b.max_tokens = Math.min(b.max_tokens, 8192); r = await tryPost(b, 'stream', 'поток, max_tokens 8192'); if (r.status === 400) { delete b.max_tokens; r = await tryPost(b, 'stream', 'поток без max_tokens'); } }
-      }
-    } catch (e) {
-      if (signal.aborted || !netFail(e) || opts.noFallback) throw e;   // 0.7.9: вайбкодинг — без повторной отправки «запасными» способами
-      r = null;
-    }
-  }
-  if (!r) {
-    via = 'json';
-    try {
-      r = await tryPost(opts.maxTokens ? { model: model, messages: messages, max_tokens: opts.maxTokens } : { model: model, messages: messages }, 'json', 'без потока');
-      rememberNoStream('');
-    } catch (e) {
-      if (signal.aborted || !netFail(e)) throw e;
-      via = 'single';
-      try {
-        r = await tryPost({ model: model, messages: lastUserOnly(messages) }, 'single', 'одно сообщение');
-        rememberNoStream('Полный запрос не дошёл — отправил только последнее сообщение, без истории.');
-      } catch (e2) { throw e2; }
-    }
+  const b = { model: model, messages: messages };
+  if (wantStream) { b.stream = true; b.stream_options = { include_usage: true }; } else via = 'json';
+  if (opts.maxTokens) b.max_tokens = opts.maxTokens;
+  if (opts.effort) { if (svc === 'openrouter') b.reasoning = { effort: opts.effort }; else b.reasoning_effort = opts.effort; }
+  r = await tryPost(b, via, wantStream ? 'поток' : 'без потока');
+  if (!r.ok) {
+    const et = await readErr(r).catch(() => '');
+    let st = r.status;
+    if (st !== 401 && isBalanceMsg(et)) st = 402;
+    if (st === 400 && b.reasoning_effort !== undefined || st === 400 && b.reasoning) { if (/reasoning|effort|thinking/i.test(et)) { noEffortSet(model); log('подсказка', 'модель не принимает параметр рассуждений — при «Повторить» он не будет отправлен'); } }
+    if (st === 400 && /cache_control|cache/i.test(et)) { try { VC.noCache = true; } catch (e) { } log('подсказка', 'модель не принимает подсказки кэша — при «Повторить» их не будет'); }
+    throw attachMeta(new HttpError(st, et), lastReq);
   }
   if (!r.ok) throw attachMeta(new HttpError(r.status, await readErr(r)), lastReq);
   const out = await readChatResponse(r, onDelta, opts.idleMs || 0);
@@ -2225,18 +2251,19 @@ function lastUserText(c) {
   return '';
 }
 const CDN_SRI = {
-  'pdfmake.min.js': 'sha384-PLaX7k4F4YVdUVAJKxtWURYhFKyvexLM/uv+VrBJPNluuvTrh2meFg4HNi8TDlmN',
-  'vfs_fonts.js': 'sha384-XVR3gHYz6FEUgHjf/cwpc7D8vspX/UeLi4U9tEAXKA+4cI9XqCxai33WL9TctdbG',
-  'pptxgen.bundle.js': 'sha384-Cck14aA9cifjYolcnjebXRfWGkz5ltHMBiG4px/j8GS+xQcb7OhNQWZYyWjQ+UwQ',
+  'pdfmake.min.js': 'sha384-pkU2lWDZPpLQns+JNDEwWEgQ1NNS7DhG9l/ibsiUSsYUxw2qUt1GpYFONC9in1LE',
+  'vfs_fonts.js': 'sha384-fkhoOI1qA1cnP74mmKxY5xM8ipJ2AxHCMniRMc+EQzcDlOiEpzaVJZozQM0p4vCz',
+  'pptxgen.bundle.js': 'sha384-QATLYyq8cPCfkgSCW02j5GDkNWm7/f2S4K28knlht0wNqjZiIRAMokilZE77cZfk',
   'pdf.min.mjs': 'sha384-+0ti2moQlmLN7WZHE2RHIf5lV8hHxhxEalN0il3YZceG26fUPyOkR0hp9daxk1i7',
-  'pdf.worker.min.mjs': 'sha384-ToeVvShCxKc6CEvhHeMt0Q8A06pSPDbAlngO9nokrDmh914gk/pYd0N7D0a4Lz2o'
+  'pdf.worker.min.mjs': 'sha384-AN5DBbP3grFJl+Ja4d1LbUhu7sUhesAL5F1KrERniiMDkPQ5RtOC7wdcsnZZigOr'
 };
 function sriFor(url) { return CDN_SRI[String(url).split('?')[0].split('/').pop()] || ''; }
 function loadScript(src) {
   return new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = src; s.async = true;
     const sri = sriFor(src);
-    if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; }
+    if (!sri) { rej(new Error('integrity: нет хеша для ' + src)); return; }   // 0.8.0: без хеша не грузим
+    s.integrity = sri; s.crossOrigin = 'anonymous';
     s.onload = () => res(); s.onerror = () => rej(new Error('cdn'));
     document.head.appendChild(s);
   });
@@ -2251,7 +2278,8 @@ async function loadCdnVerified(url) {
   const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
   if (!r.ok) throw new Error('cdn');
   const buf = await r.arrayBuffer();
-  if (sri) {
+  if (!sri) throw new Error('integrity: нет хеша');
+  {
     const dig = await crypto.subtle.digest('SHA-384', buf);
     if (sri !== 'sha384-' + b64OfBuf(dig)) throw new Error('integrity');
   }
@@ -2267,14 +2295,12 @@ function loadPdfMake() {
   if (window.pdfMake && window.pdfMake.vfs) return Promise.resolve(window.pdfMake);
   if (!pdfMakeP) pdfMakeP = (async () => {
     if (!window.pdfMake) await loadFirst([
-      'https://cdn.jsdelivr.net/npm/pdfmake@0.2.18/build/pdfmake.min.js',
-      'https://unpkg.com/pdfmake@0.2.18/build/pdfmake.min.js'
+      'lib/pdfmake.min.js'
     ]);
     if (!window.pdfMake) throw new Error('библиотека PDF не загрузилась');
     if (!window.pdfMake.vfs) {
       await loadFirst([
-        'https://cdn.jsdelivr.net/npm/pdfmake@0.2.18/build/vfs_fonts.js',
-        'https://unpkg.com/pdfmake@0.2.18/build/vfs_fonts.js'
+        'lib/vfs_fonts.js'
       ]);
       if (window.vfs && window.pdfMake.addVirtualFileSystem) window.pdfMake.addVirtualFileSystem(window.vfs);
       if (!window.pdfMake.vfs && window.vfs) window.pdfMake.vfs = window.vfs;
@@ -2472,8 +2498,7 @@ let pptxP = null;
 function loadPptx() {
   if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
   if (!pptxP) pptxP = loadFirst([
-    'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
-    'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+    'lib/pptxgen.bundle.js'
   ]).then(() => { if (!window.PptxGenJS) throw new Error('библиотека презентаций не загрузилась'); return window.PptxGenJS; }).catch(e => { pptxP = null; throw e; });
   return pptxP;
 }
@@ -2700,7 +2725,7 @@ async function generate(c) {
     };
     try { res = await runVideoAware(); }
     catch (e1) {
-      const retryable = netFail(e1) || (e1 instanceof HttpError && [400, 413, 415, 422, 500, 502, 503, 504].indexOf(e1.status) >= 0);
+      const retryable = e1 instanceof HttpError && [413, 415].indexOf(e1.status) >= 0;   // 0.8.0: облегчённый повтор — только если сервис не принял размер/формат вложения (ничего не списано)
       if (vctx && vctx.sb && (vctx.mode === 'tr' || vctx.mode === 'fr') && retryable && !gen.ctrl.signal.aborted && !gen.text) {
         // 0.6.3: лесенка для видео — меньше раскадровка → один кадр → только текст
         let last = e1; vctx.tries = [SB_LEVELS[vctx.level || 0] + ': ' + shortErr(e1)];
@@ -2713,7 +2738,7 @@ async function generate(c) {
             vctx.tries.push(SB_LEVELS[lv] + ': ' + shortErr(e2));
             if (gen.ctrl.signal.aborted || gen.text) throw e2;
             e2.firstErr = e1; last = e2;
-            if (!(netFail(e2) || (e2 instanceof HttpError && [400, 413, 415, 422, 500, 502, 503, 504].indexOf(e2.status) >= 0))) throw e2;
+            if (!(e2 instanceof HttpError && [413, 415].indexOf(e2.status) >= 0)) throw e2;
           }
         }
         if (!res) throw last;
@@ -2908,6 +2933,7 @@ async function refreshBalance() {
     if (!r.ok) throw new Error('ошибка сервиса ' + r.status);
     const d = j && j.data, usd = d ? parseFloat(d.balance) : NaN;
     if (!isFinite(usd)) throw new Error('непонятный ответ сервиса');
+    rateLearn(d, usd);
     const rub = d && typeof d.balanceRub === 'number' && isFinite(d.balanceRub) ? d.balanceRub : usd * RATE;
     bal = { state: 'ok', usd, rub, t: Date.now() };
   } catch (e) { bal = { state: 'err', err: balErr(e) }; }
@@ -3489,12 +3515,10 @@ let pdfjsP = null;
 function loadPdfJs() {
   if (!pdfjsP) pdfjsP = (async () => {
     const mains = [
-      'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.min.mjs',
-      'https://unpkg.com/pdfjs-dist@' + PDFJS_V + '/build/pdf.min.mjs'
+      'lib/pdfjs/pdf.min.mjs'
     ];
     const workers = [
-      'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/build/pdf.worker.min.mjs',
-      'https://unpkg.com/pdfjs-dist@' + PDFJS_V + '/build/pdf.worker.min.mjs'
+      'lib/pdfjs/pdf.worker.min.mjs'
     ];
     let last = null;
     for (let i = 0; i < mains.length; i++) {
@@ -3725,7 +3749,7 @@ async function streamGemini(svc, model, messages, signal, onDelta) {
   const take = j => {
     if (!j) return;
     if (Array.isArray(j)) { j.forEach(take); return; }
-    if (j.error) throw new HttpError(+j.error.code || 500, j.error.message || '');
+    if (j.error) throw apiErr(j.error);
     const c = j.candidates && j.candidates[0], ps = (c && c.content && c.content.parts) || [];
     ps.forEach(p => { if (p && typeof p.text === 'string' && !p.thought && p.text) { text += p.text; onDelta(p.text); } });
     const u = j.usageMetadata; if (u) usage = { prompt_tokens: u.promptTokenCount || 0, completion_tokens: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) };
@@ -4173,9 +4197,11 @@ bindSheetDrag($('#sheet'), 'ovSheet');
 bindSheetDrag($('#pnPicker'), 'pnPicker');
 if (!lsOK) setTimeout(() => toast('Память браузера недоступна: чаты не сохранятся. Открой файл через https или в Chrome', 6000), 500);
 if (isInsecurePage()) { const bar = $('#insecure'); if (bar) bar.classList.remove('hide'); }
-if (!apiKey()) setTimeout(showWelcome, 350);
-refreshBalance();
-if (apiKey() && baseUrl()) fetchModels(S.service, false).then(() => { updateCtx(); renderBalance(); }).catch(() => { });
+keysBoot().catch(() => { }).then(() => {   // 0.8.0: в APK ключ читается из защищённого хранилища асинхронно
+  if (!apiKey()) setTimeout(showWelcome, 350);
+  refreshBalance();
+  if (apiKey() && baseUrl()) fetchModels(S.service, false).then(() => { updateCtx(); renderBalance(); }).catch(() => { });
+});
 window.addEventListener('beforeunload', () => { try { speechSynthesis.cancel(); } catch (e) { } });
 /* ===== 0.6.4: страница «Создать изображение» (API картинок МиксМедиа) =====
    Каталог: GET https://mixmedia.tech/api/v1/models (публичный, без ключа) → модели category "image", цены за 1 картинку по разрешению.
@@ -4348,7 +4374,7 @@ function igUpd() {
   // 0.7.8: квадрат «Модель» — логотип компании, название, метка цены
   if (!m) {
     mb.className = 'igsq off';
-    mb.innerHTML = '<span class="sqh"><span>Модель</span>' + IG_IC.chev + '</span><span class="sqi">' + IG_IC.img + '</span><span class="sqb"><b>' + (IG.loading ? 'Загружаю модели…' : 'Модели не загружены') + '</b><small>' + (IG.err ? 'Нажмите, чтобы повторить' : '&nbsp;') + '</small></span>';
+    mb.innerHTML = '<span class="sqh"><span>Модель</span>' + IG_IC.chev + '</span><span class="sqi">' + IG_IC.img + '</span><span class="sqb"><b>' + (IG.loading ? 'Загружаю модели…' : 'Модели не загружены') + '</b><small>' + (IG.err ? 'Нажмите, чтобы повторить' : '\u00a0') + '</small></span>';
   } else {
     mb.className = 'igsq';
     mb.innerHTML = '<span class="sqh"><span>Модель</span>' + IG_IC.chev + '</span>' + igLogo(m) + '<span class="sqb"><b>' + esc(m.name) + '</b>' + (function () { const t = igTier(m); return '<span class="igtier ' + t[0] + '">' + t[1] + '</span>'; })() + '</span>';
@@ -5160,6 +5186,7 @@ function vcSave(p) {
   const pr = idbPut('vc:' + p.id, new Blob([JSON.stringify(vcStrip(p))], { type: 'application/json' }), p.name + '.json');
   const i = VC.list.findIndex(x => x.id === p.id), meta = { id: p.id, name: p.name, ts: p.ts, upd: p.upd, nv: p.versions.length ? p.versions[p.versions.length - 1].n : 0 };
   if (p.pin) meta.pin = p.pin; if (p.color) meta.color = p.color; if (p.ava) meta.ava = p.ava;   // 0.7.8
+  if (p.arch) meta.arch = p.arch; if (p.model) meta.model = p.model;   // 0.8.0
   if (i >= 0) VC.list[i] = meta; else VC.list.unshift(meta);
   vcMeta();
   return pr;
@@ -5447,7 +5474,7 @@ function vcDoc(code, store) {
   if (/<html[^>]*>/i.test(code)) return code.replace(/<html[^>]*>/i, m => m + '<head>' + h + '</head>');
   return h + code;
 }
-const VC_SANDBOX = 'allow-scripts allow-forms allow-modals';
+const VC_SANDBOX = 'allow-scripts allow-forms';   // 0.8.0: без allow-modals — alert/confirm/prompt подменены в обёртке
 function vcFrame(host) {
   const v = vcVer(); host.innerHTML = '';
   if (!v) return null;
@@ -5506,7 +5533,7 @@ function vcBuild() {
   $('#vcList').onclick = vcListClick;
   $('#vcSeg').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) vcTab(b.dataset.t); };
   $('#vcModelBtn').onclick = vcOpenModels;
-  $('#vcModelSheet').onclick = e => { const c = e.target.closest('.igmc'); if (!c) return; VC.model = c.dataset.mid; vcMeta(); vcModelChip(); closeOv('ovVcModel'); toast('Модель: «' + vcModel().name + '»'); };
+  $('#vcModelSheet').onclick = e => { const c = e.target.closest('.igmc'); if (!c) return; VC.model = c.dataset.mid; vcMeta(); vcModelRemember(); vcModelChip(); closeOv('ovVcModel'); toast('Модель: «' + vcModel().name + '»'); };
   $('#vcSecSheet').onclick = vcSecAction;
   $('#vcSecSheet').addEventListener('input', e => { if (e.target.id === 'vcSecName') { const s = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); try { e.target.setSelectionRange(s, s); } catch (_) { } } });
   $('#vcTitle').onclick = vcRename;
@@ -6399,7 +6426,7 @@ async function bakNow(force) {
   try {
     if (bakEmpty()) return false;   // пустое состояние не затирает хорошую копию
     const now = Date.now(); if (!force && now - (bakNow.t || 0) < 120000) return false; bakNow.t = now;
-    const keys = {}; BAK_KEYS.forEach(k => { const v = lsGet(k); if (v) keys[k] = v; });
+    const keys = {}; BAK_KEYS.forEach(k => { const v = k === KEY ? bakStripKeys(lsGet(k)) : lsGet(k); if (v) keys[k] = v; });   // 0.8.0: без API-ключа
     const old = await idbGet('bak:ls');
     if (old && old.blob) { try { const o = JSON.parse(await old.blob.text()); if (o && now - (o.t || 0) > 3600000) await idbPut('bak:ls:prev', old.blob, 'bak.json'); } catch (e) { } }
     return await idbPut('bak:ls', new Blob([JSON.stringify({ t: now, v: APP_VER, keys })], { type: 'application/json' }), 'bak.json');
@@ -6413,7 +6440,7 @@ async function bakCheck() {
   const d = new Date(b.t), when = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const ok = await dialog({ title: 'Найдена резервная копия', text: (STATE_BAD ? 'Сохранённые данные повреждены. ' : 'Чаты и проекты пусты. ') + 'Есть резервная копия от ' + when + '. Восстановить её?', ok: 'Восстановить', cancel: 'Не нужно' });
   if (!ok) { lsSet('chatai.bak.skip', String(b.t)); return; }
-  let all = true; Object.keys(b.keys).forEach(k => { if (BAK_KEYS.indexOf(k) >= 0 && !lsSet(k, b.keys[k])) all = false; });
+  let all = true; Object.keys(b.keys).forEach(k => { if (BAK_KEYS.indexOf(k) >= 0 && !lsSet(k, k === KEY ? bakKeepKeys(b.keys[k]) : b.keys[k])) all = false; });
   if (!all) { toast('Не удалось восстановить: память заполнена', 5000); return; }
   location.reload();
 }
@@ -6484,7 +6511,7 @@ function vcBuild2() {
   hd.addEventListener('pointerup', e => { const dy = d0 == null ? 0 : e.clientY - d0; d0 = null; const ex = comp.classList.contains('expanded'); comp.classList.toggle('expanded', Math.abs(dy) < 12 ? !ex : dy < 0); size(); });
   $('#vcModelSheet').onclick = e => {
     const c = e.target.closest('.igmc'); if (!c) return;
-    VC.model = c.dataset.mid; vcMeta(); vcModelChip();
+    VC.model = c.dataset.mid; vcMeta(); vcModelRemember(); vcModelChip();
     const pend = VC.pendTpl; VC.pendTpl = null; closeOv('ovVcModel');
     if (pend) { ta.value = pend; ta.dispatchEvent(new Event('input')); vcSend(); }
     else toast('Модель: «' + vcModel().name + '»');
@@ -6516,7 +6543,7 @@ async function vcListClick(e) {
     { label: 'Удалить', icon: ICON.trash, cls: 'd', fn: () => vcDelete(id) }]); }
 }
 async function vcOpenProj(id, obj) {
-  VC.cur = obj || await vcLoad(id); VC.errs = []; VC.att = []; VC.tail = false;
+  VC.cur = obj || await vcLoad(id); VC.errs = []; VC.att = []; VC.tail = false; vcModelRestore();
   $('#vcTitle').textContent = VC.cur.name; vcModelChip(); vcChips();
   openOv('pnVibeP'); vcTab(VC.cur.versions.length ? 'prev' : 'chat'); vcRenderMsgs();
   vcSecRefresh().then(() => { if (VC.cur) vcRenderMsgs(); });
@@ -6565,7 +6592,7 @@ function vcRenderMsgs() {
     else if (m.role === 'assistant') h += '<div class="vcm a" data-id="' + esc(m.id) + '">' + thinkHtml(m) + '<div class="vcb md">' + vcAsstHtml(m) + '</div>' + vcFoot(m) + '</div>';
     else if (m.role === 'error') h += '<div class="vcm a" data-id="' + esc(m.id) + '"><div class="vcb err">' + esc(m.content) +
       (m.partial ? '<small class="vcpartn">Сохранил то, что успело прийти' + (vcLive(m.partial).code ? ': ' + vcLive(m.partial).code.lines + ' строк кода' : '') + '.</small>' : '') +
-      '<span class="vcrow">' + (m.partial ? '<button type="button" class="vcsb" data-a="cont">Продолжить</button>' : '') + '<button type="button" class="vcsb" data-a="retry">Повторить</button></span></div></div>';
+      '<span class="vcrow">' + (m.kind === 'bal' ? '<button type="button" class="vcsb" data-a="topup">Пополнить</button><button type="button" class="vcsb" data-a="balchk">Проверить баланс</button>' : (m.partial ? '<button type="button" class="vcsb" data-a="cont">Продолжить</button>' : '') + '<button type="button" class="vcsb" data-a="retry">Повторить</button>') + '</span></div></div>';
     else if (m.role === 'note') h += '<div class="vcnote">' + esc(m.content) + '</div>';
     else if (m.role === 'sec') h += '<div class="vcm a" data-id="' + esc(m.id) + '">' + (m.done ? '<div class="vcnote">Ключ ' + esc(m.name || '') + ' сохранён в защищённом хранилище</div>' : vcSecCard(m.name, m.desc, { force: true, mid: m.id, title: m.title, skip: !!m.pend })) + '</div>';
   });
@@ -6623,8 +6650,12 @@ async function vcMsgClick(e) {
   const b = e.target.closest('[data-a],[data-act]'); if (!b) return;
   const a = b.dataset.a || b.dataset.act, row = b.closest('[data-id]'), m = row && p.messages.find(x => x.id === row.dataset.id);
   if (a === 'tail') { VC.tail = !VC.tail; vcLiveUpd(); return; }
+  if (a === 'topup') { vcTopup(); return; }
+  if (a === 'balchk' && m) { await vcBalRecheck(p, m); return; }
+  if (a === 'better' && m) { await vcBetter(p, m); return; }
   if (a === 'retry' || a === 'cont') {
-    if (VC.gen) { toast('Идёт ответ — дождитесь окончания'); return; }
+    if (VC.gen || VC.autoBusy) { toast('Идёт ответ — дождитесь окончания'); return; }
+    if (a === 'cont' && !(await vcContGate(p, m))) return;   // 0.8.0: перед продолжением — баланс
     const err = m; const last = p.messages.slice().reverse().find(x => x.role === 'user' && !x.cont) || p.messages.slice().reverse().find(x => x.role === 'user');
     p.messages.forEach(x => { if (x.role === 'error' && x.partial && x !== err) vcStash(p, x.partial, 'прерванный ответ'); });
     if (a === 'retry' && err && err.partial) vcStash(p, err.partial, 'прерванный ответ');
@@ -6713,7 +6744,7 @@ async function vcSend() {
 }
 async function vcSendText(text, ready) {
   const p = VC.cur; if (!p) return;
-  if (VC.gen) { toast('Идёт ответ — дождитесь окончания'); return; }
+  if (VC.gen || VC.autoBusy) { toast('Идёт ответ — дождитесь окончания'); return; }
   const ta = $('#vcInp');
   if (needSetup()) return;
   const m = vcModel(); if (!m) { toast('Выберите модель'); vcOpenModels(); return; }
@@ -6930,7 +6961,7 @@ function vcSys(names) {
     '2. Mobile-first: <meta name="viewport" content="width=device-width, initial-scale=1">, крупные элементы под палец, без горизонтальной прокрутки, вырезы экрана — env(safe-area-inset-*).\n' +
     '3. Без eval и new Function. Данные между запусками — только localStorage. IndexedDB, cookies, всплывающие окна и переходы на другие сайты недоступны.\n' +
     'Режим ответа указан в сообщении пользователя.\n' +
-    '[РЕЖИМ: ПОЛНЫЙ ФАЙЛ] — только для первой версии или когда пользователь сам просит всё переписать. Сначала 1–2 коротких предложения по-русски, затем ОДИН полный файл в ОДНОМ блоке ```html … ```, после блока ничего. Размечай крупные части комментариями-метками: <!-- @section имя --> в HTML и /* @section имя */ в CSS и JS (5–15 меток, имена латиницей: layout, buttons-style, calc-logic…).\n' +
+    '[РЕЖИМ: ПОЛНЫЙ ФАЙЛ] — только для первой версии или когда пользователь сам просит всё переписать. Сначала 1–2 коротких предложения по-русски, затем ОДИН полный файл в ОДНОМ блоке ```html … ```, после блока НИЧЕГО — ни чек-листа, ни пояснений. Файл обязан ЦЕЛИКОМ поместиться в ОДИН ответ: компактно, около 650 строк, максимум 700. CSS компактный (несколько свойств в строке, без повторов), никаких длинных комментариев — только короткие метки <!-- @section имя --> в HTML и /* @section имя */ в CSS и JS (5–12 меток, имена латиницей: layout, buttons-style, calc-logic…). Если пользователь просит чек-лист или инструкцию — не больше 3 коротких строк ДО блока кода. Долго не рассуждай: сразу пиши код и обязательно допиши его до </html> и закрывающих ```.\n' +
     '[РЕЖИМ: ПРАВКИ] — меняй МИНИМАЛЬНО, весь файл НЕ переписывай. Сначала 1–2 коротких предложения по-русски: что изменено. Затем блок ```edit с одной или несколькими заменами:\n' +
     '<<<<<<< SEARCH\n(дословная копия 1–8 строк текущего кода, уникальная, с теми же отступами)\n=======\n(новые строки)\n>>>>>>> REPLACE\n' +
     'Копируй строки для SEARCH только из присланного кода (строки-заголовки «── раздел …» в код не входят). Не присылай неизменённый код. Метки @section сохраняй, новые крупные части помечай. Если для правки нужен раздел, которого нет среди присланных, ответь ТОЛЬКО строкой [[NEED:имя1,имя2]].\n' +
@@ -7174,11 +7205,11 @@ function vcUpd() {
     const cur = vcModel(), list = vcModels(), cheap = list.find(x => x.id !== (cur && cur.id) && x.base > 0 && vcTier(x)[2] !== 'low' && x.base <= (list.find(y => y.id === (cur && cur.id)) || {}).base / 2);
     if (cheap) { const pr = cheap.p, r = costUsd(pr.pin, pr.pout, e.tin, e.tout) * S.rate * (1 + (MARKUP.chat || 0)); hint = '<span class="vccheap" role="button" tabindex="0" data-cheap="' + esc(cheap.id) + '" title="Мелкую правку можно сделать дешевле — нажмите, чтобы переключить модель">' + esc(cheap.name) + ' ≈ ' + fmtRub(r) + ' ₽</span>'; }
   }
-  cx.innerHTML = '<span>' + (e ? (e.max > e.rub * 1.4 ? (e.edit ? 'правка' : '1-я версия') + ' ≈ ' + fmtRub(e.rub) + ' · до ' + fmtRub(e.max) + ' ₽' : (e.edit ? 'след. правка' : 'первая версия') + ' ≈ ' + fmtRub(e.rub) + ' ₽') : '') + '</span>' + (hint ? '<span class="vccheapw">дешевле: ' + hint + '</span>' : '<span>' + (v ? 'Версия ' + v.n : 'Кода пока нет') + '</span>');
+  cx.innerHTML = '<span>' + (e ? vcEstLabel(e) : '') + '</span>' + (hint ? '<span class="vccheapw">дешевле: ' + hint + '</span>' : '<span>' + (v ? 'Версия ' + v.n : 'Кода пока нет') + '</span>');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.vccheap'); if (!b) return;
-  VC.model = b.dataset.cheap; vcMeta(); try { vcModelChip(); } catch (x) { } vcUpd(); toast('Модель: «' + vcModel().name + '»');
+  VC.model = b.dataset.cheap; vcMeta(); vcModelRemember(); try { vcModelChip(); } catch (x) { } vcUpd(); toast('Модель: «' + vcModel().name + '»');
 });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'vcInp') vcUpd(); });
 
@@ -7189,7 +7220,7 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'vcInp
    • лимит одного запроса ≈ VC_CAP_RUB ₽ и 10 минут — пауза и вопрос «Продолжить / Остановить»;
    • поток молчит VC_IDLE_MS — обрываем и сохраняем то, что пришло;
    • черновик ответа каждые ~10 с пишется в IndexedDB (vcpart:<id>) — переживает перезапуск. */
-var VC_MAXTOK = 32000, VC_CAP_RUB = 30, VC_CAP_MS = 10 * 60 * 1000, VC_IDLE_MS = 90000, VC_TPS = 21, VC_CHAT_MAXCODE = 3072;
+var VC_MAXTOK = 24000, VC_CAP_RUB = 1e9, VC_CAP_MS = 1e12, VC_IDLE_MS = 90000, VC_TPS = 21, VC_CHAT_MAXCODE = 3072;
 function vcOutCap(svc, id) { return Math.max(4096, Math.min(vcMaxOut(svc, id), VC_MAXTOK)); }
 function vcEffort(id) { return /thinking|reason|(^|[\/:-])r1\b|(^|\/)o[134](-|$)|gpt-?5|gemini-?(2\.5|3)|grok-?(3|4)|qwq/i.test(String(id || '')) ? 'low' : ''; }
 function vcRoundTok(g) {
@@ -7328,6 +7359,7 @@ async function vcGenerate(p, msg, atts, gopt) {
   // 0.7.9: живая стоимость, лимит ≈ 30 ₽ / 10 мин на запрос — дальше только с подтверждения
   g.cost = cost; g.pr = priceOf(svc, usedModel); g.capRub = VC_CAP_RUB; g.capMs = VC_CAP_MS;
   const req = msg.content || '';
+  g.mid = usedModel; g.bal0 = gopt.bal0 !== undefined ? gopt.bal0 : await balNow(60000).catch(() => null);   // 0.8.0: баланс до запроса — для сверки
   let mode = gopt.contFrom ? 'full' : (!v || VC_REWRITE.test(req) ? 'full' : 'edit');
   try {
     const names = (await SEC.list(p.id).catch(() => [])).map(s => s.name);
@@ -7356,7 +7388,7 @@ async function vcGenerate(p, msg, atts, gopt) {
     const sbReady = async () => { if (vctx && (vctx.mode === 'tr' || vctx.mode === 'fr') && (vctx.v.frames || []).length) { try { await setSb(vctx, 0); } catch (e) { vctx.sb = null; } } };
     await sbReady();
     let ctx = null;
-    const setCtx = async need => { ctx = vcCtxFor(p, v, req, mode, need); mo.content = await SEC.scrub(p.id, summary + ctx.text + 'Запрос пользователя: ' + (req || '(см. вложения)') + attText); };
+    const setCtx = async need => { ctx = vcCtxFor(p, v, req, mode, need); mo.content = await SEC.scrub(p.id, summary + ctx.text + 'Запрос пользователя: ' + (req || '(см. вложения)') + attText + (gopt.planText ? '\n\nПлан от ведущей модели (следуй ему; код пиши сам, компактно, одним файлом):\n' + gopt.planText : '')); };
     const build = () => [sysMsg].concat(histMsgs, [{ role: 'user', content: contentFor(mo, vis, vctx, mo.id) }]);
     const whole = () => vctx && (vctx.mode === 'video' || vctx.mode === 'av');
     const cacheOn = () => vcCacheOk(svc, usedModel);
@@ -7367,35 +7399,34 @@ async function vcGenerate(p, msg, atts, gopt) {
     const round = async (mk, base, first) => {
       let msgs = mk();
       const rc = new AbortController(), onAb = () => rc.abort(); signal.addEventListener('abort', onAb);
-      g.rc = rc; g.capHit = false; g.rT0 = Date.now(); g.rTf = 0; g.rBuf = ''; g.rBase = base; g.r0 = STREAM_PULSE.r;
+      g.rc = rc; g.capHit = false; g.ji = {}; g.rT0 = Date.now(); g.rTf = 0; g.rBuf = ''; g.rBase = base; g.r0 = STREAM_PULSE.r;
       g.rTin = msgs.reduce((a, x) => a + msgTok(x.content), 0); if (first) tinEst = g.rTin;
       if (!base) { g.raw = ''; g.text = ''; }
       vcPartSave(g, true);
-      const od = t => { if (t && !g.tf) g.tf = Date.now(); if (t && !g.rTf) g.rTf = Date.now(); g.last = Date.now(); g.rBuf += t; if (!base || g.rBuf.length >= 240) { g.raw = base ? vcJoin(base, g.rBuf) : g.rBuf; g.text = vcDisp(g.raw); } vcLiveSched(g); const nw = Date.now(); if (nw - (g.capAt || 0) > 2000) { g.capAt = nw; vcCapTick(g, nw); vcPartSave(g, false); } };
+      const od = t => { if (t && !g.tf) g.tf = Date.now(); if (t && !g.rTf) g.rTf = Date.now(); g.last = Date.now(); g.rBuf += t; if (!base || g.rBuf.length >= 240) { g.raw = base ? vcJoin(base, g.rBuf, g.ji) : g.rBuf; g.text = vcDisp(g.raw); } vcLiveSched(g); const nw = Date.now(); if (nw - (g.capAt || 0) > 2000) { g.capAt = nw; vcCapTick(g, nw); vcPartSave(g, false); } };
       let res = null, e0 = null;
       try {
         try { res = await runOnce(msgs, rc.signal, od); }
         catch (e1) {
           if (rc.signal.aborted || g.rBuf) throw e1;
-          const is400 = /HTTP 400|400/.test(String(e1 && (e1.status || e1.message)));
-          if (is400 && msgs.some(x => Array.isArray(x.content) && x.content.some(c => c && c.cache_control))) {
-            VC.noCache = true; sysMsg.content = sysText; msgs = mk(); g.rTin = msgs.reduce((a, x) => a + msgTok(x.content), 0); res = await runOnce(msgs, rc.signal, od);
-          } else if (first && vctx) {
+          if (first && vctx) {   // 0.8.0: повтор с кэшем убран; остались только видео-запасные пути (с уведомлением)
             if (whole()) { toast('Сервис не принял видео целиком — отправляю кадры + расшифровку речи', 5000); g.status = 'расшифровываю речь…'; vcLiveUpd(); await toTranscript(vctx, svc, signal); await sbReady(); g.status = ''; msgs = mk(); res = await streamChat(svc, usedModel, msgs, rc.signal, od, opts); }
-            else if (vctx.sb) { let last = e1; for (let lv = (vctx.level || 0) + 1; lv <= 3 && !res; lv++) { await setSb(vctx, lv); msgs = mk(); try { res = await streamChat(svc, usedModel, msgs, rc.signal, od, opts); } catch (e2) { last = e2; if (rc.signal.aborted || g.rBuf) throw e2; } } if (!res) throw last; }
+            else if (vctx.sb) { toast('Сервис не принял видео — отправляю легче (меньше кадров)', 4000); let last = e1; for (let lv = (vctx.level || 0) + 1; lv <= 3 && !res; lv++) { await setSb(vctx, lv); msgs = mk(); try { res = await streamChat(svc, usedModel, msgs, rc.signal, od, opts); } catch (e2) { last = e2; if (rc.signal.aborted || g.rBuf) throw e2; } } if (!res) throw last; }
             else throw e1;
           } else throw e1;
         }
       } catch (e) { e0 = e; }
       g.rEnd = Date.now(); signal.removeEventListener('abort', onAb); g.rc = null;
-      if (g.rBuf) { g.raw = base ? vcJoin(base, g.rBuf) : g.rBuf; g.text = vcDisp(g.raw); }
+      if (g.rBuf) { g.raw = base ? vcJoin(base, g.rBuf, g.ji) : g.rBuf; g.text = vcDisp(g.raw); }
+      if (g.ji && g.ji.restart) g.restart = g.ji.restart;   // модель начала файл заново — принятый код не заменяем
       const tok = vcRoundTok(g);
       if (res || g.rBuf || tok > 0) {
         const c = vcRub(svc, usedModel, res && res.usage, g.rTin, Math.max(est(g.rBuf), tok));
         if (c.rub != null) { cost.rub += c.rub; cost.any = true; } if (!c.real) cost.real = false; cost.rounds++;
       }
       g.liveRub = cost.rub; vcPartSave(g, true);
-      if (e0) { if (g.capHit && !signal.aborted) return { finish: 'cap' }; throw e0; }
+      if (e0) throw e0;
+      g.lastFin = res ? res.finish : null;
       return res || {};
     };
     /* ответ целиком: продолжение — только если модель упёрлась в лимит длины (finish_reason=length)
@@ -7415,7 +7446,7 @@ async function vcGenerate(p, msg, atts, gopt) {
       else { g.raw = contFrom; g.text = vcDisp(contFrom); }
       cut();
       for (;;) {
-        if (signal.aborted) break;
+        if (signal.aborted || g.restart) break;
         let need = '';
         if (contFrom && !res) need = 'resume';
         else if (res && res.finish === 'cap') need = 'cap';
@@ -7427,7 +7458,9 @@ async function vcGenerate(p, msg, atts, gopt) {
         if (ext > 8) break;
         const base = g.raw;
         if (!base.trim()) { res = await round(build, '', first); continue; }
-        res = await round(() => build().concat([{ role: 'assistant', content: asst(base) }, { role: 'user', content: VC_CONT }]), base, false);
+        // 0.8.0: продолжение построчно — обрезаем до последней целой строки и даём модели «якорь» из последних строк
+        const cb = vcContBase(base); g.raw = cb; g.text = vcDisp(cb);
+        res = await round(() => build().concat([{ role: 'assistant', content: asst(cb) }, { role: 'user', content: vcContMsg(cb) }]), cb, false);
         cut();
       }
       return { raw: g.raw, res, cont: n };
@@ -7462,15 +7495,20 @@ async function vcGenerate(p, msg, atts, gopt) {
   if (g.raf) cancelAnimationFrame(g.raf);
   if (g.lt) { clearTimeout(g.lt); g.lt = 0; }
   if (window.__chataiUnloading) { try { const o = ifRead(); if (o.vc && o.vc.pid === p.id && g.raw) { o.vc.part = String(g.raw).slice(-200000); ifWrite(o); } } catch (e) { } return; }   // 0.7.9: перезагрузка — ответ поднимет восстановление
-  const raw = g.raw, aborted = signal.aborted, tk = genTimes(g);
+  const raw = vcNormFences(g.raw), aborted = signal.aborted, tk = genTimes(g);
   // 0.7.9: обрыв сети/тишина посреди ответа — это «Прервано» с сохранённой частью, а не ошибка без текста
-  const intr = genIntr(g, err) || (err && !aborted && raw.trim() ? 'stall' : '');
+  // 0.8.0: деньги кончились (402 / ошибка баланса в потоке / поток оборвался, а баланс ≈ 0) — карточка «Баланс закончился» без «Продолжить»
+  let balHit = !aborted && !!(g.balOut || (err && isBalanceErr(err)));
+  if (!balHit && !aborted && ((err && (err.code === 'IDLE' || netFail(err) || (err instanceof HttpError && err.status >= 500))) || (!err && g.lastFin == null && raw.trim() && /<!doctype html|<html[\s>]/i.test(raw) && !/<\/html>/i.test(raw)))) {
+    try { const bb = await balNow(0); if (bb && bb.rub != null && bb.rub < 1) balHit = true; } catch (x) { }
+  }
+  const intr = balHit ? '' : (genIntr(g, err) || (err && !aborted && raw.trim() ? 'stall' : ''));
   VC.gen = null; g.endOk = !err; g.endUser = aborted && !intr; genEnd(g);
   const rub = cost.any ? cost.rub : null, real = cost.real && cost.any;
   const meta = (rub != null ? '≈ ' + fmtRub(rub) + ' ₽' + (real ? '' : ' (оценка)') + ' · ' : '') + m.name + (aborted ? ' · остановлено' : '') + (cost.rounds > 1 ? ' · частей: ' + cost.rounds : '');
   if (rub) { addSpent(rub); save(); if (typeof renderBalance === 'function') try { renderBalance(); } catch (e) { } }
   try { if (typeof refreshBalance === 'function') setTimeout(() => { refreshBalance().catch(() => { }); }, 1500); } catch (e) { }
-  const done = async () => { const ok = await vcSave(p); if (ok !== false) vcPartDel(p.id); if (VC.cur === p) vcRenderMsgs(); vcBusy(); };
+  const done = async () => { if (!gopt.noRecon) vcReconcile(p, p.messages[p.messages.length - 1], g); const ok = await vcSave(p); if (ok !== false) vcPartDel(p.id); if (VC.cur === p) vcRenderMsgs(); vcBusy(); };
   const pushVer = async (code, reqLabel) => {
     code = await SEC.scrub(p.id, code);
     const nn = (p.versions.length ? p.versions[p.versions.length - 1].n : 0) + 1;
@@ -7479,6 +7517,11 @@ async function vcGenerate(p, msg, atts, gopt) {
     return nn;
   };
   const reqLabel = (msg.content || (msg.atts[0] && msg.atts[0].name) || '').replace(/\s+/g, ' ').slice(0, 140);
+  if (g.restart) vcStash(p, await SEC.scrub(p.id, g.restart), 'модель начала файл заново');
+  if (balHit) {
+    p.messages.push({ id: uid(), role: 'error', kind: 'bal', content: 'Баланс закончился — ответ оборвался.' + (rub ? (real ? ' Потрачено ≈ ' : ' Потрачено не меньше ') + fmtRub(rub) + ' ₽.' : '') + ' Пополните баланс; то, что успело прийти, сохранено.', partial: raw.trim() ? await SEC.scrub(p.id, raw) : '', ts: Date.now() });
+    await done(); return;
+  }
   if (!err && result && result.kind === 'edit') {
     const nn = await pushVer(result.code, reqLabel);
     const sum = await SEC.scrub(p.id, result.summary || ('Готово: внёс правки (' + result.n + ').'));
@@ -7488,9 +7531,9 @@ async function vcGenerate(p, msg, atts, gopt) {
   }
   const docOpen = /<!doctype html|<html[\s>]/i.test(raw), docShut = /<\/html>/i.test(raw);
   const cut = !aborted && raw.trim() && docOpen && !docShut;     // код начат, но не дописан
-  if ((intr && !vcExtract(raw)) || (intr && cut) || (cut && (g.userStop || g.contMax || err))) {
-    const why = intr ? intrText(intr) : g.userStop ? 'Остановлено по вашему решению — код не дописан.' : 'Модель не уложилась в ' + (VC_MAX_CONT + 1) + ' части — код не дописан.';
-    p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: why + (rub ? ' Потрачено ≈ ' + fmtRub(rub) + ' ₽.' : ''), partial: raw.trim() ? await SEC.scrub(p.id, raw) : '', ts: Date.now() });
+  if ((intr && !vcExtract(raw)) || (intr && cut) || (cut && (g.userStop || g.contMax || err || g.restart))) {
+    const why = intr ? intrText(intr) : g.restart ? 'Модель начала файл заново вместо продолжения — уже полученный код сохранён (повтор — в «Восстановить ответ»).' : g.userStop ? 'Остановлено по вашему решению — код не дописан.' : 'Модель не уложилась в ' + (VC_MAX_CONT + 1) + ' части — код не дописан.';
+    p.messages.push({ id: uid(), role: 'error', kind: 'intr', content: why + (rub ? (real ? ' Потрачено ≈ ' : ' Потрачено не меньше ') + fmtRub(rub) + ' ₽.' : ''), partial: raw.trim() ? await SEC.scrub(p.id, raw) : '', ts: Date.now() });
     await done(); return;
   }
   if (raw.trim() && (!err || aborted)) {
@@ -7522,7 +7565,7 @@ async function vcGenerate(p, msg, atts, gopt) {
 /* ===== 0.7.3 ===== */
 /* tweetnacl 1.0.3 (public domain) — для шифрования секретов GitHub (sealed box) */
 !function(i){"use strict";var m=function(r,n){this.hi=0|r,this.lo=0|n},v=function(r){var n,e=new Float64Array(16);if(r)for(n=0;n<r.length;n++)e[n]=r[n];return e},a=function(){throw new Error("no PRNG")},o=new Uint8Array(16),e=new Uint8Array(32);e[0]=9;var c=v(),w=v([1]),g=v([56129,1]),y=v([30883,4953,19914,30187,55467,16705,2637,112,59544,30585,16505,36039,65139,11119,27886,20995]),l=v([61785,9906,39828,60374,45398,33411,5274,224,53552,61171,33010,6542,64743,22239,55772,9222]),t=v([54554,36645,11616,51542,42930,38181,51040,26924,56412,64982,57905,49316,21502,52590,14035,8553]),f=v([26200,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214]),s=v([41136,18958,6951,50414,58488,44335,6150,12099,55207,15867,153,11085,57099,20417,9344,11139]);function h(r,n){return r<<n|r>>>32-n}function b(r,n){var e=255&r[n+3];return(e=(e=e<<8|255&r[n+2])<<8|255&r[n+1])<<8|255&r[n+0]}function B(r,n){var e=r[n]<<24|r[n+1]<<16|r[n+2]<<8|r[n+3],t=r[n+4]<<24|r[n+5]<<16|r[n+6]<<8|r[n+7];return new m(e,t)}function p(r,n,e){var t;for(t=0;t<4;t++)r[n+t]=255&e,e>>>=8}function S(r,n,e){r[n]=e.hi>>24&255,r[n+1]=e.hi>>16&255,r[n+2]=e.hi>>8&255,r[n+3]=255&e.hi,r[n+4]=e.lo>>24&255,r[n+5]=e.lo>>16&255,r[n+6]=e.lo>>8&255,r[n+7]=255&e.lo}function u(r,n,e,t,o){var i,a=0;for(i=0;i<o;i++)a|=r[n+i]^e[t+i];return(1&a-1>>>8)-1}function A(r,n,e,t){return u(r,n,e,t,16)}function _(r,n,e,t){return u(r,n,e,t,32)}function U(r,n,e,t,o){var i,a,f,u=new Uint32Array(16),c=new Uint32Array(16),w=new Uint32Array(16),y=new Uint32Array(4);for(i=0;i<4;i++)c[5*i]=b(t,4*i),c[1+i]=b(e,4*i),c[6+i]=b(n,4*i),c[11+i]=b(e,16+4*i);for(i=0;i<16;i++)w[i]=c[i];for(i=0;i<20;i++){for(a=0;a<4;a++){for(f=0;f<4;f++)y[f]=c[(5*a+4*f)%16];for(y[1]^=h(y[0]+y[3]|0,7),y[2]^=h(y[1]+y[0]|0,9),y[3]^=h(y[2]+y[1]|0,13),y[0]^=h(y[3]+y[2]|0,18),f=0;f<4;f++)u[4*a+(a+f)%4]=y[f]}for(f=0;f<16;f++)c[f]=u[f]}if(o){for(i=0;i<16;i++)c[i]=c[i]+w[i]|0;for(i=0;i<4;i++)c[5*i]=c[5*i]-b(t,4*i)|0,c[6+i]=c[6+i]-b(n,4*i)|0;for(i=0;i<4;i++)p(r,4*i,c[5*i]),p(r,16+4*i,c[6+i])}else for(i=0;i<16;i++)p(r,4*i,c[i]+w[i]|0)}function E(r,n,e,t){U(r,n,e,t,!1)}function x(r,n,e,t){return U(r,n,e,t,!0),0}var d=new Uint8Array([101,120,112,97,110,100,32,51,50,45,98,121,116,101,32,107]);function K(r,n,e,t,o,i,a){var f,u,c=new Uint8Array(16),w=new Uint8Array(64);if(!o)return 0;for(u=0;u<16;u++)c[u]=0;for(u=0;u<8;u++)c[u]=i[u];for(;64<=o;){for(E(w,c,a,d),u=0;u<64;u++)r[n+u]=(e?e[t+u]:0)^w[u];for(f=1,u=8;u<16;u++)f=f+(255&c[u])|0,c[u]=255&f,f>>>=8;o-=64,n+=64,e&&(t+=64)}if(0<o)for(E(w,c,a,d),u=0;u<o;u++)r[n+u]=(e?e[t+u]:0)^w[u];return 0}function Y(r,n,e,t,o){return K(r,n,null,0,e,t,o)}function L(r,n,e,t,o){var i=new Uint8Array(32);return x(i,t,o,d),Y(r,n,e,t.subarray(16),i)}function T(r,n,e,t,o,i,a){var f=new Uint8Array(32);return x(f,i,a,d),K(r,n,e,t,o,i.subarray(16),f)}function k(r,n){var e,t=0;for(e=0;e<17;e++)t=t+(r[e]+n[e]|0)|0,r[e]=255&t,t>>>=8}var z=new Uint32Array([5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]);function R(r,n,e,t,o,i){var a,f,u,c,w=new Uint32Array(17),y=new Uint32Array(17),l=new Uint32Array(17),s=new Uint32Array(17),h=new Uint32Array(17);for(u=0;u<17;u++)y[u]=l[u]=0;for(u=0;u<16;u++)y[u]=i[u];for(y[3]&=15,y[4]&=252,y[7]&=15,y[8]&=252,y[11]&=15,y[12]&=252,y[15]&=15;0<o;){for(u=0;u<17;u++)s[u]=0;for(u=0;u<16&&u<o;++u)s[u]=e[t+u];for(s[u]=1,t+=u,o-=u,k(l,s),f=0;f<17;f++)for(u=w[f]=0;u<17;u++)w[f]=w[f]+l[u]*(u<=f?y[f-u]:320*y[f+17-u]|0)|0;for(f=0;f<17;f++)l[f]=w[f];for(u=c=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;for(c=c+l[16]|0,l[16]=3&c,c=5*(c>>>2)|0,u=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;c=c+l[16]|0,l[16]=c}for(u=0;u<17;u++)h[u]=l[u];for(k(l,z),a=0|-(l[16]>>>7),u=0;u<17;u++)l[u]^=a&(h[u]^l[u]);for(u=0;u<16;u++)s[u]=i[u+16];for(s[16]=0,k(l,s),u=0;u<16;u++)r[n+u]=l[u];return 0}function P(r,n,e,t,o,i){var a=new Uint8Array(16);return R(a,0,e,t,o,i),A(r,n,a,0)}function M(r,n,e,t,o){var i;if(e<32)return-1;for(T(r,0,n,0,e,t,o),R(r,16,r,32,e-32,r),i=0;i<16;i++)r[i]=0;return 0}function N(r,n,e,t,o){var i,a=new Uint8Array(32);if(e<32)return-1;if(L(a,0,32,t,o),0!==P(n,16,n,32,e-32,a))return-1;for(T(r,0,n,0,e,t,o),i=0;i<32;i++)r[i]=0;return 0}function O(r,n){var e;for(e=0;e<16;e++)r[e]=0|n[e]}function C(r){var n,e;for(e=0;e<16;e++)r[e]+=65536,n=Math.floor(r[e]/65536),r[(e+1)*(e<15?1:0)]+=n-1+37*(n-1)*(15===e?1:0),r[e]-=65536*n}function F(r,n,e){for(var t,o=~(e-1),i=0;i<16;i++)t=o&(r[i]^n[i]),r[i]^=t,n[i]^=t}function Z(r,n){var e,t,o,i=v(),a=v();for(e=0;e<16;e++)a[e]=n[e];for(C(a),C(a),C(a),t=0;t<2;t++){for(i[0]=a[0]-65517,e=1;e<15;e++)i[e]=a[e]-65535-(i[e-1]>>16&1),i[e-1]&=65535;i[15]=a[15]-32767-(i[14]>>16&1),o=i[15]>>16&1,i[14]&=65535,F(a,i,1-o)}for(e=0;e<16;e++)r[2*e]=255&a[e],r[2*e+1]=a[e]>>8}function G(r,n){var e=new Uint8Array(32),t=new Uint8Array(32);return Z(e,r),Z(t,n),_(e,0,t,0)}function q(r){var n=new Uint8Array(32);return Z(n,r),1&n[0]}function D(r,n){var e;for(e=0;e<16;e++)r[e]=n[2*e]+(n[2*e+1]<<8);r[15]&=32767}function I(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]+e[t]|0}function V(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]-e[t]|0}function X(r,n,e){var t,o,i=new Float64Array(31);for(t=0;t<31;t++)i[t]=0;for(t=0;t<16;t++)for(o=0;o<16;o++)i[t+o]+=n[t]*e[o];for(t=0;t<15;t++)i[t]+=38*i[t+16];for(t=0;t<16;t++)r[t]=i[t];C(r),C(r)}function j(r,n){X(r,n,n)}function H(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=253;0<=e;e--)j(t,t),2!==e&&4!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function J(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=250;0<=e;e--)j(t,t),1!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function Q(r,n,e){var t,o,i=new Uint8Array(32),a=new Float64Array(80),f=v(),u=v(),c=v(),w=v(),y=v(),l=v();for(o=0;o<31;o++)i[o]=n[o];for(i[31]=127&n[31]|64,i[0]&=248,D(a,e),o=0;o<16;o++)u[o]=a[o],w[o]=f[o]=c[o]=0;for(f[0]=w[0]=1,o=254;0<=o;--o)F(f,u,t=i[o>>>3]>>>(7&o)&1),F(c,w,t),I(y,f,c),V(f,f,c),I(c,u,w),V(u,u,w),j(w,y),j(l,f),X(f,c,f),X(c,u,y),I(y,f,c),V(f,f,c),j(u,f),V(c,w,l),X(f,c,g),I(f,f,w),X(c,c,f),X(f,w,l),X(w,u,a),j(u,y),F(f,u,t),F(c,w,t);for(o=0;o<16;o++)a[o+16]=f[o],a[o+32]=c[o],a[o+48]=u[o],a[o+64]=w[o];var s=a.subarray(32),h=a.subarray(16);return H(s,s),X(h,h,s),Z(r,h),0}function W(r,n){return Q(r,n,e)}function $(r,n){return a(n,32),W(r,n)}function rr(r,n,e){var t=new Uint8Array(32);return Q(t,e,n),x(r,o,t,d)}var nr=M,er=N;function tr(){var r,n,e,t=0,o=0,i=0,a=0,f=65535;for(e=0;e<arguments.length;e++)t+=(r=arguments[e].lo)&f,o+=r>>>16,i+=(n=arguments[e].hi)&f,a+=n>>>16;return new m((i+=(o+=t>>>16)>>>16)&f|(a+=i>>>16)<<16,t&f|o<<16)}function or(r,n){return new m(r.hi>>>n,r.lo>>>n|r.hi<<32-n)}function ir(){var r,n=0,e=0;for(r=0;r<arguments.length;r++)n^=arguments[r].lo,e^=arguments[r].hi;return new m(e,n)}function ar(r,n){var e,t,o=32-n;return n<32?(e=r.hi>>>n|r.lo<<o,t=r.lo>>>n|r.hi<<o):n<64&&(e=r.lo>>>n|r.hi<<o,t=r.hi>>>n|r.lo<<o),new m(e,t)}var fr=[new m(1116352408,3609767458),new m(1899447441,602891725),new m(3049323471,3964484399),new m(3921009573,2173295548),new m(961987163,4081628472),new m(1508970993,3053834265),new m(2453635748,2937671579),new m(2870763221,3664609560),new m(3624381080,2734883394),new m(310598401,1164996542),new m(607225278,1323610764),new m(1426881987,3590304994),new m(1925078388,4068182383),new m(2162078206,991336113),new m(2614888103,633803317),new m(3248222580,3479774868),new m(3835390401,2666613458),new m(4022224774,944711139),new m(264347078,2341262773),new m(604807628,2007800933),new m(770255983,1495990901),new m(1249150122,1856431235),new m(1555081692,3175218132),new m(1996064986,2198950837),new m(2554220882,3999719339),new m(2821834349,766784016),new m(2952996808,2566594879),new m(3210313671,3203337956),new m(3336571891,1034457026),new m(3584528711,2466948901),new m(113926993,3758326383),new m(338241895,168717936),new m(666307205,1188179964),new m(773529912,1546045734),new m(1294757372,1522805485),new m(1396182291,2643833823),new m(1695183700,2343527390),new m(1986661051,1014477480),new m(2177026350,1206759142),new m(2456956037,344077627),new m(2730485921,1290863460),new m(2820302411,3158454273),new m(3259730800,3505952657),new m(3345764771,106217008),new m(3516065817,3606008344),new m(3600352804,1432725776),new m(4094571909,1467031594),new m(275423344,851169720),new m(430227734,3100823752),new m(506948616,1363258195),new m(659060556,3750685593),new m(883997877,3785050280),new m(958139571,3318307427),new m(1322822218,3812723403),new m(1537002063,2003034995),new m(1747873779,3602036899),new m(1955562222,1575990012),new m(2024104815,1125592928),new m(2227730452,2716904306),new m(2361852424,442776044),new m(2428436474,593698344),new m(2756734187,3733110249),new m(3204031479,2999351573),new m(3329325298,3815920427),new m(3391569614,3928383900),new m(3515267271,566280711),new m(3940187606,3454069534),new m(4118630271,4000239992),new m(116418474,1914138554),new m(174292421,2731055270),new m(289380356,3203993006),new m(460393269,320620315),new m(685471733,587496836),new m(852142971,1086792851),new m(1017036298,365543100),new m(1126000580,2618297676),new m(1288033470,3409855158),new m(1501505948,4234509866),new m(1607167915,987167468),new m(1816402316,1246189591)];function ur(r,n,e){var t,o,i,a=[],f=[],u=[],c=[];for(o=0;o<8;o++)a[o]=u[o]=B(r,8*o);for(var w,y,l,s,h,v,g,b,p,A,_,U,E,x,d=0;128<=e;){for(o=0;o<16;o++)c[o]=B(n,8*o+d);for(o=0;o<80;o++){for(i=0;i<8;i++)f[i]=u[i];for(t=tr(u[7],ir(ar(x=u[4],14),ar(x,18),ar(x,41)),(p=u[4],A=u[5],_=u[6],0,U=p.hi&A.hi^~p.hi&_.hi,E=p.lo&A.lo^~p.lo&_.lo,new m(U,E)),fr[o],c[o%16]),f[7]=tr(t,ir(ar(b=u[0],28),ar(b,34),ar(b,39)),(l=u[0],s=u[1],h=u[2],0,v=l.hi&s.hi^l.hi&h.hi^s.hi&h.hi,g=l.lo&s.lo^l.lo&h.lo^s.lo&h.lo,new m(v,g))),f[3]=tr(f[3],t),i=0;i<8;i++)u[(i+1)%8]=f[i];if(o%16==15)for(i=0;i<16;i++)c[i]=tr(c[i],c[(i+9)%16],ir(ar(y=c[(i+1)%16],1),ar(y,8),or(y,7)),ir(ar(w=c[(i+14)%16],19),ar(w,61),or(w,6)))}for(o=0;o<8;o++)u[o]=tr(u[o],a[o]),a[o]=u[o];d+=128,e-=128}for(o=0;o<8;o++)S(r,8*o,a[o]);return e}var cr=new Uint8Array([106,9,230,103,243,188,201,8,187,103,174,133,132,202,167,59,60,110,243,114,254,148,248,43,165,79,245,58,95,29,54,241,81,14,82,127,173,230,130,209,155,5,104,140,43,62,108,31,31,131,217,171,251,65,189,107,91,224,205,25,19,126,33,121]);function wr(r,n,e){var t,o=new Uint8Array(64),i=new Uint8Array(256),a=e;for(t=0;t<64;t++)o[t]=cr[t];for(ur(o,n,e),e%=128,t=0;t<256;t++)i[t]=0;for(t=0;t<e;t++)i[t]=n[a-e+t];for(i[e]=128,i[(e=256-128*(e<112?1:0))-9]=0,S(i,e-8,new m(a/536870912|0,a<<3)),ur(o,i,e),t=0;t<64;t++)r[t]=o[t];return 0}function yr(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v(),c=v(),w=v();V(e,r[1],r[0]),V(w,n[1],n[0]),X(e,e,w),I(t,r[0],r[1]),I(w,n[0],n[1]),X(t,t,w),X(o,r[3],n[3]),X(o,o,l),X(i,r[2],n[2]),I(i,i,i),V(a,t,e),V(f,i,o),I(u,i,o),I(c,t,e),X(r[0],a,f),X(r[1],c,u),X(r[2],u,f),X(r[3],a,c)}function lr(r,n,e){var t;for(t=0;t<4;t++)F(r[t],n[t],e)}function sr(r,n){var e=v(),t=v(),o=v();H(o,n[2]),X(e,n[0],o),X(t,n[1],o),Z(r,t),r[31]^=q(e)<<7}function hr(r,n,e){var t,o;for(O(r[0],c),O(r[1],w),O(r[2],w),O(r[3],c),o=255;0<=o;--o)lr(r,n,t=e[o/8|0]>>(7&o)&1),yr(n,r),yr(r,r),lr(r,n,t)}function vr(r,n){var e=[v(),v(),v(),v()];O(e[0],t),O(e[1],f),O(e[2],w),X(e[3],t,f),hr(r,e,n)}function gr(r,n,e){var t,o=new Uint8Array(64),i=[v(),v(),v(),v()];for(e||a(n,32),wr(o,n,32),o[0]&=248,o[31]&=127,o[31]|=64,vr(i,o),sr(r,i),t=0;t<32;t++)n[t+32]=r[t];return 0}var br=new Float64Array([237,211,245,92,26,99,18,88,214,156,247,162,222,249,222,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16]);function pr(r,n){var e,t,o,i;for(t=63;32<=t;--t){for(e=0,o=t-32,i=t-12;o<i;++o)n[o]+=e-16*n[t]*br[o-(t-32)],e=Math.floor((n[o]+128)/256),n[o]-=256*e;n[o]+=e,n[t]=0}for(o=e=0;o<32;o++)n[o]+=e-(n[31]>>4)*br[o],e=n[o]>>8,n[o]&=255;for(o=0;o<32;o++)n[o]-=e*br[o];for(t=0;t<32;t++)n[t+1]+=n[t]>>8,r[t]=255&n[t]}function Ar(r){var n,e=new Float64Array(64);for(n=0;n<64;n++)e[n]=r[n];for(n=0;n<64;n++)r[n]=0;pr(r,e)}function _r(r,n,e,t){var o,i,a=new Uint8Array(64),f=new Uint8Array(64),u=new Uint8Array(64),c=new Float64Array(64),w=[v(),v(),v(),v()];wr(a,t,32),a[0]&=248,a[31]&=127,a[31]|=64;var y=e+64;for(o=0;o<e;o++)r[64+o]=n[o];for(o=0;o<32;o++)r[32+o]=a[32+o];for(wr(u,r.subarray(32),e+32),Ar(u),vr(w,u),sr(r,w),o=32;o<64;o++)r[o]=t[o];for(wr(f,r,e+64),Ar(f),o=0;o<64;o++)c[o]=0;for(o=0;o<32;o++)c[o]=u[o];for(o=0;o<32;o++)for(i=0;i<32;i++)c[o+i]+=f[o]*a[i];return pr(r.subarray(32),c),y}function Ur(r,n,e,t){var o,i=new Uint8Array(32),a=new Uint8Array(64),f=[v(),v(),v(),v()],u=[v(),v(),v(),v()];if(e<64)return-1;if(function(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v();if(O(r[2],w),D(r[1],n),j(o,r[1]),X(i,o,y),V(o,o,r[2]),I(i,r[2],i),j(a,i),j(f,a),X(u,f,a),X(e,u,o),X(e,e,i),J(e,e),X(e,e,o),X(e,e,i),X(e,e,i),X(r[0],e,i),j(t,r[0]),X(t,t,i),G(t,o)&&X(r[0],r[0],s),j(t,r[0]),X(t,t,i),G(t,o))return 1;q(r[0])===n[31]>>7&&V(r[0],c,r[0]),X(r[3],r[0],r[1])}(u,t))return-1;for(o=0;o<e;o++)r[o]=n[o];for(o=0;o<32;o++)r[o+32]=t[o];if(wr(a,r,e),Ar(a),hr(f,u,a),vr(u,n.subarray(32)),yr(f,u),sr(i,f),e-=64,_(n,0,i,0)){for(o=0;o<e;o++)r[o]=0;return-1}for(o=0;o<e;o++)r[o]=n[o+64];return e}function Er(r,n){if(32!==r.length)throw new Error("bad key size");if(24!==n.length)throw new Error("bad nonce size")}function xr(){for(var r=0;r<arguments.length;r++)if(!(arguments[r]instanceof Uint8Array))throw new TypeError("unexpected type, use Uint8Array")}function dr(r){for(var n=0;n<r.length;n++)r[n]=0}i.lowlevel={crypto_core_hsalsa20:x,crypto_stream_xor:T,crypto_stream:L,crypto_stream_salsa20_xor:K,crypto_stream_salsa20:Y,crypto_onetimeauth:R,crypto_onetimeauth_verify:P,crypto_verify_16:A,crypto_verify_32:_,crypto_secretbox:M,crypto_secretbox_open:N,crypto_scalarmult:Q,crypto_scalarmult_base:W,crypto_box_beforenm:rr,crypto_box_afternm:nr,crypto_box:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),nr(r,n,e,t,a)},crypto_box_open:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),er(r,n,e,t,a)},crypto_box_keypair:$,crypto_hash:wr,crypto_sign:_r,crypto_sign_keypair:gr,crypto_sign_open:Ur,crypto_secretbox_KEYBYTES:32,crypto_secretbox_NONCEBYTES:24,crypto_secretbox_ZEROBYTES:32,crypto_secretbox_BOXZEROBYTES:16,crypto_scalarmult_BYTES:32,crypto_scalarmult_SCALARBYTES:32,crypto_box_PUBLICKEYBYTES:32,crypto_box_SECRETKEYBYTES:32,crypto_box_BEFORENMBYTES:32,crypto_box_NONCEBYTES:24,crypto_box_ZEROBYTES:32,crypto_box_BOXZEROBYTES:16,crypto_sign_BYTES:64,crypto_sign_PUBLICKEYBYTES:32,crypto_sign_SECRETKEYBYTES:64,crypto_sign_SEEDBYTES:32,crypto_hash_BYTES:64,gf:v,D:y,L:br,pack25519:Z,unpack25519:D,M:X,A:I,S:j,Z:V,pow2523:J,add:yr,set25519:O,modL:pr,scalarmult:hr,scalarbase:vr},i.randomBytes=function(r){var n=new Uint8Array(r);return a(n,r),n},i.secretbox=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(32+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+32]=r[i];return M(o,t,t.length,n,e),o.subarray(16)},i.secretbox.open=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(16+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+16]=r[i];return t.length<32||0!==N(o,t,t.length,n,e)?null:o.subarray(32)},i.secretbox.keyLength=32,i.secretbox.nonceLength=24,i.secretbox.overheadLength=16,i.scalarMult=function(r,n){if(xr(r,n),32!==r.length)throw new Error("bad n size");if(32!==n.length)throw new Error("bad p size");var e=new Uint8Array(32);return Q(e,r,n),e},i.scalarMult.base=function(r){if(xr(r),32!==r.length)throw new Error("bad n size");var n=new Uint8Array(32);return W(n,r),n},i.scalarMult.scalarLength=32,i.scalarMult.groupElementLength=32,i.box=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox(r,n,o)},i.box.before=function(r,n){xr(r,n),function(r,n){if(32!==r.length)throw new Error("bad public key size");if(32!==n.length)throw new Error("bad secret key size")}(r,n);var e=new Uint8Array(32);return rr(e,r,n),e},i.box.after=i.secretbox,i.box.open=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox.open(r,n,o)},i.box.open.after=i.secretbox.open,i.box.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(32);return $(r,n),{publicKey:r,secretKey:n}},i.box.keyPair.fromSecretKey=function(r){if(xr(r),32!==r.length)throw new Error("bad secret key size");var n=new Uint8Array(32);return W(n,r),{publicKey:n,secretKey:new Uint8Array(r)}},i.box.publicKeyLength=32,i.box.secretKeyLength=32,i.box.sharedKeyLength=32,i.box.nonceLength=24,i.box.overheadLength=i.secretbox.overheadLength,i.sign=function(r,n){if(xr(r,n),64!==n.length)throw new Error("bad secret key size");var e=new Uint8Array(64+r.length);return _r(e,r,r.length,n),e},i.sign.open=function(r,n){if(xr(r,n),32!==n.length)throw new Error("bad public key size");var e=new Uint8Array(r.length),t=Ur(e,r,r.length,n);if(t<0)return null;for(var o=new Uint8Array(t),i=0;i<o.length;i++)o[i]=e[i];return o},i.sign.detached=function(r,n){for(var e=i.sign(r,n),t=new Uint8Array(64),o=0;o<t.length;o++)t[o]=e[o];return t},i.sign.detached.verify=function(r,n,e){if(xr(r,n,e),64!==n.length)throw new Error("bad signature size");if(32!==e.length)throw new Error("bad public key size");var t,o=new Uint8Array(64+r.length),i=new Uint8Array(64+r.length);for(t=0;t<64;t++)o[t]=n[t];for(t=0;t<r.length;t++)o[t+64]=r[t];return 0<=Ur(i,o,o.length,e)},i.sign.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(64);return gr(r,n),{publicKey:r,secretKey:n}},i.sign.keyPair.fromSecretKey=function(r){if(xr(r),64!==r.length)throw new Error("bad secret key size");for(var n=new Uint8Array(32),e=0;e<n.length;e++)n[e]=r[32+e];return{publicKey:n,secretKey:new Uint8Array(r)}},i.sign.keyPair.fromSeed=function(r){if(xr(r),32!==r.length)throw new Error("bad seed size");for(var n=new Uint8Array(32),e=new Uint8Array(64),t=0;t<32;t++)e[t]=r[t];return gr(n,e,!0),{publicKey:n,secretKey:e}},i.sign.publicKeyLength=32,i.sign.secretKeyLength=64,i.sign.seedLength=32,i.sign.signatureLength=64,i.hash=function(r){xr(r);var n=new Uint8Array(64);return wr(n,r,r.length),n},i.hash.hashLength=64,i.verify=function(r,n){return xr(r,n),0!==r.length&&0!==n.length&&(r.length===n.length&&0===u(r,0,n,0,r.length))},i.setPRNG=function(r){a=r},function(){var o="undefined"!=typeof self?self.crypto||self.msCrypto:null;if(o&&o.getRandomValues){i.setPRNG(function(r,n){var e,t=new Uint8Array(n);for(e=0;e<n;e+=65536)o.getRandomValues(t.subarray(e,e+Math.min(n-e,65536)));for(e=0;e<n;e++)r[e]=t[e];dr(t)})}else"undefined"!=typeof require&&(o=require("crypto"))&&o.randomBytes&&i.setPRNG(function(r,n){var e,t=o.randomBytes(n);for(e=0;e<n;e++)r[e]=t[e];dr(t)})}()}("undefined"!=typeof module&&module.exports?module.exports:self.nacl=self.nacl||{});
-var APKB_TPL = {".github/workflows/chatai-build.yml": "# «Чат с ИИ» → «Собрать APK». Файл создаёт приложение; запуск — workflow_dispatch с входом bid.\n# Подпись приходит в секретах репозитория на одну сборку (приложение удаляет их после сборки).\nname: chatai-build\nrun-name: \"APK ${{ inputs.bid }}\"\non:\n  workflow_dispatch:\n    inputs:\n      bid:\n        description: \"id сборки\"\n        required: true\n        type: string\npermissions:\n  contents: write\nconcurrency:\n  group: chatai-build\n  cancel-in-progress: false\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    steps:\n      - name: Код проекта\n        uses: actions/checkout@v4\n      - name: JDK 17\n        uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: \"17\"\n      - name: Node\n        uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"\n      - name: Gradle\n        uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: \"8.14.3\"\n      - name: Android SDK\n        shell: bash\n        run: |\n          SM=\"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager\"\n          if [ -x \"$SM\" ]; then yes | \"$SM\" --install \"platforms;android-35\" \"build-tools;35.0.0\" > /dev/null || true; fi\n          ls \"$ANDROID_HOME/build-tools\" | tail -3\n      - name: Сборка и подпись\n        shell: bash\n        env:\n          CHATAI_KS_B64: ${{ secrets.CHATAI_KS_B64 }}\n          CHATAI_KS_PASS: ${{ secrets.CHATAI_KS_PASS }}\n          CHATAI_KEY_PASS: ${{ secrets.CHATAI_KEY_PASS }}\n          CHATAI_KEY_ALIAS: ${{ secrets.CHATAI_KEY_ALIAS }}\n          CHATAI_KEY_DNAME: ${{ secrets.CHATAI_KEY_DNAME }}\n          CHATAI_ENC: ${{ secrets.CHATAI_ENC }}\n          CHATAI_BID: ${{ inputs.bid }}\n        run: bash ci/build.sh 2>&1 | tee build.log\n      - name: Файлы сборки (artifact)\n        if: success()\n        uses: actions/upload-artifact@v4\n        with:\n          name: chatai-${{ inputs.bid }}\n          path: |\n            out/*.apk\n            out/*.aab\n            out/icon-512.png\n            out/store-description.txt\n            out/result.json\n          retention-days: 7\n      - name: Результат для приложения\n        if: always()\n        shell: bash\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          CHATAI_BID: ${{ inputs.bid }}\n          S1: ${{ secrets.CHATAI_KS_PASS }}\n          S2: ${{ secrets.CHATAI_KEY_PASS }}\n          S3: ${{ secrets.CHATAI_ENC }}\n        run: bash ci/publish.sh\n", "android/app/build.gradle": "plugins { id 'com.android.application' }\ndef cfg = new groovy.json.JsonSlurper().parse(rootProject.file('../chatai.json'))\nandroid {\n    namespace 'app.chatai.wrapper'\n    compileSdk 35\n    defaultConfig {\n        applicationId cfg.package as String\n        minSdk 24\n        targetSdk 35\n        versionCode cfg.versionCode as int\n        versionName cfg.versionName as String\n    }\n    buildTypes { release { minifyEnabled false } }\n    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }\n    lint { checkReleaseBuilds false; abortOnError false }\n}\ndependencies { implementation 'androidx.webkit:webkit:1.14.0' }\n", "android/app/src/main/AndroidManifest.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-permission android:name=\"android.permission.INTERNET\" />\n    <application\n        android:label=\"@string/app_name\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"\n        android:allowBackup=\"true\"\n        android:supportsRtl=\"true\"\n        android:usesCleartextTraffic=\"false\"\n        android:theme=\"@style/AppTheme\">\n        <activity\n            android:name=\".MainActivity\"\n            android:exported=\"true\"\n            android:configChanges=\"orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density|navigation\"\n            android:windowSoftInputMode=\"adjustResize\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.MAIN\" />\n                <category android:name=\"android.intent.category.LAUNCHER\" />\n            <\/intent-filter>\n        <\/activity>\n    <\/application>\n<\/manifest>\n", "android/app/src/main/java/app/chatai/wrapper/MainActivity.java": "package app.chatai.wrapper;\n\nimport android.app.Activity;\nimport android.content.ActivityNotFoundException;\nimport android.content.Intent;\nimport android.graphics.Color;\nimport android.graphics.Insets;\nimport android.net.Uri;\nimport android.os.Build;\nimport android.os.Bundle;\nimport android.view.View;\nimport android.view.WindowInsets;\nimport android.webkit.ValueCallback;\nimport android.webkit.WebChromeClient;\nimport android.webkit.WebResourceRequest;\nimport android.webkit.WebResourceResponse;\nimport android.webkit.WebSettings;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\nimport android.widget.FrameLayout;\nimport androidx.webkit.WebViewAssetLoader;\n\n/** Приложение из «Чат с ИИ» → «Собрать APK»: index.html из assets в WebView (https-адрес, localStorage работает),\n *  отступы от статус-бара, выреза и панели навигации задаются нативно — страница не уезжает ни вверх, ни вниз. */\npublic class MainActivity extends Activity {\n    private static final String HOST = \"appassets.androidplatform.net\";\n    private static final int FILE_REQ = 41;\n    private WebView wv;\n    private ValueCallback<Uri[]> fileCb;\n\n    @Override\n    protected void onCreate(Bundle state) {\n        super.onCreate(state);\n        FrameLayout root = new FrameLayout(this);\n        root.setBackgroundColor(Color.WHITE);\n        wv = new WebView(this);\n        root.addView(wv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));\n        setContentView(root);\n        if (Build.VERSION.SDK_INT >= 30) {\n            getWindow().setDecorFitsSystemWindows(false);\n            root.setOnApplyWindowInsetsListener((View v, WindowInsets ins) -> {\n                Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());\n                v.setPadding(i.left, i.top, i.right, i.bottom);\n                return WindowInsets.CONSUMED;\n            });\n        }\n        WebSettings s = wv.getSettings();\n        s.setJavaScriptEnabled(true);\n        s.setDomStorageEnabled(true);\n        s.setDatabaseEnabled(true);\n        s.setMediaPlaybackRequiresUserGesture(false);\n        s.setAllowFileAccess(false);\n        s.setAllowContentAccess(false);\n        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder().setDomain(HOST)\n            .addPathHandler(\"/\", new WebViewAssetLoader.AssetsPathHandler(this)).build();\n        wv.setWebViewClient(new WebViewClient() {\n            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) { return loader.shouldInterceptRequest(req.getUrl()); }\n            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {\n                Uri u = req.getUrl();\n                if (HOST.equals(u.getHost())) return false;\n                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }\n                return true;\n            }\n        });\n        wv.setWebChromeClient(new WebChromeClient() {\n            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams p) {\n                if (fileCb != null) fileCb.onReceiveValue(null);\n                fileCb = cb;\n                try { startActivityForResult(p.createIntent(), FILE_REQ); return true; }\n                catch (Exception e) { fileCb = null; return false; }\n            }\n        });\n        if (state != null) wv.restoreState(state);\n        if (wv.getUrl() == null) wv.loadUrl(\"https://\" + HOST + \"/www/index.html\");\n    }\n\n    @Override\n    protected void onActivityResult(int req, int res, Intent data) {\n        if (req == FILE_REQ && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; return; }\n        super.onActivityResult(req, res, data);\n    }\n\n    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); wv.saveState(out); }\n\n    @SuppressWarnings(\"deprecation\")\n    @Override public void onBackPressed() { if (wv != null && wv.canGoBack()) wv.goBack(); else super.onBackPressed(); }\n\n    @Override protected void onDestroy() { if (wv != null) { wv.destroy(); wv = null; } super.onDestroy(); }\n}\n", "android/app/src/main/res/values-v27/styles.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <style name=\"AppTheme\" parent=\"android:Theme.Material.Light.NoActionBar\">\n        <item name=\"android:windowBackground\">@android:color/white<\/item>\n        <item name=\"android:statusBarColor\">@android:color/white<\/item>\n        <item name=\"android:navigationBarColor\">@android:color/white<\/item>\n        <item name=\"android:windowLightStatusBar\">true<\/item>\n        <item name=\"android:windowLightNavigationBar\">true<\/item>\n    <\/style>\n<\/resources>\n", "android/app/src/main/res/values/styles.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <style name=\"AppTheme\" parent=\"android:Theme.Material.Light.NoActionBar\">\n        <item name=\"android:windowBackground\">@android:color/white<\/item>\n        <item name=\"android:statusBarColor\">@android:color/white<\/item>\n        <item name=\"android:navigationBarColor\">@android:color/white<\/item>\n        <item name=\"android:windowLightStatusBar\">true<\/item>\n    <\/style>\n<\/resources>\n", "android/build.gradle": "plugins { id 'com.android.application' version '8.13.0' apply false }\n", "android/gradle.properties": "android.useAndroidX=true\nandroid.nonTransitiveRClass=true\norg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8\n", "android/settings.gradle": "pluginManagement {\n    repositories { google(); mavenCentral(); gradlePluginPortal() }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories { google(); mavenCentral() }\n}\nrootProject.name = 'chatai-app'\ninclude ':app'\n", "ci/build.sh": "#!/usr/bin/env bash\n# Сборка APK (и AAB по желанию) из www/index.html. Пароли и ключ — только из переменных окружения, в лог не выводятся.\nset -euo pipefail\nset +x\ncd \"$(dirname \"$0\")/..\"\ncfg() { python3 -c 'import json,sys; v=json.load(open(\"chatai.json\")).get(sys.argv[1], \"\"); print(str(v).lower() if isinstance(v, bool) else v)' \"$1\"; }\nNAME=\"$(cfg name)\"; PKG=\"$(cfg package)\"; VN=\"$(cfg versionName)\"; VC=\"$(cfg versionCode)\"; AAB=\"$(cfg aab)\"; SLUG=\"$(cfg slug)\"\necho \"Приложение: $NAME · $PKG · версия $VN ($VC)\"\n[[ \"$PKG\" =~ ^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$ ]] || { echo \"ОШИБКА: неверный пакет $PKG\"; exit 2; }\n[[ \"$VC\" =~ ^[0-9]{1,9}$ ]] || { echo \"ОШИБКА: неверный versionCode\"; exit 2; }\n[[ \"$SLUG\" =~ ^[A-Za-z0-9._-]{1,60}$ ]] || SLUG=\"app\"\n[ -s www/index.html ] || { echo \"ОШИБКА: нет www/index.html\"; exit 2; }\n: \"${ANDROID_HOME:=${ANDROID_SDK_ROOT:-}}\"; [ -d \"$ANDROID_HOME\" ] || { echo \"ОШИБКА: нет Android SDK\"; exit 2; }\nBT=\"$ANDROID_HOME/build-tools/$(ls \"$ANDROID_HOME/build-tools\" | sort -V | tail -1)\"\nrm -rf out && mkdir -p out android/app/src/main/assets/www\ncp www/index.html android/app/src/main/assets/www/index.html\nGR=\"${GRADLE:-gradle}\"\nTASKS=\":app:assembleRelease\"; [ \"$AAB\" = \"true\" ] && TASKS=\"$TASKS :app:bundleRelease\"\necho \"== Gradle: $TASKS\"\n\"$GR\" -p android --no-daemon -q $TASKS\nUNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk\n[ -f \"$UNSIGNED\" ] || { echo \"ОШИБКА: Gradle не собрал APK\"; exit 3; }\n\necho \"== Ключ подписи\"\nKSDIR=\"$(mktemp -d)\"; trap 'rm -rf \"$KSDIR\"' EXIT\nGEN=0\nif [ -n \"${CHATAI_KS_B64:-}\" ]; then\n  printf '%s' \"$CHATAI_KS_B64\" | base64 -d > \"$KSDIR/ks\"\n  MAGIC=\"$(head -c 4 \"$KSDIR/ks\" | od -An -tx1 | tr -d ' \\n')\"\n  case \"$MAGIC\" in feedfeed) KST=JKS ;; cececece) KST=JCEKS ;; *) KST=PKCS12 ;; esac\n  echo \"Свой ключ ($KST)\"\nelse\n  [ -n \"${CHATAI_KS_PASS:-}\" ] && [ -n \"${CHATAI_ENC:-}\" ] || { echo \"ОШИБКА: нет пароля для нового ключа\"; exit 4; }\n  KST=PKCS12; GEN=1\n  keytool -genkeypair -noprompt -keystore \"$KSDIR/ks\" -storetype PKCS12 -alias \"${CHATAI_KEY_ALIAS:-key0}\" \\\n    -keyalg RSA -keysize 2048 -validity 10000 -storepass:env CHATAI_KS_PASS -keypass:env CHATAI_KS_PASS \\\n    -dname \"${CHATAI_KEY_DNAME:-CN=Android}\" > /dev/null 2>&1 || { echo \"ОШИБКА: keytool не создал ключ\"; exit 4; }\n  CHATAI_KEY_PASS=\"$CHATAI_KS_PASS\"\n  echo \"Создан новый ключ (PKCS12, RSA 2048, 10000 дней)\"\nfi\nexport CHATAI_KS_PASS CHATAI_KEY_PASS=\"${CHATAI_KEY_PASS:-$CHATAI_KS_PASS}\"\nALIAS=\"${CHATAI_KEY_ALIAS:-key0}\"\n\necho \"== Подпись APK (v1+v2+v3)\"\nAPK=\"out/$SLUG-$VN.apk\"\n\"$BT/zipalign\" -p -f 4 \"$UNSIGNED\" \"$KSDIR/aligned.apk\"\n\"$BT/apksigner\" sign --ks \"$KSDIR/ks\" --ks-type \"$KST\" --ks-key-alias \"$ALIAS\" --ks-pass env:CHATAI_KS_PASS --key-pass env:CHATAI_KEY_PASS \\\n  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out \"$APK\" \"$KSDIR/aligned.apk\" \\\n  || { echo \"ОШИБКА: подпись не удалась — проверьте пароль, пароль ключа и alias\"; exit 5; }\n\"$BT/apksigner\" verify --min-sdk-version 21 --verbose \"$APK\" | grep -E \"^Verified using v[123] scheme\" || true\nCERT=\"$(\"$BT/apksigner\" verify --print-certs \"$APK\" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)\"\n\nif [ \"$AAB\" = \"true\" ]; then\n  echo \"== Подпись AAB\"\n  AABF=\"out/$SLUG-$VN.aab\"\n  cp android/app/build/outputs/bundle/release/app-release.aab \"$AABF\"\n  jarsigner -keystore \"$KSDIR/ks\" -storetype \"$KST\" -storepass:env CHATAI_KS_PASS -keypass:env CHATAI_KEY_PASS \\\n    -sigalg SHA256withRSA -digestalg SHA-256 \"$AABF\" \"$ALIAS\" > /dev/null || { echo \"ОШИБКА: подпись AAB не удалась\"; exit 5; }\nfi\nif [ \"$GEN\" = 1 ]; then\n  openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -in \"$KSDIR/ks\" -out out/keystore.p12.enc -pass env:CHATAI_ENC\nfi\n[ -f store/icon-512.png ] && cp store/icon-512.png out/\n[ -f store/store-description.txt ] && cp store/store-description.txt out/\npython3 - \"$CERT\" \"$GEN\" <<'PY'\nimport json, os, sys\nfiles = sorted(f for f in os.listdir(\"out\") if f != \"result.json\")\nc = json.load(open(\"chatai.json\"))\njson.dump({\"ok\": True, \"bid\": os.environ.get(\"CHATAI_BID\", \"\"), \"package\": c[\"package\"], \"versionName\": c[\"versionName\"],\n           \"versionCode\": c[\"versionCode\"], \"cert\": sys.argv[1], \"newKey\": sys.argv[2] == \"1\",\n           \"files\": [{\"name\": f, \"size\": os.path.getsize(\"out/\" + f)} for f in files]}, open(\"out/result.json\", \"w\"), ensure_ascii=False)\nPY\necho \"ГОТОВО: $(ls out | tr '\\n' ' ')\"\n", "ci/publish.sh": "#!/usr/bin/env bash\n# Кладёт результат (файлы + хвост лога без секретов) в ветку out/<пакет>: приложение забирает его через API GitHub.\nset -uo pipefail\nset +x\ncd \"$(dirname \"$0\")/..\"\nPKG=\"$(python3 -c 'import json; print(json.load(open(\"chatai.json\"))[\"package\"])' 2>/dev/null || echo unknown)\"\n[[ \"$PKG\" =~ ^[a-z0-9._]+$ ]] || PKG=unknown\nP=\"$(mktemp -d)\"\n[ -d out ] && cp -r out/. \"$P/\" 2>/dev/null\npython3 - \"$P\" <<'PY'\nimport json, os, sys\np = sys.argv[1]\nlog = open(\"build.log\", encoding=\"utf-8\", errors=\"replace\").read() if os.path.exists(\"build.log\") else \"лог пуст\"\nfor k in (\"S1\", \"S2\", \"S3\"):\n    v = os.environ.get(k, \"\")\n    if len(v) >= 4: log = log.replace(v, \"***\")\nopen(os.path.join(p, \"build-log.txt\"), \"w\", encoding=\"utf-8\").write(log[-60000:])\nr = os.path.join(p, \"result.json\")\nif not os.path.exists(r):\n    json.dump({\"ok\": False, \"bid\": os.environ.get(\"CHATAI_BID\", \"\")}, open(r, \"w\"))\nPY\ncd \"$P\"\ngit init -q && git checkout -q -b out\ngit -c user.name=chatai-build -c user.email=chatai-build@users.noreply.github.com add -A\ngit -c user.name=chatai-build -c user.email=chatai-build@users.noreply.github.com commit -qm \"build ${CHATAI_BID:-}\"\ngit push -q -f \"https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git\" \"out:refs/heads/out/$PKG\" && echo \"Результат: ветка out/$PKG\"\n"};
+var APKB_TPL = {".github/workflows/chatai-build.yml": "# «Чат с ИИ» → «Собрать APK». Файл создаёт приложение; запуск — workflow_dispatch с входом bid.\n# Подпись приходит в секретах репозитория на одну сборку (приложение удаляет их после сборки).\nname: chatai-build\nrun-name: \"APK ${{ inputs.bid }}\"\non:\n  workflow_dispatch:\n    inputs:\n      bid:\n        description: \"id сборки\"\n        required: true\n        type: string\npermissions:\n  contents: write\nconcurrency:\n  group: chatai-build\n  cancel-in-progress: false\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    steps:\n      - name: Код проекта\n        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4\n      - name: JDK 17\n        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4\n        with:\n          distribution: temurin\n          java-version: \"17\"\n      - name: Node\n        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4\n        with:\n          node-version: \"20\"\n      - name: Gradle\n        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4\n        with:\n          gradle-version: \"8.14.3\"\n      - name: Android SDK\n        shell: bash\n        run: |\n          SM=\"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager\"\n          if [ -x \"$SM\" ]; then yes | \"$SM\" --install \"platforms;android-35\" \"build-tools;35.0.0\" > /dev/null || true; fi\n          ls \"$ANDROID_HOME/build-tools\" | tail -3\n      - name: Сборка и подпись\n        shell: bash\n        env:\n          CHATAI_KS_B64: ${{ secrets.CHATAI_KS_B64 }}\n          CHATAI_KS_PASS: ${{ secrets.CHATAI_KS_PASS }}\n          CHATAI_KEY_PASS: ${{ secrets.CHATAI_KEY_PASS }}\n          CHATAI_KEY_ALIAS: ${{ secrets.CHATAI_KEY_ALIAS }}\n          CHATAI_KEY_DNAME: ${{ secrets.CHATAI_KEY_DNAME }}\n          CHATAI_ENC: ${{ secrets.CHATAI_ENC }}\n          CHATAI_BID: ${{ inputs.bid }}\n        run: bash ci/build.sh 2>&1 | tee build.log\n      - name: Файлы сборки (artifact)\n        if: success()\n        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4\n        with:\n          name: chatai-${{ inputs.bid }}\n          path: |\n            out/*.apk\n            out/*.aab\n            out/icon-512.png\n            out/store-description.txt\n            out/result.json\n          retention-days: 7\n      - name: Результат для приложения\n        if: always()\n        shell: bash\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          CHATAI_BID: ${{ inputs.bid }}\n          S1: ${{ secrets.CHATAI_KS_PASS }}\n          S2: ${{ secrets.CHATAI_KEY_PASS }}\n          S3: ${{ secrets.CHATAI_ENC }}\n        run: bash ci/publish.sh\n", "android/app/build.gradle": "plugins { id 'com.android.application' }\ndef cfg = new groovy.json.JsonSlurper().parse(rootProject.file('../chatai.json'))\nandroid {\n    namespace 'app.chatai.wrapper'\n    compileSdk 35\n    defaultConfig {\n        applicationId cfg.package as String\n        minSdk 24\n        targetSdk 35\n        versionCode cfg.versionCode as int\n        versionName cfg.versionName as String\n    }\n    buildTypes { release { minifyEnabled false } }\n    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }\n    lint { checkReleaseBuilds false; abortOnError false }\n}\ndependencies { implementation 'androidx.webkit:webkit:1.14.0' }\n", "android/app/src/main/AndroidManifest.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-permission android:name=\"android.permission.INTERNET\" />\n    <application\n        android:label=\"@string/app_name\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"\n        android:allowBackup=\"true\"\n        android:supportsRtl=\"true\"\n        android:usesCleartextTraffic=\"false\"\n        android:theme=\"@style/AppTheme\">\n        <activity\n            android:name=\".MainActivity\"\n            android:exported=\"true\"\n            android:configChanges=\"orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density|navigation\"\n            android:windowSoftInputMode=\"adjustResize\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.MAIN\" />\n                <category android:name=\"android.intent.category.LAUNCHER\" />\n            <\/intent-filter>\n        <\/activity>\n    <\/application>\n<\/manifest>\n", "android/app/src/main/java/app/chatai/wrapper/MainActivity.java": "package app.chatai.wrapper;\n\nimport android.app.Activity;\nimport android.content.ActivityNotFoundException;\nimport android.content.Intent;\nimport android.graphics.Color;\nimport android.graphics.Insets;\nimport android.net.Uri;\nimport android.os.Build;\nimport android.os.Bundle;\nimport android.view.View;\nimport android.view.WindowInsets;\nimport android.webkit.ValueCallback;\nimport android.webkit.WebChromeClient;\nimport android.webkit.WebResourceRequest;\nimport android.webkit.WebResourceResponse;\nimport android.webkit.WebSettings;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\nimport android.widget.FrameLayout;\nimport androidx.webkit.WebViewAssetLoader;\n\n/** Приложение из «Чат с ИИ» → «Собрать APK»: index.html из assets в WebView (https-адрес, localStorage работает),\n *  отступы от статус-бара, выреза и панели навигации задаются нативно — страница не уезжает ни вверх, ни вниз. */\npublic class MainActivity extends Activity {\n    private static final String HOST = \"appassets.androidplatform.net\";\n    private static final int FILE_REQ = 41;\n    private WebView wv;\n    private ValueCallback<Uri[]> fileCb;\n\n    @Override\n    protected void onCreate(Bundle state) {\n        super.onCreate(state);\n        FrameLayout root = new FrameLayout(this);\n        root.setBackgroundColor(Color.WHITE);\n        wv = new WebView(this);\n        root.addView(wv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));\n        setContentView(root);\n        if (Build.VERSION.SDK_INT >= 30) {\n            getWindow().setDecorFitsSystemWindows(false);\n            root.setOnApplyWindowInsetsListener((View v, WindowInsets ins) -> {\n                Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());\n                v.setPadding(i.left, i.top, i.right, i.bottom);\n                return WindowInsets.CONSUMED;\n            });\n        }\n        WebSettings s = wv.getSettings();\n        s.setJavaScriptEnabled(true);\n        s.setDomStorageEnabled(true);\n        s.setDatabaseEnabled(true);\n        s.setMediaPlaybackRequiresUserGesture(false);\n        s.setAllowFileAccess(false);\n        s.setAllowContentAccess(false);\n        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder().setDomain(HOST)\n            .addPathHandler(\"/\", new WebViewAssetLoader.AssetsPathHandler(this)).build();\n        wv.setWebViewClient(new WebViewClient() {\n            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) { return loader.shouldInterceptRequest(req.getUrl()); }\n            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {\n                Uri u = req.getUrl();\n                if (HOST.equals(u.getHost())) return false;\n                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }\n                return true;\n            }\n        });\n        wv.setWebChromeClient(new WebChromeClient() {\n            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams p) {\n                if (fileCb != null) fileCb.onReceiveValue(null);\n                fileCb = cb;\n                try { startActivityForResult(p.createIntent(), FILE_REQ); return true; }\n                catch (Exception e) { fileCb = null; return false; }\n            }\n        });\n        if (state != null) wv.restoreState(state);\n        if (wv.getUrl() == null) wv.loadUrl(\"https://\" + HOST + \"/www/index.html\");\n    }\n\n    @Override\n    protected void onActivityResult(int req, int res, Intent data) {\n        if (req == FILE_REQ && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; return; }\n        super.onActivityResult(req, res, data);\n    }\n\n    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); wv.saveState(out); }\n\n    @SuppressWarnings(\"deprecation\")\n    @Override public void onBackPressed() { if (wv != null && wv.canGoBack()) wv.goBack(); else super.onBackPressed(); }\n\n    @Override protected void onDestroy() { if (wv != null) { wv.destroy(); wv = null; } super.onDestroy(); }\n}\n", "android/app/src/main/res/values-v27/styles.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <style name=\"AppTheme\" parent=\"android:Theme.Material.Light.NoActionBar\">\n        <item name=\"android:windowBackground\">@android:color/white<\/item>\n        <item name=\"android:statusBarColor\">@android:color/white<\/item>\n        <item name=\"android:navigationBarColor\">@android:color/white<\/item>\n        <item name=\"android:windowLightStatusBar\">true<\/item>\n        <item name=\"android:windowLightNavigationBar\">true<\/item>\n    <\/style>\n<\/resources>\n", "android/app/src/main/res/values/styles.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <style name=\"AppTheme\" parent=\"android:Theme.Material.Light.NoActionBar\">\n        <item name=\"android:windowBackground\">@android:color/white<\/item>\n        <item name=\"android:statusBarColor\">@android:color/white<\/item>\n        <item name=\"android:navigationBarColor\">@android:color/white<\/item>\n        <item name=\"android:windowLightStatusBar\">true<\/item>\n    <\/style>\n<\/resources>\n", "android/build.gradle": "plugins { id 'com.android.application' version '8.13.0' apply false }\n", "android/gradle.properties": "android.useAndroidX=true\nandroid.nonTransitiveRClass=true\norg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8\n", "android/settings.gradle": "pluginManagement {\n    repositories { google(); mavenCentral(); gradlePluginPortal() }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories { google(); mavenCentral() }\n}\nrootProject.name = 'chatai-app'\ninclude ':app'\n", "ci/build.sh": "#!/usr/bin/env bash\n# Сборка APK (и AAB по желанию) из www/index.html. Пароли и ключ — только из переменных окружения, в лог не выводятся.\nset -euo pipefail\nset +x\ncd \"$(dirname \"$0\")/..\"\ncfg() { python3 -c 'import json,sys; v=json.load(open(\"chatai.json\")).get(sys.argv[1], \"\"); print(str(v).lower() if isinstance(v, bool) else v)' \"$1\"; }\nNAME=\"$(cfg name)\"; PKG=\"$(cfg package)\"; VN=\"$(cfg versionName)\"; VC=\"$(cfg versionCode)\"; AAB=\"$(cfg aab)\"; SLUG=\"$(cfg slug)\"\necho \"Приложение: $NAME · $PKG · версия $VN ($VC)\"\n[[ \"$PKG\" =~ ^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$ ]] || { echo \"ОШИБКА: неверный пакет $PKG\"; exit 2; }\n[[ \"$VC\" =~ ^[0-9]{1,9}$ ]] || { echo \"ОШИБКА: неверный versionCode\"; exit 2; }\n[[ \"$SLUG\" =~ ^[A-Za-z0-9._-]{1,60}$ ]] || SLUG=\"app\"\n[ -s www/index.html ] || { echo \"ОШИБКА: нет www/index.html\"; exit 2; }\n: \"${ANDROID_HOME:=${ANDROID_SDK_ROOT:-}}\"; [ -d \"$ANDROID_HOME\" ] || { echo \"ОШИБКА: нет Android SDK\"; exit 2; }\nBT=\"$ANDROID_HOME/build-tools/$(ls \"$ANDROID_HOME/build-tools\" | sort -V | tail -1)\"\nrm -rf out && mkdir -p out android/app/src/main/assets/www\ncp www/index.html android/app/src/main/assets/www/index.html\nGR=\"${GRADLE:-gradle}\"\nTASKS=\":app:assembleRelease\"; [ \"$AAB\" = \"true\" ] && TASKS=\"$TASKS :app:bundleRelease\"\necho \"== Gradle: $TASKS\"\n\"$GR\" -p android --no-daemon -q $TASKS\nUNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk\n[ -f \"$UNSIGNED\" ] || { echo \"ОШИБКА: Gradle не собрал APK\"; exit 3; }\n\necho \"== Ключ подписи\"\nKSDIR=\"$(mktemp -d)\"; trap 'rm -rf \"$KSDIR\"' EXIT\nGEN=0\nif [ -n \"${CHATAI_KS_B64:-}\" ]; then\n  printf '%s' \"$CHATAI_KS_B64\" | base64 -d > \"$KSDIR/ks\"\n  MAGIC=\"$(head -c 4 \"$KSDIR/ks\" | od -An -tx1 | tr -d ' \\n')\"\n  case \"$MAGIC\" in feedfeed) KST=JKS ;; cececece) KST=JCEKS ;; *) KST=PKCS12 ;; esac\n  echo \"Свой ключ ($KST)\"\nelse\n  [ -n \"${CHATAI_KS_PASS:-}\" ] && [ -n \"${CHATAI_ENC:-}\" ] || { echo \"ОШИБКА: нет пароля для нового ключа\"; exit 4; }\n  KST=PKCS12; GEN=1\n  keytool -genkeypair -noprompt -keystore \"$KSDIR/ks\" -storetype PKCS12 -alias \"${CHATAI_KEY_ALIAS:-key0}\" \\\n    -keyalg RSA -keysize 2048 -validity 10000 -storepass:env CHATAI_KS_PASS -keypass:env CHATAI_KS_PASS \\\n    -dname \"${CHATAI_KEY_DNAME:-CN=Android}\" > /dev/null 2>&1 || { echo \"ОШИБКА: keytool не создал ключ\"; exit 4; }\n  CHATAI_KEY_PASS=\"$CHATAI_KS_PASS\"\n  echo \"Создан новый ключ (PKCS12, RSA 2048, 10000 дней)\"\nfi\nexport CHATAI_KS_PASS CHATAI_KEY_PASS=\"${CHATAI_KEY_PASS:-$CHATAI_KS_PASS}\"\nALIAS=\"${CHATAI_KEY_ALIAS:-key0}\"\n\necho \"== Подпись APK (v1+v2+v3)\"\nAPK=\"out/$SLUG-$VN.apk\"\n\"$BT/zipalign\" -p -f 4 \"$UNSIGNED\" \"$KSDIR/aligned.apk\"\n\"$BT/apksigner\" sign --ks \"$KSDIR/ks\" --ks-type \"$KST\" --ks-key-alias \"$ALIAS\" --ks-pass env:CHATAI_KS_PASS --key-pass env:CHATAI_KEY_PASS \\\n  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out \"$APK\" \"$KSDIR/aligned.apk\" \\\n  || { echo \"ОШИБКА: подпись не удалась — проверьте пароль, пароль ключа и alias\"; exit 5; }\n\"$BT/apksigner\" verify --min-sdk-version 21 --verbose \"$APK\" | grep -E \"^Verified using v[123] scheme\" || true\nCERT=\"$(\"$BT/apksigner\" verify --print-certs \"$APK\" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)\"\n\nif [ \"$AAB\" = \"true\" ]; then\n  echo \"== Подпись AAB\"\n  AABF=\"out/$SLUG-$VN.aab\"\n  cp android/app/build/outputs/bundle/release/app-release.aab \"$AABF\"\n  jarsigner -keystore \"$KSDIR/ks\" -storetype \"$KST\" -storepass:env CHATAI_KS_PASS -keypass:env CHATAI_KEY_PASS \\\n    -sigalg SHA256withRSA -digestalg SHA-256 \"$AABF\" \"$ALIAS\" > /dev/null || { echo \"ОШИБКА: подпись AAB не удалась\"; exit 5; }\nfi\nif [ \"$GEN\" = 1 ]; then\n  openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -in \"$KSDIR/ks\" -out out/keystore.p12.enc -pass env:CHATAI_ENC\nfi\n[ -f store/icon-512.png ] && cp store/icon-512.png out/\n[ -f store/store-description.txt ] && cp store/store-description.txt out/\npython3 - \"$CERT\" \"$GEN\" <<'PY'\nimport json, os, sys\nfiles = sorted(f for f in os.listdir(\"out\") if f != \"result.json\")\nc = json.load(open(\"chatai.json\"))\njson.dump({\"ok\": True, \"bid\": os.environ.get(\"CHATAI_BID\", \"\"), \"package\": c[\"package\"], \"versionName\": c[\"versionName\"],\n           \"versionCode\": c[\"versionCode\"], \"cert\": sys.argv[1], \"newKey\": sys.argv[2] == \"1\",\n           \"files\": [{\"name\": f, \"size\": os.path.getsize(\"out/\" + f)} for f in files]}, open(\"out/result.json\", \"w\"), ensure_ascii=False)\nPY\necho \"ГОТОВО: $(ls out | tr '\\n' ' ')\"\n", "ci/publish.sh": "#!/usr/bin/env bash\n# Кладёт результат (файлы + хвост лога без секретов) в ветку out/<пакет>: приложение забирает его через API GitHub.\nset -uo pipefail\nset +x\ncd \"$(dirname \"$0\")/..\"\nPKG=\"$(python3 -c 'import json; print(json.load(open(\"chatai.json\"))[\"package\"])' 2>/dev/null || echo unknown)\"\n[[ \"$PKG\" =~ ^[a-z0-9._]+$ ]] || PKG=unknown\nP=\"$(mktemp -d)\"\n[ -d out ] && cp -r out/. \"$P/\" 2>/dev/null\npython3 - \"$P\" <<'PY'\nimport json, os, sys\np = sys.argv[1]\nlog = open(\"build.log\", encoding=\"utf-8\", errors=\"replace\").read() if os.path.exists(\"build.log\") else \"лог пуст\"\nfor k in (\"S1\", \"S2\", \"S3\"):\n    v = os.environ.get(k, \"\")\n    if len(v) >= 4: log = log.replace(v, \"***\")\nopen(os.path.join(p, \"build-log.txt\"), \"w\", encoding=\"utf-8\").write(log[-60000:])\nr = os.path.join(p, \"result.json\")\nif not os.path.exists(r):\n    json.dump({\"ok\": False, \"bid\": os.environ.get(\"CHATAI_BID\", \"\")}, open(r, \"w\"))\nPY\ncd \"$P\"\ngit init -q && git checkout -q -b out\ngit -c user.name=chatai-build -c user.email=chatai-build@users.noreply.github.com add -A\ngit -c user.name=chatai-build -c user.email=chatai-build@users.noreply.github.com commit -qm \"build ${CHATAI_BID:-}\"\ngit push -q -f \"https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git\" \"out:refs/heads/out/$PKG\" && echo \"Результат: ветка out/$PKG\"\n"};
 /* ---------- 0.7.3: BLAKE2b (для sealed box GitHub Secrets) ---------- */
 var B2_IV = ['6a09e667f3bcc908', 'bb67ae8584caa73b', '3c6ef372fe94f82b', 'a54ff53a5f1d36f1', '510e527fade682d1', '9b05688c2b3e6c1f', '1f83d9abfb41bd6b', '5be0cd19137e2179'].map(h => BigInt('0x' + h));
 var B2_SG = ['0123456789abcdef', 'ea489fd61c02b753', 'b8c052fdae367194', '7931dcbe265a40f8', '905724afe1bc683d', '2c6a0b834d75fe19', 'c51fed4a0763928b', 'db7ec13950f4862a', '6fe9b308c2d714a5', 'a2847615fb9e3cd0'].map(r => r.split('').map(c => parseInt(c, 16)));
@@ -7570,8 +7613,8 @@ function apkbScrub(t, list) { t = String(t || ''); (list || []).filter(x => x &&
 var apkbSleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- хранилище: токен GitHub и ключи подписи (по проекту) ---------- */
-async function bsGet(k) { const r = await idbGet(k); if (!r || !r.blob) return null; try { return JSON.parse(await r.blob.text()); } catch (e) { return null; } }
-async function bsSet(k, o) { if (o == null) return idbDel(k); await idbPut(k, new Blob([JSON.stringify(o)], { type: 'application/octet-stream' }), 'bsec'); }
+async function bsGetIdb(k) { const r = await idbGet(k); if (!r || !r.blob) return null; try { return JSON.parse(await r.blob.text()); } catch (e) { return null; } }
+async function bsSetIdb(k, o) { if (o == null) return idbDel(k); await idbPut(k, new Blob([JSON.stringify(o)], { type: 'application/octet-stream' }), 'bsec'); }
 async function ghTok() { const o = await bsGet('bsec:gh'); return (o && o.t) || ''; }
 async function ghTokSet(t, login) { await bsSet('bsec:gh', t ? { t: t, login: login || '' } : null); }
 async function apkbKey(pid) { return bsGet('bsec:key:' + pid); }
@@ -8288,6 +8331,616 @@ function capsBuild() {
     CAPS.filter(c => c.g === g).map((c, i) => '<button type="button" class="capc g' + gi(g) + ' k' + (i % 4) + '" data-cap="' + c.id + '"><span class="capi">' + capIcon(c.id) + '</span><b>' + esc(c.t) + '</b><small>' + esc(c.d) + '</small></button>').join('') + '</div>').join('');
   $('#capsBody').onclick = e => { const b = e.target.closest('[data-cap]'); if (b) capsPick(b.dataset.cap); };
 }
+
+/* ===================== 0.8.0 (T-24): расход, баланс, модель у каждого чата, архив, безопасность, «Авто» ===================== */
+/* ---------- курс ₽/$ ---------- */
+function rateGet() { try { const r = +lsGet('chatai.rate'); if (r >= 60 && r <= 200) return r; } catch (e) { } return RATE; }
+function rateLearn(d, usd) {
+  try { if (d && typeof d.balanceRub === 'number' && isFinite(d.balanceRub) && usd > 0.5) { const r = d.balanceRub / usd; if (r >= 60 && r <= 200) { RATE = r; S.rate = r; lsSet('chatai.rate', String(Math.round(r * 100) / 100)); } } } catch (e) { }
+}
+/* ---------- ключи: лёгкая обфускация в localStorage (веб) и Android Keystore (APK) ---------- */
+function kobfStream(salt, n) {
+  let x = 2166136261 >>> 0; const seed = 'chatai-k1:' + salt;
+  for (let i = 0; i < seed.length; i++) { x ^= seed.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
+  const out = new Uint8Array(n); for (let i = 0; i < n; i++) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; out[i] = x & 255; }
+  return out;
+}
+function kobf(v) {
+  v = String(v || ''); if (!v) return v;
+  if (VAULT.oc[v]) return VAULT.oc[v];
+  const salt = Math.random().toString(36).slice(2, 10), b = new TextEncoder().encode(v), ks = kobfStream(salt, b.length);
+  for (let i = 0; i < b.length; i++) b[i] ^= ks[i];
+  return (VAULT.oc[v] = 'obf1:' + salt + ':' + btoa(String.fromCharCode.apply(null, b)));
+}
+function kdeobf(v) {
+  v = String(v || ''); if (v.indexOf('obf1:') !== 0) return v;
+  try { const r = v.slice(5), i = r.indexOf(':'), salt = r.slice(0, i), b = Uint8Array.from(atob(r.slice(i + 1)), c => c.charCodeAt(0)), ks = kobfStream(salt, b.length); for (let k = 0; k < b.length; k++) b[k] ^= ks[k]; const out = new TextDecoder().decode(b); VAULT.oc[out] = v; return out; } catch (e) { return ''; }
+}
+function keysIn(o) { const r = {}; Object.keys(o || {}).forEach(k => { const v = kdeobf(o[k]); if (v) r[k] = v; }); return r; }
+function keysOut() {
+  if (VAULT.on && VAULT.ok) return {};   // APK: ключи только в Keystore
+  const r = {}; Object.keys(S.keys || {}).forEach(k => { if (S.keys[k]) r[k] = kobf(S.keys[k]); }); return r;
+}
+async function keysBoot() {
+  const V = window.__CHATAI_NATIVE__ && window.__chataiVault; if (!V) return;
+  VAULT.on = true;
+  let vk; try { vk = await Promise.race([V.get('app.keys'), new Promise(r => setTimeout(() => r(undefined), 4000))]); } catch (e) { vk = undefined; }
+  if (vk === undefined) { VAULT.on = false; return; }   // хранилище недоступно — ключ остаётся как был, ничего не теряем
+  let obj = {}; try { obj = vk ? JSON.parse(vk) || {} : {}; } catch (e) { obj = {}; }
+  const merged = Object.assign({}, obj, S.keys || {}), js = JSON.stringify(merged);
+  if (js !== (vk || '{}')) { const ok = await V.set('app.keys', js).then(() => true, () => false); if (!ok) { VAULT.on = false; return; } }
+  S.keys = merged; VAULT.ok = true; VAULT.last = js; save();   // копия в localStorage стирается
+  bsGet('bsec:gh').catch(() => { });   // перенос токена GitHub из IndexedDB
+  try { if (typeof idbKeys === 'function') (await idbKeys()).filter(k => /^bsec:key:/.test(k)).forEach(k => bsGet(k).catch(() => { })); } catch (e) { }
+}
+function vaultSync() {
+  if (!VAULT.on || !VAULT.ok) return;
+  const js = JSON.stringify(S.keys || {}); if (js === VAULT.last) return; VAULT.last = js;
+  window.__chataiVault.set('app.keys', js).catch(() => { VAULT.ok = false; VAULT.last = ''; save(); toast('Не удалось записать ключ в защищённое хранилище — сохранил в памяти приложения', 4000); });
+}
+async function bsGet(k) {
+  const V = window.__CHATAI_NATIVE__ && window.__chataiVault;
+  if (V) {
+    try {
+      const sv = await V.get(k); if (sv) return JSON.parse(sv);
+      const leg = await bsGetIdb(k);
+      if (leg) { const ok = await V.set(k, JSON.stringify(leg)).then(() => true, () => false); if (ok) idbDel(k); }
+      return leg;
+    } catch (e) { }
+  }
+  return bsGetIdb(k);
+}
+async function bsSet(k, o) {
+  const V = window.__CHATAI_NATIVE__ && window.__chataiVault;
+  if (V) {
+    try {
+      if (o == null) { await V.del(k).catch(() => { }); return idbDel(k); }
+      await V.set(k, JSON.stringify(o)); idbDel(k); return;
+    } catch (e) { }
+  }
+  return bsSetIdb(k, o);
+}
+/* резервные копии — без API-ключа */
+function bakStripKeys(v) {
+  if (!v) return v;
+  try { const j = JSON.parse(v); if (j && j.S) j.S.keys = {}; return JSON.stringify(j); } catch (e) { return String(v).replace(/"keys"\s*:\s*\{[^{}]*\}/g, '"keys":{}'); }
+}
+function bakKeepKeys(v) { try { const j = JSON.parse(v); if (j && j.S) j.S.keys = keysOut(); return JSON.stringify(j); } catch (e) { return v; } }
+async function bakScrub() {
+  if (lsGet('chatai.bakscrub1')) return;
+  try {
+    for (const id of ['bak:ls', 'bak:ls:prev']) {
+      const r = await idbGet(id); if (!r || !r.blob) continue;
+      let o = null; try { o = JSON.parse(await r.blob.text()); } catch (e) { }
+      if (o && o.keys && o.keys[KEY]) { o.keys[KEY] = bakStripKeys(o.keys[KEY]); await idbPut(id, new Blob([JSON.stringify(o)], { type: 'application/json' }), 'bak.json'); }
+    }
+    const c = await idbGet('bak:corrupt');
+    if (c && c.blob) { const t = await c.blob.text(), t2 = bakStripKeys(t); if (t2 !== t) await idbPut('bak:corrupt', new Blob([t2], { type: 'text/plain' }), 'corrupt.json'); }
+    lsSet('chatai.bakscrub1', '1');
+  } catch (e) { }
+}
+setTimeout(() => { bakScrub(); }, 4000);
+
+/* ---------- ошибки баланса ---------- */
+function isBalanceMsg(t) { return /insufficient|not enough (balance|funds|credit)|\bbalance\b|баланс|недостаточно средств|payment required|out of credits|credit limit|top.?up|пополн|\bfunds\b/i.test(String(t || '')); }
+function apiErr(er) {
+  er = er || {}; const msg = String(typeof er === 'string' ? er : (er.message || er.msg || '')); let code = +er.code || +er.status || 500;
+  if (!(code >= 100 && code < 600)) code = 500;
+  if (code !== 401 && (code === 402 || isBalanceMsg(msg) || /insufficient_quota|billing/i.test(String(er.type || er.code || '')))) code = 402;
+  return new HttpError(code, msg);
+}
+function isBalanceErr(e) { return !!e && e instanceof HttpError && (e.status === 402 || (e.status !== 401 && isBalanceMsg(e.detail))); }
+async function balNow(maxAge) {
+  if (bal && bal.state === 'ok' && maxAge && Date.now() - (bal.t || 0) < maxAge) return bal;
+  if (!apiKey()) return null;
+  for (let i = 0; i < 50 && balBusy; i++) await new Promise(r => setTimeout(r, 100));
+  if (!(bal && bal.state === 'ok' && maxAge && Date.now() - (bal.t || 0) < maxAge)) await Promise.race([refreshBalance(), new Promise(r => setTimeout(r, 6000))]);
+  return bal && bal.state === 'ok' ? bal : null;
+}
+function vcTopup() { try { window.open(TOPUP.billingUrl, '_blank', 'noopener'); } catch (e) { } }
+async function vcBalRecheck(p, m) {
+  toast('Проверяю баланс…', 1500);
+  const b = await balNow(0);
+  if (!b) { toast('Баланс не прочитан — проверьте связь', 3000); return; }
+  if (b.rub >= 1) {
+    if (m.partial) { m.kind = 'intr'; m.content = 'Баланс пополнен (≈ ' + fmtRub(b.rub) + ' ₽). Можно «Продолжить» с того места или «Повторить».'; } else { delete m.kind; m.content = 'Баланс пополнен (≈ ' + fmtRub(b.rub) + ' ₽). Нажмите «Повторить».'; }
+    await vcSave(p); vcRenderMsgs();
+  } else toast('На балансе ≈ ' + fmtRub(b.rub) + ' ₽ — пока не хватает', 3500);
+}
+/* перед «Продолжить» — баланс и цена следующей части */
+async function vcContGate(p, m) {
+  const b = await balNow(0).catch(() => null);
+  const mm = vcModel(), am = mm && vcAutoMode(mm.id), mid = am ? (p.autoLast || ((vcAutoCast(am).coder || {}).id)) : (mm && mm.id), pr = mid && priceOf(S.service, cleanId(mid));
+  let mx = null;
+  if (pr) { const tin = est(vcSys([])) + est(String(m && m.partial || '')) + 2000; mx = costUsd(pr.pin, pr.pout, tin, vcOutCap(S.service, cleanId(mid))) * S.rate * (1 + (MARKUP.chat || 0)); }
+  if (b && b.rub < 1) {
+    if (m) { m.kind = 'bal'; m.content = 'Баланс закончился (≈ ' + fmtRub(b.rub) + ' ₽). Пополните баланс — потом можно будет продолжить.'; await vcSave(p); vcRenderMsgs(); }
+    return false;
+  }
+  const t = 'Дописать ответ с того места, где он оборвался?' + (mx != null ? ' Следующая часть — не больше ' + fmtRub(mx) + ' ₽.' : '') + (b && mx != null && b.rub < mx ? ' Внимание: на балансе ≈ ' + fmtRub(b.rub) + ' ₽ — меньше этой суммы.' : '');
+  return !!(await dialog({ title: 'Продолжить?', text: t, ok: 'Продолжить', cancel: 'Отмена' }));
+}
+/* сверка по балансу: до и после запроса (через 3 и 20 с) */
+function vcReconcile(p, m, g) {
+  if (!g || !g.bal0 || g.bal0.rub == null || !m) return;
+  const b0 = g.bal0.rub;
+  const check = async last => {
+    try {
+      if (typeof GENS !== 'undefined' && [...GENS].some(x => x !== g)) return;   // параллельно шёл другой запрос — сверка неточна
+      const b = await balNow(0); if (!b || b.rub == null) return;
+      const d = Math.round((b0 - b.rub) * 100) / 100; if (d < 0 || (d === 0 && !last)) return;
+      m.balRub = d;
+      if (m.role === 'assistant') { m.cost = d; m.approx = false; }
+      else m.content = String(m.content || '').replace(/ По балансу списано ≈ [^₽]*₽\./, '') + ' По балансу списано ≈ ' + fmtRub(d) + ' ₽.';
+      if (!VC.cur || VC.cur === p || VC.cur.id !== p.id) idbPut('vc:' + p.id, new Blob([JSON.stringify(vcStrip(p))], { type: 'application/json' }), p.name + '.json');
+      if (VC.cur === p) vcRenderMsgs();
+    } catch (e) { }
+  };
+  setTimeout(() => check(false), 3000); setTimeout(() => check(true), 20000);
+}
+
+/* ---------- рассуждения и длина ответа ---------- */
+var VC_NOEFF = (function () { try { return JSON.parse(lsGet('chatai.noeff') || '{}') || {}; } catch (e) { return {}; } })();
+function noEffortSet(id) { try { VC_NOEFF[cleanId(id)] = 1; lsSet('chatai.noeff', JSON.stringify(VC_NOEFF)); } catch (e) { } }
+// Claude Sonnet/Opus тоже получают «low»: долгие рассуждения и «простыни» — главная причина перерасхода
+function vcEffort(id) {
+  id = String(id || ''); if (VC_NOEFF[id] || /haiku/i.test(id)) return '';
+  return /thinking|reason|(^|[\/:-])r1\b|(^|\/)o[134](-|$)|gpt-?[5-9]|gemini-?[2-9]|grok-?[3-9]|qwq|claude.*(opus|sonnet)|claude-?(3[.-]7|[4-9])/i.test(id) ? 'low' : '';
+}
+function vcIsReasoning(id) { return !!vcEffort(id) || /thinking|reason/i.test(String(id || '')); }
+function vcTps(id) { id = String(id || '').toLowerCase(); if (/opus/.test(id)) return 30; if (/sonnet/.test(id)) return 40; if (/haiku/.test(id)) return 80; if (/flash|mini|nano|lite/.test(id)) return 80; if (/gpt/.test(id)) return 40; return 25; }
+function vcRoundTok(g) {
+  if (!g || !g.rT0) return 0;
+  const seen = est(g.rBuf || '') + Math.ceil(Math.max(0, STREAM_PULSE.r - (g.r0 || 0)) / 3);
+  const floor = Math.max(0, (g.rc ? Date.now() : (g.rEnd || Date.now())) - g.rT0 - 20000) / 1000 * vcTps(g.mid);
+  return Math.round(Math.max(seen, floor));
+}
+function vcCapTick(g) { g.liveRub = vcLiveRub(g); }   // 0.8.0: паузы «30 ₽ / 10 мин» больше нет
+async function vcAskMore(g, need, n, maxTok, cache, codeTok) {
+  const st0 = g.st; g.wait = true; g.st = 'жду вашего решения…'; try { vcLiveUpd(); } catch (e) { }
+  const spent = (g.cost && g.cost.rub) || 0, k = S.rate * (1 + (MARKUP.chat || 0)), mk = (tin, tout) => g.pr ? costUsd(g.pr.pin, g.pr.pout, tin, tout) * k : null, f = x => x != null ? fmtRub(x) + ' ₽' : '?';
+  let title, text, nxMax = null;
+  if (need === 'rewrite') {
+    const tin = (g.rTin || 0) + (codeTok || 0); nxMax = mk(tin, maxTok);
+    title = 'Правки не применились';
+    text = 'Модель прислала правки, которые не совпали с кодом. Переписать файл целиком? Это ещё один запрос: ориентировочно ' + f(mk(tin, (codeTok || 0) + 200)) + ', не больше ' + f(nxMax) + '. Уже потрачено ≈ ' + fmtRub(spent) + ' ₽.';
+  } else {
+    const tin = (g.rTin || 0) + est(g.rBuf || ''), tinC = cache ? tin * (n ? 0.2 : 1.1) : tin; nxMax = mk(tin, maxTok);
+    title = 'Ответ не поместился — Продолжить?';
+    text = 'Модель упёрлась в лимит длины ответа. Уже потрачено ≈ ' + fmtRub(spent) + ' ₽. Следующая часть — не больше ' + f(nxMax) + ' (ориентировочно ' + f(mk(tinC, Math.min(maxTok, 6000))) + '). Осталось частей: ' + (VC_MAX_CONT - n) + '.';
+  }
+  const b = await balNow(0).catch(() => null);
+  if (b && b.rub < 1) { g.wait = false; g.st = st0 || ''; g.balOut = true; return false; }
+  if (b && nxMax != null && b.rub < nxMax) text += ' Внимание: на балансе ≈ ' + fmtRub(b.rub) + ' ₽ — меньше, чем может стоить следующая часть; если деньги кончатся, ответ оборвётся.';
+  while (document.getElementById('ovModal').classList.contains('show') && !g.ctrl.signal.aborted) await new Promise(r => setTimeout(r, 300));
+  if (g.ctrl.signal.aborted) { g.wait = false; g.st = st0 || ''; return false; }
+  const onAb = () => { const bt = document.querySelector('#ovModal.show #modal button[data-r="0"]'); if (bt) bt.click(); };
+  g.ctrl.signal.addEventListener('abort', onAb);
+  const r = await dialog({ title, text, ok: 'Продолжить', cancel: 'Остановить' });
+  g.ctrl.signal.removeEventListener('abort', onAb);
+  g.wait = false; g.st = st0 || ''; g.last = Date.now(); if (g.hid) g.visT = Date.now();
+  return !!r;
+}
+/* ---------- честная оценка ---------- */
+function vcEstFor(p, req, mid) {
+  const svc = S.service, pr = priceOf(svc, mid); if (!pr || !p) return null;
+  const v = vcVer(p), sysT = est(vcSys([])) + 250, rsn = vcIsReasoning(mid);
+  const hist = (p.messages || []).filter(x => x.role === 'user' || x.role === 'assistant').slice(-VC_HIST_MSGS);
+  const histT = hist.reduce((a, x) => a + est(vcHistText(x)), 0) + 150;
+  let attT = 0; try { (VC.att || []).forEach(a => { if (a && a.status === 'ok') attT += (a.text ? Math.min(est(attTextBlock(a)), Math.ceil(VC_ATT_BUDGET / 3)) : 0) + (a.imgs || []).length * 700; }); } catch (e) { }
+  const cap = vcOutCap(svc, mid); let tin, tout;
+  if (!v) { tin = sysT + est(req || '') + 100 + attT; tout = rsn ? Math.min(cap, 16000) : 9000; }
+  else {
+    const c = vcCtxFor(p, v, req || '', VC_REWRITE.test(req || '') ? 'full' : 'edit');
+    tin = sysT + histT + est(c.text) + est(req || '') + attT;
+    tout = (c.full && /ПОЛНЫЙ/.test(c.text) ? est(v.code) + 400 : 1500) + (rsn ? 3000 : 0);
+    tout = Math.min(tout, cap);
+  }
+  const k = S.rate * (1 + (MARKUP.chat || 0));
+  return { rub: costUsd(pr.pin, pr.pout, tin, tout) * k, max: costUsd(pr.pin, pr.pout, tin, cap) * k, tin, tout, edit: !!v };
+}
+function vcEstNext(p, req) {
+  const m = vcModel(); if (!m || !p) return null;
+  const a = !VC.forceModel && vcAutoMode(VC.model);
+  return a ? vcAutoEst(p, req, a) : vcEstFor(p, req, m.id);
+}
+function vcEstLabel(e) { return (e.auto ? 'Авто: ' : '') + 'ориентировочно ' + fmtRub(e.rub) + ' ₽, не больше ' + fmtRub(e.max) + ' ₽'; }
+/* ---------- продолжение построчно и склейка ---------- */
+function vcContBase(raw) { raw = String(raw || ''); if (/\n$/.test(raw)) return raw; const i = raw.lastIndexOf('\n'); if (i < 0 || raw.length - i > 2000) return raw; return raw.slice(0, i + 1); }
+function vcContMsg(base) {
+  const tail = base.replace(/\s+$/, '').split('\n').slice(-6).join('\n');
+  return 'Твой предыдущий ответ оборвался из-за лимита длины. Его последние строки:\n<<<\n' + tail + '\n>>>\nПродолжи СО СЛЕДУЮЩЕЙ строки после них. Только продолжение: без повтора этих строк, без вступления и пояснений, без ``` в начале, не начинай файл заново. Допиши файл до </html> и закрой блок ```.';
+}
+function vcJoin(base, add, info) {
+  base = String(base || ''); let a = String(add || '');
+  const docRe = /<!doctype html|<html[\s>]/i, aj = a.slice(0, 600).search(docRe), bj = base.search(docRe);
+  if (aj >= 0 && bj >= 0) { if (info) info.restart = a; return base; }   // документ начат заново — уже принятый код не заменяем
+  const openFence = ((base.match(/^[ \t]*```/gm) || []).length % 2) === 1;
+  if (openFence) {
+    // модель начала ответ с пояснения и нового блока кода — пояснение и лишнее открытие блока отбрасываем
+    const m = a.match(/^([^`]{0,300}?)```([a-z]*)[ \t]*\n/i);
+    if (m && m[1].split('\n').every(l => !l.trim() || !VC_CODELINE.test(l)) && (m[2] || docRe.test(a.slice(m[0].length, m[0].length + 200)) || !m[1].trim())) a = a.slice(m[0].length);
+    a = a.replace(/^\s*(```[a-z]*[ \t]*\n)+/i, '');
+    // кода ещё не принято (только открытие блока) — берём ответ модели целиком
+    const fi = base.search(/[ \t]*```[a-z]*[ \t]*\n?[\s]*$/i);
+    if (fi >= 0 && !base.slice(fi).replace(/```[a-z]*/i, '').trim()) return base.slice(0, fi).replace(/\s*$/, '\n') + '```html\n' + a;
+  }
+  else if (/```[ \t]*$/.test(base) && a && !/^\s*\n/.test(a)) base = base.replace(/[ \t]*$/, '') + '\n';
+  else if (/^```[^\n]/.test(a) && base && !/\n[ \t]*$/.test(base)) base += '\n';
+  if (/\n$/.test(base) && a) {
+    const bl = base.slice(0, -1).split('\n'), al = a.split('\n');
+    for (let k = Math.min(40, bl.length, al.length - 1); k >= 1; k--) {
+      let ok = true, len = 0;
+      for (let q = 0; q < k; q++) { const x = bl[bl.length - k + q].trim(), y = al[q].trim(); if (x !== y) { ok = false; break; } len += x.length; }
+      if (ok && len >= 12) return base + al.slice(k).join('\n');
+    }
+    for (let k = Math.min(1500, a.length, base.length); k >= 24; k--) if (base.endsWith(a.slice(0, k))) return base + a.slice(k);
+    return base + a;
+  }
+  const max = Math.min(1500, a.length, base.length);
+  for (let k = max; k >= 12; k--) if (base.endsWith(a.slice(0, k))) return base + a.slice(k);
+  const lastLine = base.slice(base.lastIndexOf('\n') + 1);
+  if (lastLine.trim().length >= 8) { const j = a.indexOf(lastLine.trim()); if (j >= 0 && j < 200) return base + a.slice(j + lastLine.trim().length); }
+  return base + a;
+}
+/* ---------- код не утекает в чат ---------- */
+function vcNormFences(t) {
+  return String(t || '').replace(/```(?=```)/g, '```\n').replace(/^([ \t]*```(?:html|edit)?)(?=<)/gim, '$1\n').replace(/([^\n`])```([a-z]*)[ \t]*(?=\n|$)/gi, '$1\n```$2');
+}
+var VC_CODELINE = /^\s*(<\/?[a-z!][^>]*>?|[{}()\[\];,]+\s*$|[.#]?[\w-]+(\s*[,>+~]\s*[.#]?[\w-]+)*\s*\{|[\w-]+\s*:\s*[^;]+;\s*$|(const|let|var|function|if|else|for|while|return|import|export|class)\b|(document|window)\.|\/\/|\/\*|\*\/|@media|@keyframes)/i;
+function vcChatSafe(t) {
+  t = vcNormFences(t);
+  const segs = vcSegs(t); let out = '', last = 0;
+  for (const sg of segs) {
+    const body = t.slice(sg.body, sg.close >= 0 ? sg.close : sg.end);
+    out += t.slice(last, sg.tick);
+    if (sg.open || body.length > VC_CHAT_MAXCODE || body.split('\n').length > 25 || /<!doctype html|<html[\s>]/i.test(body)) out += '\n_(блок кода, ' + body.split('\n').length + ' строк, скрыт — код открывается в карточке версии)_\n';
+    else out += t.slice(sg.tick, sg.end);
+    last = sg.end;
+  }
+  out += t.slice(last);
+  out = out.replace(/<!doctype html[\s\S]*?(?:<\/html>|$(?![\s\S]))/gi, x => x.length > 300 ? '\n_(HTML-код скрыт)_\n' : x);
+  const L = out.split('\n'), res = []; let inF = false, run = [];
+  const flush = () => { const n = run.filter(x => x.trim()).length; if (n >= 8) res.push('_(' + n + ' строк кода скрыто — код в карточке версии)_'); else res.push.apply(res, run); run = []; };
+  for (const l of L) {
+    if (/^[ \t]*```/.test(l)) { flush(); inF = !inF; res.push(l); continue; }
+    if (inF) { res.push(l); continue; }
+    if (VC_CODELINE.test(l) || (!l.trim() && run.length)) run.push(l); else { flush(); res.push(l); }
+  }
+  flush();
+  return res.join('\n');
+}
+
+/* ---------- модель у каждого чата ---------- */
+function chatModelDef() { try { const m = S && S.model && S.model[S.service]; return m ? { svc: S.service, id: m.id, name: m.name } : null; } catch (e) { return null; } }
+function chatModelSet() { const c = chat(), m = S.model[S.service]; if (c && m) { c.model = { svc: S.service, id: m.id, name: m.name }; save(); } }
+function chatModelLoad() {
+  const c = chat(); if (!c) return;
+  if (c.model && c.model.svc === S.service && c.model.id) {
+    const cur = S.model[S.service];
+    if (!cur || cur.id !== c.model.id) { S.model[S.service] = { id: c.model.id, name: c.model.name || c.model.id }; save(); try { updateModelName(); updateCtx(); } catch (e) { } }
+  } else if (S.model[S.service]) { c.model = chatModelDef(); save(); }
+}
+pickModel = (function (f) { return function () { const r = f.apply(this, arguments); chatModelSet(); return r; }; })(pickModel);
+switchToModel = (function (f) { return function () { const r = f.apply(this, arguments); chatModelSet(); return r; }; })(switchToModel);
+switchChat = (function (f) { return function () { const r = f.apply(this, arguments); chatModelLoad(); return r; }; })(switchChat);
+deleteChat = (function (f) { return async function () { const r = await f.apply(this, arguments); chatModelLoad(); return r; }; })(deleteChat);
+try { chatModelLoad(); } catch (e) { }
+/* вайбкодинг: модель (или режим «Авто») у каждого проекта */
+function vcModelRemember() { const p = VC.cur; if (p && VC.model && p.model !== VC.model) vcPatch(p.id, { model: VC.model }); }
+function vcModelRestore() {
+  const p = VC.cur; if (!p) return;
+  if (p.model) { if (VC.model !== p.model) { VC.model = p.model; vcMeta(); } }
+  else if (VC.model) vcPatch(p.id, { model: VC.model });
+}
+
+/* ---------- архив ---------- */
+var ARCH_IC = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></svg>';
+var ARCH_CHEV = '<svg class="archv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+var ARCH_OPEN = false;
+function renderList() {
+  const vis = chats.filter(c => c.messages.length || c.pinned || !c.auto), by = (a, b) => b.updated - a.updated;
+  const live = vis.filter(c => !c.arch).sort(by), arch = vis.filter(c => c.arch).sort(by);
+  const pins = live.filter(c => c.pinned), rest = live.filter(c => !c.pinned);
+  let h = (pins.length ? '<div class="sec">ЗАКРЕПЛЁННЫЕ</div>' + pins.map(chatItem).join('') + (rest.length ? '<div class="sec">ЧАТЫ</div>' : '') : '') + rest.map(chatItem).join('');
+  if (arch.length) h += '<div class="archt' + (ARCH_OPEN ? ' open' : '') + '" data-archt="1" role="button" tabindex="0" aria-expanded="' + ARCH_OPEN + '">' + ARCH_IC + '<span>Архив (' + arch.length + ')</span>' + ARCH_CHEV + '</div>' + (ARCH_OPEN ? '<div class="archl">' + arch.map(chatItem).join('') + '</div>' : '');
+  $('#chatList').innerHTML = h;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-archt]'); if (!t) return; ARCH_OPEN = !ARCH_OPEN; renderList(); }, true);
+function chatArch(c, on) {
+  if (on) c.arch = Date.now(); else delete c.arch;
+  if (on && curId === c.id) {
+    const nx = chats.filter(x => x !== c && !x.arch && (x.messages.length || x.pinned || !x.auto)).sort((a, b) => b.updated - a.updated)[0];
+    if (nx) curId = nx.id; else { const n = newChatObj(); chats.push(n); curId = n.id; }
+    try { closeSearch(); } catch (e) { } renderChat(); chatModelLoad();
+  }
+  save(); renderList(); toast(on ? 'Чат перенесён в архив' : 'Чат возвращён из архива');
+}
+function chatActions(id) {
+  const c = chats.find(x => x.id === id); if (!c) return;
+  sheet(c.title, [
+    { label: 'Поиск', icon: SEARCH_ICON, fn: () => { if (curId !== c.id) switchChat(c.id); else closeOv('ovDrawer'); openSearch(); } },
+    { label: c.pinned ? 'Открепить' : 'Закрепить', icon: ICON.pin, fn: () => { c.pinned = !c.pinned; save(); renderList(); renderChat(); } },
+    { label: c.arch ? 'Вернуть' : 'В архив', icon: ARCH_IC, cls: 'arch-a', fn: () => chatArch(c, !c.arch) },
+    { label: 'Переименовать', icon: ICON.edit, fn: () => renameChat(c) },
+    { label: 'Очистить чат', icon: ICON.broom, fn: () => clearChat(c) },
+    { label: 'Удалить чат', icon: ICON.trash, cls: 'd', fn: () => deleteChat(c) }
+  ]);
+}
+function vcRenderList() {
+  const el = $('#vcList'); if (!el) return;
+  const srt = (a, b) => ((b.pin || 0) ? 1 : 0) - ((a.pin || 0) ? 1 : 0) || (b.pin || 0) - (a.pin || 0) || (b.upd || 0) - (a.upd || 0);
+  const L = VC.list.filter(p => !p.arch).sort(srt), A = VC.list.filter(p => p.arch).sort((a, b) => (b.upd || 0) - (a.upd || 0));
+  el.innerHTML = '<p class="igsub">Опишите приложение словами — модель напишет его, а вы сразу запустите его здесь, на телефоне.</p>' +
+    '<button type="button" class="vcnew" data-a="new">' + VC_IC.plus + '<span>Новый проект</span></button>' +
+    '<div class="igl">Быстрый старт</div><div class="vctpl">' + VC_TPL.map((t, i) => '<button type="button" data-tpl="' + i + '"><i>' + t.e + '</i><span>' + esc(t.t) + '</span></button>').join('') + '</div>' +
+    '<div class="igl">Мои проекты</div>' + (L.length ? '<div class="vcprj">' + L.map(p => vcRowHtml(p)).join('') + '</div>' : '<p class="vce">' + (A.length ? 'Все проекты в архиве' : 'Проектов пока нет') + '</p>') +
+    (A.length ? '<button type="button" class="archt vcarcht' + (VC.archOpen ? ' open' : '') + '" data-a="archt" aria-expanded="' + !!VC.archOpen + '">' + ARCH_IC + '<span>Архив (' + A.length + ')</span>' + ARCH_CHEV + '</button>' + (VC.archOpen ? '<div class="vcprj archl">' + A.map(p => vcRowHtml(p)).join('') + '</div>' : '') : '');
+}
+async function vcArch(id, on) { await vcPatch(id, { arch: on ? Date.now() : 0 }); vcRenderList(); toast(on ? 'Проект перенесён в архив' : 'Проект возвращён из архива'); }
+async function vcListClick(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a === 'archt') { VC.archOpen = !VC.archOpen; vcRenderList(); return; }
+  if (b.dataset.tpl != null) {
+    if (VC.gen) { toast('Идёт ответ в другом проекте — дождитесь окончания'); return; }
+    const t = VC_TPL[+b.dataset.tpl]; const p = vcNewProj(t.t); if (VC.model) p.model = VC.model; vcSave(p); await vcOpenProj(p.id, p); vcPickTpl(t); return;
+  }
+  if (b.dataset.a === 'new') { const n = await dialog({ title: 'Новый проект', input: 'Мой проект', ok: 'Создать' }); if (n == null) return; const p = vcNewProj(n.trim().slice(0, 60) || 'Проект'); if (VC.model) p.model = VC.model; vcSave(p); vcRenderList(); vcOpenProj(p.id, p); return; }
+  const row = b.closest('.vcpr'); if (!row) return; const id = row.dataset.id;
+  if (b.dataset.a === 'open') { vcOpenProj(id); return; }
+  if (b.dataset.a === 'menu') { const mt = VC.list.find(x => x.id === id) || {}; sheet(mt.name || 'Проект', [
+    { label: mt.pin ? 'Открепить' : 'Закрепить сверху', icon: VC_IC.pin, fn: () => vcPin(id) },
+    { label: 'Редактировать', icon: ICON.edit, fn: () => vcEditProj(id) },
+    { label: mt.arch ? 'Вернуть' : 'В архив', icon: ARCH_IC, cls: 'arch-a', fn: () => vcArch(id, !mt.arch) },
+    { label: 'Сохранённые ключи', icon: ICON.key, fn: async () => { await vcOpenProj(id); vcOpenSecrets(); } },
+    { label: 'Восстановить ответ', icon: IG_IC.redo, cls: 'vca-rec', fn: () => vcRecover(id) },
+    { label: 'Удалить', icon: ICON.trash, cls: 'd', fn: () => vcDelete(id) }]); }
+}
+
+/* ---------- предпросмотр: CSP без сети по умолчанию, alert/confirm без allow-modals ---------- */
+function vcCsp(net) {
+  const n = net ? ' https:' : '';
+  return "default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline'; img-src data: blob:" + n + "; media-src data: blob:" + n + "; font-src data:" + n +
+    "; connect-src " + (net ? 'https:' : "'none'") + "; worker-src blob:; frame-src 'none'; form-action 'none'; base-uri 'none'";
+}
+function vcDlgShim(net) {
+  return '<scr' + 'ipt>(function(){function box(t,btn){try{var d=document.createElement("div");d.setAttribute("style","position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;background:#222;color:#fff;font:15px/1.4 system-ui,sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);white-space:pre-wrap;word-break:break-word");' +
+    'd.textContent=String(t==null?"":t).slice(0,1000);var b=document.createElement("button");b.textContent=btn||"OK";b.setAttribute("style","display:block;margin:10px 0 0 auto;background:#3390ec;color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit");b.onclick=function(){d.remove()};d.appendChild(b);(document.body||document.documentElement).appendChild(d)}catch(e){}}' +
+    'window.alert=function(m){box(m)};window.confirm=function(m){box(m,"OK");return true};window.prompt=function(m,v){box(m);return v==null?"":String(v)};' +
+    (net ? '' : 'var w=0;document.addEventListener("securitypolicyviolation",function(e){if(!w&&/connect-src|img-src|font-src|media-src/.test(e.effectiveDirective)){w=1;try{parent.postMessage({__vc:1,type:"err",msg:"Интернет для этого приложения выключен — включите: ⋮ → «Разрешить интернет»"},"*")}catch(x){}}});') +
+    '})();<\/script>';
+}
+vcHarness = (function (f) { return function (store) { const net = !!(VC.cur && VC.cur.net); return '<meta http-equiv="Content-Security-Policy" content="' + vcCsp(net) + '">' + vcDlgShim(net) + f(store); }; })(vcHarness);
+vcFrame = (function (f) { return function (host) { const r = f.apply(this, arguments); try { const l = $('#vcPvL'), v = vcVer(); if (l && v) l.innerHTML = esc('Версия ' + v.n) + (VC.cur && VC.cur.net ? ' <span class="vcnet on">интернет вкл.</span>' : ' <span class="vcnet">без интернета</span>'); } catch (e) { } return r; }; })(vcFrame);
+async function vcNetToggle() {
+  const p = VC.cur; if (!p) return; const on = !p.net;
+  if (on && !(await dialog({ title: 'Разрешить интернет?', text: 'Приложение сможет отправлять запросы на любые https-сайты — то, что вы в нём вводите, может уйти наружу. Сохранённые ключи в код всё равно не попадают (только через secretFetch с вашего разрешения).', ok: 'Разрешить', cancel: 'Отмена' }))) return;
+  await vcPatch(p.id, { net: on ? 1 : 0 });
+  VC.errs = []; try { vcRenderErrs(); } catch (e) { } vcFrame($('#vcFH'));
+  toast(on ? 'Интернет для приложения включён' : 'Интернет для приложения выключен');
+}
+VC_ACTS.push({ id: 'net', get label() { return VC.cur && VC.cur.net ? 'Запретить интернет' : 'Разрешить интернет'; }, icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>', when: (v, where) => where === 'prev', fn: () => vcNetToggle() });
+
+/* ---------- адреса для secretFetch: никаких внутренних сетей ---------- */
+function secPrivateHost(h) {
+  h = String(h || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (!h || h === 'localhost' || /\.(local|internal|localhost|lan|home|intranet|corp|arpa)$/.test(h) || h.indexOf('.') < 0 && h.indexOf(':') < 0) return true;
+  if (/^\d+$/.test(h) || /^0x[0-9a-f]+$/i.test(h) || /^[0-9.]+$/.test(h) && h.split('.').length !== 4) return true;   // 2130706433, 0x7f000001, 127.1
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  const v4bad = (a, b) => a === 0 || a === 10 || a === 127 || a >= 224 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || (a === 198 && (b === 18 || b === 19));
+  if (v4) return v4bad(+v4[1], +v4[2]);
+  if (h.indexOf(':') >= 0) {
+    if (h === '::' || h === '::1' || /^(fc|fd|fe8|fe9|fea|feb|ff)/.test(h) || /^::ffff:/.test(h) || /^64:ff9b:/.test(h) || /^::(\d|[0-9a-f]{1,4}:)/.test(h) || /^2002:/.test(h)) return true;
+    return false;
+  }
+  if (/(^|[.-])(127|10|0)([.-]\d{1,3}){3}([.-]|$)|(^|[.-])192[.-]168([.-]\d{1,3}){2}([.-]|$)|(^|[.-])169[.-]254([.-]\d{1,3}){2}([.-]|$)|(^|[.-])172[.-](1[6-9]|2\d|3[01])([.-]\d{1,3}){2}([.-]|$)/.test(h)) return true;   // 127.0.0.1.nip.io и т.п.
+  if (/(^|\.)(nip\.io|sslip\.io|xip\.io|localtest\.me|lvh\.me)$/.test(h)) return true;
+  return false;
+}
+
+/* ===================== «Авто»: несколько моделей в вайбкодинге ===================== */
+var VC_AUTO = {
+  eco: { name: 'Эконом', idea: 'Всё делают быстрые дешёвые модели', ico: '<svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3S9.5 10 12 10.5s4.5 1.3 4.5 3.2-2 3.3-4.5 3.3-4.5-1.4-4.5-3"/></svg>' },
+  bal: { name: 'Баланс', idea: 'Умная модель коротко планирует, быстрая пишет код', ico: '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/></svg>' },
+  max: { name: 'Максимум', idea: 'Сильные модели планируют и проверяют, быстрая пишет код', ico: '<svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>' }
+};
+function vcAutoMode(id) { const m = /^auto:(eco|bal|max)$/.exec(String(id == null ? '' : id)); return m ? m[1] : ''; }
+function vcAutoPool() { return vcModels().filter(m => !/grok/i.test(m.id)); }   // Grok в «Авто» не используем (★1 в тестах)
+function vcPickRe(re, skip) { const c = vcAutoPool().filter(m => re.test(m.id) && !(skip && skip.test(m.id))); return c.sort((a, b) => b.id.localeCompare(a.id, 'en', { numeric: true }))[0] || null; }
+function vcPickCheap(re, skip) { const c = vcAutoPool().filter(m => re.test(m.id) && !(skip && skip.test(m.id))); return c.sort((a, b) => a.base - b.base)[0] || null; }
+function vcAutoCast(mode) {
+  const haiku = vcPickRe(/claude.*haiku/i), flash = vcPickRe(/gemini.*flash/i, /lite|image/i), gpt = vcPickCheap(/gpt/i, /nano|image|audio|realtime|search|codex/i);
+  const sonnet = vcPickRe(/claude.*sonnet/i), opus = vcPickRe(/claude.*opus/i), gptTop = vcPickRe(/gpt/i, /nano|mini|image|audio|realtime|search|codex/i);
+  if (mode === 'eco') return { planner: null, coder: haiku || flash || gpt, small: flash || haiku || gpt, strong: gpt || haiku || flash, reviewer: null };
+  if (mode === 'bal') return { planner: sonnet || gptTop, coder: haiku || gpt || flash, small: haiku || flash || gpt, strong: gpt || sonnet || haiku, reviewer: null };
+  return { planner: opus || sonnet || gptTop, coder: haiku || gpt || flash, small: haiku || gpt || flash, strong: sonnet || gptTop || gpt, reviewer: sonnet || opus };
+}
+var VC_COMPLEX = /(игр|логик|алгоритм|\bapi\b|интеграц|авториз|регистрац|баз[аеуы] данных|несколько (экранов|страниц)|экран(ы|ов)|архитектур|анимаци|физик|магазин|корзин|сложн|с нуля|заново|перепиши|переделай)/i;
+function vcRoute(mode, p, req, gopt) {
+  gopt = gopt || {}; req = String(req || '');
+  const c = vcAutoCast(mode), v = vcVer(p), isNew = !v || VC_REWRITE.test(req), complex = req.length > 280 || VC_COMPLEX.test(req);
+  let coder = isNew || complex ? c.coder : c.small, why = isNew ? 'новый проект' : complex ? 'сложная правка' : 'мелкая правка';
+  if ((gopt.better || (p && p.autoFail)) && c.strong) { coder = c.strong; why += gopt.better ? ' · «Сделать лучше»' : ' · прошлый шаг не удался'; }
+  const cont = !!gopt.contFrom;
+  return { mode, coder, why, isNew, planner: !cont && c.planner && (isNew || complex) ? c.planner : null, reviewer: !cont && c.reviewer && isNew ? c.reviewer : null };
+}
+var VC_PLAN_SYS = 'Ты — ведущий разработчик. Составь КОРОТКИЙ план мини-приложения (один HTML-файл, мобильный, без внешних библиотек) для другого программиста: 5–10 пунктов, всего до 120 слов — блоки/экраны, данные, ключевая логика, стиль. Без кода, без вступления и заключения.';
+var VC_REVIEW_SYS = 'Ты — ревьюер. Проверь код мини-приложения: найди ошибки, из-за которых оно не работает или делает не то, что просили. Ответь по-русски, до 5 коротких пунктов (до 80 слов), без кода. Если серьёзных проблем нет — одной строкой: «Серьёзных проблем не нашёл».';
+var VC_AUX_TOK = { plan: 900, review: 600 };
+function vcAuxEst(m, kind, inTok) {
+  const pr = m && priceOf(S.service, m.id); if (!pr) return { rub: 0, max: 0 };
+  const k = S.rate * (1 + (MARKUP.chat || 0)), ef = vcEffort(m.id) ? 2048 : 0, cap = VC_AUX_TOK[kind] + ef;
+  return { rub: costUsd(pr.pin, pr.pout, inTok, Math.round(VC_AUX_TOK[kind] * 0.6) + ef / 2) * k, max: costUsd(pr.pin, pr.pout, inTok, cap) * k };
+}
+function vcAutoEst(p, req, mode) {
+  const r = vcRoute(mode, p, req, {}); if (!r.coder) return null;
+  const e = vcEstFor(p, req, r.coder.id); if (!e) return null;
+  let rub = e.rub, max = e.max;
+  if (r.planner) { const a = vcAuxEst(r.planner, 'plan', est(VC_PLAN_SYS) + est(req || '') + 800); rub += a.rub; max += a.max; }
+  if (r.reviewer) { const a = vcAuxEst(r.reviewer, 'review', est(VC_REVIEW_SYS) + e.tout + 300); rub += a.rub; max += a.max; }
+  return Object.assign({}, e, { rub, max, auto: mode, route: r });
+}
+async function vcAutoAux(p, msg, m, kind) {
+  const svc = S.service, id = cleanId(m.id), ctrl = new AbortController(); VC.auxCtrl = ctrl;
+  const note = { id: uid(), role: 'note', content: kind === 'plan' ? m.name + ' составляет короткий план…' : m.name + ' проверяет код…', ts: Date.now() };
+  p.messages.push(note); if (VC.cur === p) vcRenderMsgs();
+  const v = vcVer(p);
+  let user = kind === 'plan'
+    ? 'Запрос пользователя: ' + (msg.content || '(см. вложения)') + (v ? '\n\nКарта текущего проекта:\n' + String(p.md || '').slice(0, 3000) : '\n\nЭто новый проект (кода ещё нет).')
+    : 'Запрос пользователя: ' + (msg.content || '') + '\n\nКод (' + v.code.split('\n').length + ' строк):\n```html\n' + v.code.slice(0, 60000) + '\n```';
+  user = await SEC.scrub(p.id, user);
+  const ef = vcEffort(id); let text = '', res = null, err = null;
+  try { res = await streamChat(svc, id, [{ role: 'system', content: kind === 'plan' ? VC_PLAN_SYS : VC_REVIEW_SYS }, { role: 'user', content: user }], ctrl.signal, t => { text += t; }, { maxTokens: VC_AUX_TOK[kind] + (ef ? 2048 : 0), effort: ef, idleMs: VC_IDLE_MS, noFallback: true }); }
+  catch (e) { err = e; }
+  p.messages = p.messages.filter(x => x !== note);
+  const c = vcRub(svc, id, res && res.usage, msgTok(user) + 200, est(text) + (ef ? 500 : 0)), rub = c.rub || 0;
+  if (rub) { addSpent(rub); save(); }
+  if (err && !text.trim()) return { err, rub, real: c.real };
+  return { text: vcChatSafe(text).replace(/```/g, '').trim().slice(0, 3000), rub, real: c.real };
+}
+function vcShortName(n) { return String(n || '').replace(/^(Claude|Google|OpenAI)\s+/i, ''); }
+function vcAutoLabel(mode, steps) { return 'Авто · ' + VC_AUTO[mode].name + ': ' + steps.map(s => s.role + ' — ' + vcShortName(s.m.name) + (s.rub ? ' ' + fmtRub(s.rub) + ' ₽' : '')).join(' · '); }
+var _vcGenBase = vcGenerate;
+vcGenerate = async function (p, msg, atts, gopt) {
+  gopt = gopt || {};
+  const mode = vcAutoMode(VC.model);
+  if (!mode || VC.forceModel) return _vcGenBase(p, msg, atts, gopt);
+  const r = vcRoute(mode, p, msg.content || '', gopt);
+  if (!r.coder) { toast('Для «Авто» нет подходящих моделей в списке — выберите модель вручную', 5000); return; }
+  if (gopt.contFrom && p.autoLast) { const lm = vcModels().find(x => x.id === p.autoLast); if (lm) r.coder = lm; }   // продолжает та же модель
+  p.autoLast = r.coder.id;
+  const steps = [], n0 = p.messages.length, bal0 = await balNow(60000).catch(() => null);
+  VC.autoBusy = true; try { vcUpd(); } catch (e) { }
+  try {
+    if (r.planner) {
+      const pl = await vcAutoAux(p, msg, r.planner, 'plan');
+      if (pl.err) {
+        const info = errInfo(pl.err);
+        p.messages.push({ id: uid(), role: 'error', kind: isBalanceErr(pl.err) ? 'bal' : undefined, content: (isBalanceErr(pl.err) ? 'Баланс закончился — план не составлен.' : 'План не составлен (' + r.planner.name + '): ' + (info.text || 'ошибка')) + ' Код не писался, деньги на код не потрачены.', ts: Date.now() });
+        p.autoFail = 1; await vcSave(p); if (VC.cur === p) vcRenderMsgs(); return;
+      }
+      if (pl.text) { gopt = Object.assign({}, gopt, { planText: pl.text }); msg.plan = { model: r.planner.name, text: pl.text }; }
+      steps.push({ role: 'план', m: r.planner, rub: pl.rub });
+    }
+    VC.forceModel = r.coder.id;
+    try { await _vcGenBase(p, msg, atts, Object.assign({}, gopt, { noRecon: true, bal0: null })); } finally { VC.forceModel = null; }
+    const out = p.messages.slice(n0).reverse().find(x => x.role === 'assistant' || x.role === 'error');
+    steps.push({ role: 'код', m: r.coder, rub: out && out.cost || 0 });
+    if (out && out.role === 'assistant' && r.reviewer && /\[\[VCV:/.test(out.content || '')) {
+      const rv = await vcAutoAux(p, msg, r.reviewer, 'review');
+      if (rv.text) { p.messages.push({ id: uid(), role: 'assistant', content: 'Проверка (' + r.reviewer.name + '):\n' + rv.text, ts: Date.now(), meta: 'проверка · ' + r.reviewer.name + (rv.rub ? ' ≈ ' + fmtRub(rv.rub) + ' ₽' : ''), auto: mode, review: 1 }); }
+      if (rv.rub) steps.push({ role: 'проверка', m: r.reviewer, rub: rv.rub });
+    }
+    if (out) {
+      out.auto = mode; out.route = r.why; out.steps = steps.map(s => ({ role: s.role, model: s.m.name, rub: Math.round((s.rub || 0) * 100) / 100 }));
+      out.mname = vcAutoLabel(mode, steps);
+      if (out.role === 'assistant') { const tot = steps.reduce((a, s) => a + (s.rub || 0), 0); if (tot) out.cost = tot; }
+      else if (out.kind !== 'bal') out.content += ' (' + vcAutoLabel(mode, steps) + ')';
+      if (out.role === 'error' && out.kind !== 'bal') p.autoFail = 1; else if (out.role === 'assistant') delete p.autoFail;
+      vcReconcile(p, out, { bal0 });
+    }
+    await vcSave(p); if (VC.cur === p) vcRenderMsgs();
+  } finally { VC.autoBusy = false; VC.forceModel = null; try { vcUpd(); } catch (e) { } }
+};
+vcModel = (function (f) {
+  return function () {
+    if (VC.forceModel) { const m = vcModels().find(x => x.id === VC.forceModel); if (m) return m; }
+    const a = vcAutoMode(VC.model);
+    if (a) { const c = vcAutoCast(a).coder; return { id: 'auto:' + a, name: 'Авто · ' + VC_AUTO[a].name, auto: a, p: c && c.p, base: c ? c.base : 0 }; }
+    return f();
+  };
+})(vcModel);
+vcFoot = (function (f) {
+  return function (m) {
+    let h = f(m);
+    if (m.auto && m.role === 'assistant' && !m.review && /\[\[VCV:/.test(m.content || '')) h += '<div class="vcbetter"><button type="button" class="vcsb" data-a="better">✨ Сделать лучше</button><small>' + esc(m.route || '') + '</small></div>';
+    return h;
+  };
+})(vcFoot);
+async function vcBetter(p, m) {
+  if (VC.gen || VC.autoBusy) { toast('Идёт ответ — дождитесь окончания'); return; }
+  const mode = m.auto || vcAutoMode(VC.model) || 'bal', c = vcAutoCast(mode).strong; if (!c) { toast('Нет модели посильнее'); return; }
+  const req = 'Сделай лучше: улучши текущую версию — исправь ошибки и недочёты, доведи дизайн и логику. Меняй только то, что нужно.';
+  const e = vcEstFor(p, req, c.id);
+  const ok = await dialog({ title: 'Сделать лучше', text: 'Следующий шаг напишет ' + c.name + ' (посильнее). ' + (e ? 'Ориентировочно ' + fmtRub(e.rub) + ' ₽, не больше ' + fmtRub(e.max) + ' ₽.' : ''), ok: 'Сделать', cancel: 'Отмена' });
+  if (!ok) return;
+  const msg = { id: uid(), role: 'user', show: '✨ Сделать лучше', content: req, ts: Date.now(), atts: [] };
+  p.messages = p.messages.filter(x => x.role !== 'error'); p.messages.push(msg); vcSave(p); vcRenderMsgs();
+  const keep = VC.model; if (!vcAutoMode(keep)) VC.model = 'auto:' + mode;
+  try { await vcGenerate(p, msg, [], { better: true }); } finally { VC.model = keep; }
+}
+function vcAutoChips(k) {
+  const c = vcAutoCast(k), out = [], add = (role, m) => { if (m && !out.some(x => x[0] === role)) out.push([role, m]); };
+  add('план', c.planner); add('код', c.coder); if (c.small && c.small !== c.coder) add('мелочи', c.small); add('проверка', c.reviewer); add('если не вышло', c.strong);
+  return out.map(x => '<span class="vchip"><i>' + esc(x[0]) + '</i>' + esc(vcShortName(x[1].name)) + '</span>').join('');
+}
+function vcAutoCardsHtml(cur) {
+  return '<div class="vcautos"><div class="igl">Авто — модели выбираются сами</div>' + ['eco', 'bal', 'max'].map(k => {
+    const A = VC_AUTO[k];
+    return '<div class="igmc vcauto va-' + k + (cur === 'auto:' + k ? ' sel' : '') + '" data-mid="auto:' + k + '" role="button" tabindex="0" aria-label="Режим Авто · ' + A.name + '">' +
+      '<span class="vca-ic">' + A.ico + '</span><span class="vca-t"><b>Авто · ' + A.name + '</b><span class="vca-i">' + esc(A.idea) + '</span><span class="vca-ch">' + vcAutoChips(k) + '</span></span>' +
+      '<button type="button" class="vca-q" data-autohelp="' + k + '" aria-label="Подробнее о режиме ' + A.name + '"><span>?</span><small>Подробнее</small></button></div>';
+  }).join('') + '<div class="igl">Или одна модель</div></div>';
+}
+vcOpenModels = (function (f) {
+  return function () {
+    const r = f.apply(this, arguments);
+    try {
+      const s = $('#vcModelSheet'), ml = s && s.querySelector('.igml');
+      if (ml && !s.querySelector('.vcautos')) {
+        ml.insertAdjacentHTML('beforebegin', vcAutoCardsHtml(VC.model));
+        if (vcAutoMode(VC.model)) ml.querySelectorAll('.igmc.sel').forEach(x => x.classList.remove('sel'));
+        requestAnimationFrame(() => requestAnimationFrame(() => {   // «Авто» видно первым, если выбранная модель и так помещается
+          const sel = s.querySelector('.igmc.sel:not(.vcauto)');
+          if (!sel) { s.scrollTop = 0; return; }
+          const top = sel.getBoundingClientRect().bottom - s.getBoundingClientRect().top + s.scrollTop;
+          if (top <= s.clientHeight - 8) s.scrollTop = 0;
+        }));
+      }
+    } catch (e) { }
+    return r;
+  };
+})(vcOpenModels);
+function vcAutoHelpSecs(k) {
+  const c = vcAutoCast(k), n = m => m ? m.name : '—';
+  const common = ['Защита от перерасхода', 'На каждом шаге действуют те же ограничения: потолок длины ответа, короткие рассуждения, никаких тихих повторов. Перед отправкой видна оценка всей цепочки («ориентировочно … не больше …»), под ответом — какие модели работали и сколько стоил каждый шаг. Grok в «Авто» не используется.'];
+  if (k === 'eco') return [
+    ['Идея', 'Самый дешёвый режим: всё делают быстрые модели, без отдельного плана и проверки.'],
+    ['Кто пишет код', 'Новый проект и крупные правки — ' + n(c.coder) + '. Мелкие правки (цвет, текст, отступы) — ' + n(c.small) + '.'],
+    ['Когда подключается модель посильнее', 'Если прошлый ответ не удался (оборвался, правки не применились) или вы нажали «Сделать лучше» — следующий шаг пишет ' + n(c.strong) + '.'],
+    ['Сколько стоит', 'Лендинг обычно 1–9 ₽ (в тестах: Haiku ≈ 2,7 ₽, Gemini Flash 1,4–8,8 ₽). Мелкая правка — обычно меньше рубля.'],
+    ['Кому подходит', 'Простые страницы, лендинги, калькуляторы, частые мелкие правки.'], common];
+  if (k === 'bal') return [
+    ['Идея', 'Умная модель думает коротко, а код пишет быстрая и дешёвая — качество почти как у дорогих моделей, цена — как у дешёвых.'],
+    ['Кто планирует', n(c.planner) + ' составляет короткий план (до ~120 слов, минимум рассуждений) — только для нового проекта или сложной просьбы.'],
+    ['Кто пишет код', n(c.coder) + ' пишет код по этому плану одним файлом. Мелкие правки идут сразу к ' + n(c.small) + ', без плана.'],
+    ['Когда подключается модель посильнее', 'Если прошлый шаг не удался или вы нажали «Сделать лучше» — код пишет ' + n(c.strong) + '.'],
+    ['Сколько стоит', 'Лендинг ≈ 3–12 ₽: план 1–3 ₽ + код 2–9 ₽. Мелкая правка — около рубля.'],
+    ['Кому подходит', 'Большинство проектов: игры, приложения с логикой, несколько экранов.'], common];
+  return [
+    ['Идея', 'Сильные модели планируют и проверяют, но код всё равно пишет быстрая модель — без «простыней» и счетов на сотни рублей.'],
+    ['Кто планирует', n(c.planner) + ' составляет короткий план для нового проекта или сложной просьбы (минимум рассуждений, жёсткий лимит длины).'],
+    ['Кто пишет код', n(c.coder) + ' пишет файл по плану. Мелкие правки — сразу ' + n(c.small) + '.'],
+    ['Кто проверяет', 'После первой версии ' + n(c.reviewer) + ' коротко проверяет код (до 5 пунктов) — замечания видны отдельным сообщением.'],
+    ['Когда подключается модель посильнее', 'Только если быстрая модель не справилась (файл оборван, правки не применились) или вы нажали «Сделать лучше» — тогда код пишет ' + n(c.strong) + '.'],
+    ['Сколько стоит', 'Лендинг ≈ 8–25 ₽: план 3–6 ₽ + код 2–9 ₽ + проверка 2–6 ₽. Для сравнения: Opus целиком в тесте съел 330 ₽, Sonnet — 116 ₽.'], common];
+}
+function vcAutoHelp(k) {
+  const A = VC_AUTO[k]; if (!A) return;
+  let el = document.getElementById('vcAutoHelp');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'vcAutoHelp'; document.body.appendChild(el);
+    el.addEventListener('click', e => {
+      if (e.target === el || e.target.closest('[data-ahclose]')) { el.classList.remove('show'); return; }
+      const pk = e.target.closest('[data-ahpick]'); if (pk) { el.classList.remove('show'); const c = document.querySelector('#vcModelSheet .igmc[data-mid="auto:' + pk.dataset.ahpick + '"]'); if (c) c.click(); else { VC.model = 'auto:' + pk.dataset.ahpick; vcMeta(); vcModelRemember(); vcModelChip(); vcUpd(); } }
+    });
+  }
+  el.innerHTML = '<div class="vah-s" role="dialog" aria-modal="true" aria-label="Авто · ' + A.name + '"><div class="agrab" aria-hidden="true"><i></i></div><div class="vah-h"><span class="vca-ic ' + k + '">' + A.ico + '</span><b>Авто · ' + A.name + '</b><button type="button" class="ib" data-ahclose aria-label="Закрыть">' + IG_IC.x + '</button></div>' +
+    '<div class="vah-c">' + vcAutoHelpSecs(k).map(x => '<div class="vah-b"><h4>' + esc(x[0]) + '</h4><p>' + esc(x[1]) + '</p></div>').join('') + '</div>' +
+    '<button type="button" class="vah-ok" data-ahpick="' + k + '">Выбрать «' + A.name + '»</button></div>';
+  el.classList.add('show');
+}
+document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('[data-autohelp]'); if (!q) return; e.stopPropagation(); e.preventDefault(); vcAutoHelp(q.dataset.autohelp); }, true);
 
 </script>
 </body>

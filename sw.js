@@ -3,7 +3,7 @@
    Запросы к API (МиксМедиа и любые другие сайты) и всё не-GET идут только в сеть и НИКОГДА не кэшируются.
    Обновление: новая версия ставится в фоне и ждёт; страница показывает «Обновить», и только после нажатия
    новая версия активируется (skipWaiting) и страница перезагружается. VER меняется с каждым выпуском. */
-const VER = 'chatai-0.8.6-1';
+const VER = 'chatai-0.8.7-1';
 const SHELL = ['./', './manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => Promise.all(SHELL.map(u => fetch(new Request(u, { cache: 'reload' })).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); })))));

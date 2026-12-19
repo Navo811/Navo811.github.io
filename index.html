@@ -9865,8 +9865,8 @@ function freeStubAd() {
 }
 function isFreeSel() { const m = curModel(); return !!(m && m.free) && S.service === 'mixmedia'; }
 function freeAvail() { return S.service === 'mixmedia'; }
-function freePct(rub) { return Math.round(Math.max(0, Math.min(1, (rub == null ? FREE_LEDGER.get() : rub) / FREE.fullRub)) * 100); }
-function freeEmpty() { return FREE_LEDGER.get() <= FREE.EPS; }
+function freePct(rub) { try { return Math.round(Math.max(0, Math.min(1, (rub == null ? FREE_LEDGER.get() : rub) / FREE.fullRub)) * 100); } catch (e) { return 0; } }
+function freeEmpty() { try { return FREE_LEDGER.get() <= FREE.EPS; } catch (e) { return true; } }
 function freeBar(pulse) {
   let el = $('#freeBar');
   if (!el) { el = document.createElement('div'); el.id = 'freeBar'; el.className = 'freebar'; const card = $('#compCard'); card.parentNode.insertBefore(el, card); el.addEventListener('click', freeBarClick); }
@@ -10546,9 +10546,10 @@ if (!PWA.native && 'serviceWorker' in navigator) {
 
 openService = function () { BE.accOpen(); };
 
-/* ===================== 0.8.10: видимая версия =====================
+/* ===================== 0.8.10: видимая версия + фикс старта с «Бесплатно за рекламу» =====================
    Строка «Версия» внизу «Настроек», в «Аккаунте» и под списком чатов в меню: версия страницы (APP_VER) и, в приложении для Android,
-   версия самого приложения (versionName/versionCode из системы) — чтобы сразу видеть, какая сборка стоит на телефоне. */
+   версия самого приложения (versionName/versionCode из системы) — чтобы сразу видеть, какая сборка стоит на телефоне.
+   В APK (native) принудительно снимаем любые старые service worker и кэши CacheStorage (если вдруг оставались). */
 window.__appInfo = null;
 function verText() {
   const a = window.__appInfo;
@@ -10561,6 +10562,11 @@ try {
 { const d = document.querySelector('#ovDrawer .btn-new'); if (d && !document.getElementById('drvVer')) d.insertAdjacentHTML('afterend', '<div class="verln drvver" id="drvVer">' + esc(verText()) + '</div>'); }
 renderSettings = (function (f) { return function () { const r = f.apply(this, arguments); try { const b = $('#stBody'); if (b && !b.querySelector('.verln')) b.insertAdjacentHTML('beforeend', '<p class="verln stver">' + esc(verText()) + '</p>'); } catch (e) { } return r; }; })(renderSettings);
 { const f = window.__accHtml89; if (typeof f === 'function') window.__accHtml89 = function () { return f.apply(this, arguments) + '<p class="verln accver">' + esc(verText()) + '</p>'; }; }
+try { updateCtx(); if (typeof freeBar === 'function') freeBar(); } catch (e) { }
+if (window.__CHATAI_NATIVE__) {
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister().catch(() => { }))).catch(() => { }); } catch (e) { }
+  try { if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k).catch(() => { }))).catch(() => { }); } catch (e) { }
+}
 
 </script>
 </body>

@@ -1,0 +1,1000 @@
+[... earlier output omitted: 883 lines, 752357 characters dropped from the start ...]
+        s.points.forEach((p, i) => {
+          const x = xAt(i) + off - bw / 2;
+          const y = ys[i];
+          const bh = Math.max(0, yBase - y);
+          svg += '<rect x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + bh.toFixed(2) + '" rx="3" fill="' + s.color + '" opacity="' + (series.length > 1 ? 0.85 : 0.9) + '"/>';
+        });
+      } else {
+        if (type === "area" && si === 0) {
+          svg += '<path d="' + pathArea(xs, ys, yBase) + '" fill="url(#ag' + si + ')"/>';
+        }
+        svg += '<path d="' + pathLine(xs, ys) + '" fill="none" stroke="' + s.color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+        if (s.ma) {
+          const mav = sma(s.points.map((p) => p.value), 3);
+          const mys = mav.map((v) => yAt(v, si));
+          svg += '<path d="' + pathLine(xs, mys) + '" fill="none" stroke="' + s.color + '" stroke-width="1.6" stroke-dasharray="5 4" opacity=".85"/>';
+        }
+        if (s.forecast != null && n >= 2) {
+          const x2 = xAt(n - 1) + Math.min(28, g.iw / (n - 1) * 0.7);
+          const y2 = yAt(s.forecast, si);
+          svg += '<path d="M ' + xs[n - 1].toFixed(2) + " " + ys[n - 1].toFixed(2) + " L " + x2.toFixed(2) + " " + y2.toFixed(2) + '" fill="none" stroke="' + s.color + '" stroke-width="1.6" stroke-dasharray="3 4" opacity=".7"/>';
+          svg += '<circle cx="' + x2.toFixed(2) + '" cy="' + y2.toFixed(2) + '" r="3.2" fill="' + s.color + '" opacity=".7"/>';
+        }
+        s.points.forEach((_, i) => {
+          svg += '<circle class="pt" data-i="' + i + '" cx="' + xs[i].toFixed(2) + '" cy="' + ys[i].toFixed(2) + '" r="3" fill="' + s.color + '"/>';
+        });
+      }
+    });
+    svg += '<line class="gline" x1="0" x2="0" y1="' + g.pad.t + '" y2="' + (g.pad.t + g.ih) + '" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3" visibility="hidden"/>';
+    svg += "</svg>";
+    el.innerHTML = svg + '<div class="chart-tip hidden"></div>';
+    const tip = el.querySelector(".chart-tip");
+    const gline = el.querySelector(".gline");
+    const hit = { n, xAt, fullLabels, series, g, w };
+    function showAt(i, clientX) {
+      if (i < 0 || i >= n) return;
+      const localX = xAt(i);
+      gline.setAttribute("x1", localX);
+      gline.setAttribute("x2", localX);
+      gline.setAttribute("visibility", "visible");
+      let html = '<div class="t-date">' + esc(fullLabels[i]) + "</div>";
+      series.forEach((s) => {
+        const p = s.points[i];
+        if (!p) return;
+        html += '<div class="t-val" style="color:' + s.color + '">' + esc(s.name) + ": " + formatNum(p.value, s.kind) + "</div>";
+      });
+      tip.innerHTML = html;
+      tip.classList.remove("hidden");
+      const tw = tip.offsetWidth || 120;
+      let left = localX;
+      const minL = tw / 2 + 4;
+      const maxL = w - tw / 2 - 4;
+      left = Math.max(minL, Math.min(maxL, left));
+      tip.style.left = left + "px";
+      tip.style.top = "18px";
+    }
+    function idxFromEvent(ev) {
+      const r = el.getBoundingClientRect();
+      const src = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]) || ev;
+      const x = src.clientX - r.left;
+      const scale = r.width / w;
+      const lx = x / (scale || 1);
+      let best = 0, bd = 1e9;
+      for (let i = 0; i < n; i++) {
+        const d = Math.abs(xAt(i) - lx);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    }
+    el._chartHit = { showAt, idxFromEvent, hide: () => { tip.classList.add("hidden"); gline.setAttribute("visibility", "hidden"); } };
+    return hit;
+  }
+  function bindChartPointer(el) {
+    if (el._bound) return;
+    el._bound = true;
+    const onMove = (ev) => {
+      if (!el._chartHit) return;
+      if (ev.cancelable) ev.preventDefault();
+      const i = el._chartHit.idxFromEvent(ev);
+      el._chartHit.showAt(i);
+    };
+    el.addEventListener("pointerdown", onMove);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("touchstart", onMove, { passive: false });
+    el.addEventListener("touchmove", onMove, { passive: false });
+  }
+  function sparkSVG(values, color) {
+    if (!values || !values.length) return "";
+    const w = 72, h = 36, p = 2;
+    const min = Math.min(0, ...values);
+    const max = Math.max(...values, min + 1);
+    const xs = values.map((_, i) => p + (w - 2 * p) * (values.length === 1 ? 0.5 : i / (values.length - 1)));
+    const ys = values.map((v) => p + (h - 2 * p) * (1 - (v - min) / (max - min || 1)));
+    const d = pathLine(xs, ys);
+    const area = pathArea(xs, ys, h - p);
+    return '<svg viewBox="0 0 ' + w + " " + h + '" width="72" height="36"><path d="' + area + '" fill="' + color + '" opacity=".18"/><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+
+  /* ---------------- demo ---------------- */
+  const DEMO_PERIODS = [
+    "28.09.2026 – 04.10.2026",
+    "05.10.2026 – 11.10.2026",
+    "12.10.2026 – 18.10.2026",
+    "19.10.2026 – 25.10.2026",
+    "26.10.2026 – 01.11.2026",
+    "02.11.2026 – 08.11.2026",
+    "09.11.2026 – 15.11.2026",
+    "16.11.2026 – 22.11.2026",
+    "23.11.2026 – 29.11.2026"
+  ];
+  function ptsFrom(name, values, kind) {
+    const points = values.map((value, i) => {
+      const p = parsePeriod(DEMO_PERIODS[i]);
+      return { ...p, value };
+    });
+    return { name, kind: kind || (isRatioName(name) ? "ratio" : "count"), points };
+  }
+  function loadDemo() {
+    let p = db.projects.find((x) => x.id === "demo");
+    const metrics = {
+      "Просмотры страницы": ptsFrom("Просмотры страницы", [135, 156, 265, 280, 180, 168, 225, 245, 303]),
+      "Все установки": ptsFrom("Все установки", [16, 15, 8, 12, 14, 20, 32, 64, 70]),
+      "Обновления": ptsFrom("Обновления", [0, 0, 0, 0, 0, 0, 0, 0, 27]),
+      "Конверсия в установку": ptsFrom("Конверсия в установку", [10, 5, 2, 3, 3, 10, 12, 24, 21], "ratio")
+    };
+    if (!p) {
+      p = { id: "demo", name: "Демо-проект", avatar: null, color: "#ff5c3a", createdAt: Date.now(), metrics, isDemo: true };
+      db.projects.unshift(p);
+    } else {
+      p.metrics = metrics;
+      p.isDemo = true;
+      if (!p.name) p.name = "Демо-проект";
+    }
+    saveDb();
+    toast("Демо-проект загружен: 4 метрики, 9 недель");
+    openProject(p.id, "overview");
+  }
+
+  /* ---------------- state / routing ---------------- */
+  const ui = {
+    screen: "home", // home | project | compare
+    projectId: null,
+    tab: "overview",
+    charts: { metric: null, overlay: "", type: "area", ma: false, from: 0, to: 999, dual: true },
+    compareMetric: null,
+    modal: null,
+    toast: null,
+    importNote: null,
+    crop: null
+  };
+  let toastTimer = 0;
+  function toast(msg) {
+    ui.toast = msg;
+    render();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { ui.toast = null; const t = $(".toast"); if (t) t.remove(); else render(); }, 2800);
+  }
+  function setHash() {
+    let h = "#/";
+    if (ui.screen === "compare") h = "#/compare";
+    else if (ui.screen === "project" && ui.projectId) h = "#/p/" + encodeURIComponent(ui.projectId) + "/" + ui.tab;
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
+  function parseHash() {
+    const h = (location.hash || "#/").replace(/^#/, "");
+    const parts = h.split("/").filter(Boolean);
+    if (parts[0] === "compare") { ui.screen = "compare"; return; }
+    if (parts[0] === "p" && parts[1]) {
+      ui.screen = "project";
+      ui.projectId = decodeURIComponent(parts[1]);
+      const tab = parts[2];
+      if (["overview", "charts", "analytics", "more"].includes(tab)) ui.tab = tab;
+      return;
+    }
+    ui.screen = "home";
+  }
+  function goHome() { ui.screen = "home"; ui.projectId = null; ui.modal = null; ui.toast = null; setHash(); render(); }
+  function openProject(id, tab) {
+    ui.screen = "project";
+    ui.projectId = id;
+    ui.tab = tab || "overview";
+    ui.charts.metric = null;
+    ui.charts.overlay = "";
+    ui.charts.from = 0;
+    ui.charts.to = 999;
+    ui.importNote = null;
+    setHash();
+    render();
+  }
+  function openCompare() { ui.screen = "compare"; ui.toast = null; setHash(); render(); }
+
+  /* ---------------- mutations ---------------- */
+  function createProject(name) {
+    const n = String(name || "").trim() || "Новый проект";
+    const p = { id: uid(), name: n, avatar: null, color: hashHue(n), createdAt: Date.now(), metrics: {} };
+    db.projects.unshift(p);
+    saveDb();
+    return p;
+  }
+  function renameProject(id, name) {
+    const p = getProject(id);
+    if (!p) return;
+    p.name = String(name || "").trim() || p.name;
+    saveDb();
+  }
+  function deleteProject(id) {
+    db.projects = db.projects.filter((p) => p.id !== id);
+    saveDb();
+    if (ui.projectId === id) goHome();
+    else render();
+  }
+  function setAvatar(id, dataUrl) {
+    const p = getProject(id);
+    if (!p) return;
+    p.avatar = dataUrl;
+    saveDb();
+  }
+  function mergeMetrics(project, metrics, sourceName) {
+    const report = [];
+    for (const m of metrics) {
+      const existing = project.metrics[m.name];
+      const map = new Map();
+      if (existing && existing.points) existing.points.forEach((pt) => map.set(pt.periodKey, pt));
+      let added = 0, overwritten = 0;
+      m.points.forEach((pt) => {
+        if (map.has(pt.periodKey)) overwritten++;
+        else added++;
+        map.set(pt.periodKey, pt);
+      });
+      const points = [...map.values()].sort((a, b) => a.start === b.start ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start));
+      project.metrics[m.name] = { name: m.name, kind: m.kind || (isRatioName(m.name) ? "ratio" : "count"), points };
+      const first = points[0], last = points[points.length - 1];
+      report.push({
+        name: m.name,
+        periods: m.points.length,
+        totalPeriods: points.length,
+        added, overwritten,
+        range: first && last ? first.label.split(" – ")[0] + " — " + (last.label.split(" – ")[1] || last.label) : "",
+        source: sourceName
+      });
+    }
+    saveDb();
+    return report;
+  }
+  function renameMetric(project, oldName, newName) {
+    newName = String(newName || "").trim();
+    if (!newName || newName === oldName) return;
+    if (project.metrics[newName]) { toast("Метрика с таким именем уже есть"); return; }
+    const m = project.metrics[oldName];
+    if (!m) return;
+    m.name = newName;
+    m.kind = isRatioName(newName) ? "ratio" : (m.kind || "count");
+    project.metrics[newName] = m;
+    delete project.metrics[oldName];
+    if (ui.charts.metric === oldName) ui.charts.metric = newName;
+    if (ui.charts.overlay === oldName) ui.charts.overlay = newName;
+    saveDb();
+  }
+  function deleteMetric(project, name) {
+    delete project.metrics[name];
+    if (ui.charts.metric === name) ui.charts.metric = null;
+    if (ui.charts.overlay === name) ui.charts.overlay = "";
+    saveDb();
+  }
+
+  async function handleFiles(project, fileList) {
+    const files = [...fileList];
+    if (!files.length) return;
+    const reports = [];
+    const errors = [];
+    for (const f of files) {
+      try {
+        const metrics = await parseFile(f);
+        const r = mergeMetrics(project, metrics, f.name);
+        reports.push(...r);
+      } catch (e) {
+        errors.push((f.name || "файл") + ": " + (e.message || e));
+      }
+    }
+    ui.importNote = { reports, errors };
+    if (reports.length) toast("Импортировано метрик: " + reports.length);
+    else if (errors.length) toast(errors[0]);
+    render();
+  }
+
+  function exportBackup() {
+    const payload = { app: "rustore-stats", version: 1, exportedAt: new Date().toISOString(), projects: db.projects };
+    const text = JSON.stringify(payload, null, 2);
+    shareOrDownload("rustore-stats-backup.json", text, "application/json");
+  }
+  function importBackupFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || !Array.isArray(data.projects)) throw new Error("Неверный формат копии");
+        ui.modal = { type: "confirm", title: "Импорт копии", text: "Заменить все текущие проекты данными из файла (" + data.projects.length + " шт.)?", ok: "Заменить", danger: true, fn: () => {
+          db.projects = data.projects;
+          db.version = data.version || 1;
+          saveDb();
+          ui.modal = null;
+          toast("Копия восстановлена");
+          goHome();
+        }};
+        render();
+      } catch (e) { toast("Не удалось прочитать копию: " + (e.message || e)); }
+    };
+    reader.readAsText(file);
+  }
+  function exportProjectCSV(project) {
+    const names = Object.keys(project.metrics);
+    if (!names.length) { toast("Нет данных для экспорта"); return; }
+    const keyMap = new Map();
+    names.forEach((n) => {
+      project.metrics[n].points.forEach((p) => {
+        if (!keyMap.has(p.periodKey)) keyMap.set(p.periodKey, p);
+      });
+    });
+    const periods = [...keyMap.values()].sort((a, b) => a.start.localeCompare(b.start));
+    const header = ["Период", ...names];
+    const lines = [header.join(",")];
+    periods.forEach((per) => {
+      const row = ['"' + per.label + '"'];
+      names.forEach((n) => {
+        const pt = project.metrics[n].points.find((x) => x.periodKey === per.periodKey);
+        row.push(pt ? String(pt.value).replace(".", ",") : "");
+      });
+      lines.push(row.join(","));
+    });
+    shareOrDownload(safeFile(project.name) + "-rustore.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  }
+  function safeFile(s) {
+    return String(s || "project").replace(/[^\wа-яёА-ЯЁ\-]+/gi, "_").slice(0, 40);
+  }
+
+  /* ---------------- avatar crop ---------------- */
+  const cropState = { img: null, scale: 1, min: 1, x: 0, y: 0, dragging: false, lx: 0, ly: 0, size: 280 };
+  function openCrop(file, projectId) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      cropState.img = img;
+      cropState.size = 280;
+      const min = Math.max(cropState.size / img.width, cropState.size / img.height);
+      cropState.min = min;
+      cropState.scale = min;
+      cropState.x = (cropState.size - img.width * min) / 2;
+      cropState.y = (cropState.size - img.height * min) / 2;
+      ui.modal = { type: "crop", projectId };
+      ui.toast = null;
+      render();
+      requestAnimationFrame(drawCrop);
+    };
+    img.onerror = () => { toast("Не удалось открыть изображение"); URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+  function drawCrop() {
+    const canvas = document.getElementById("cropCanvas");
+    if (!canvas || !cropState.img) return;
+    const size = cropState.size;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(cropState.img, cropState.x, cropState.y, cropState.img.width * cropState.scale, cropState.img.height * cropState.scale);
+  }
+  function clampCrop() {
+    const s = cropState;
+    const w = s.img.width * s.scale, h = s.img.height * s.scale;
+    if (w <= s.size) s.x = (s.size - w) / 2;
+    else s.x = Math.min(0, Math.max(s.size - w, s.x));
+    if (h <= s.size) s.y = (s.size - h) / 2;
+    else s.y = Math.min(0, Math.max(s.size - h, s.y));
+  }
+  function bindCrop() {
+    const stage = document.getElementById("cropStage");
+    if (!stage || stage._bound) return;
+    stage._bound = true;
+    const onDown = (ev) => {
+      const src = ev.touches ? ev.touches[0] : ev;
+      cropState.dragging = true;
+      cropState.lx = src.clientX;
+      cropState.ly = src.clientY;
+    };
+    const onMove = (ev) => {
+      if (!cropState.dragging) return;
+      if (ev.cancelable) ev.preventDefault();
+      const src = ev.touches ? ev.touches[0] : ev;
+      cropState.x += src.clientX - cropState.lx;
+      cropState.y += src.clientY - cropState.ly;
+      cropState.lx = src.clientX;
+      cropState.ly = src.clientY;
+      clampCrop();
+      drawCrop();
+    };
+    const onUp = () => { cropState.dragging = false; };
+    stage.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    stage.addEventListener("touchstart", onDown, { passive: true });
+    stage.addEventListener("touchmove", onMove, { passive: false });
+    stage.addEventListener("touchend", onUp);
+    const zoom = document.getElementById("cropZoom");
+    if (zoom) zoom.addEventListener("input", () => {
+      const old = cropState.scale;
+      const z = Number(zoom.value);
+      const cx = cropState.size / 2, cy = cropState.size / 2;
+      const imgX = (cx - cropState.x) / old;
+      const imgY = (cy - cropState.y) / old;
+      cropState.scale = z;
+      cropState.x = cx - imgX * z;
+      cropState.y = cy - imgY * z;
+      clampCrop();
+      drawCrop();
+    });
+  }
+  function commitCrop(projectId) {
+    if (!cropState.img) return;
+    const out = document.createElement("canvas");
+    out.width = 160;
+    out.height = 160;
+    const ctx = out.getContext("2d");
+    const k = 160 / cropState.size;
+    ctx.fillStyle = "#111";
+    ctx.fillRect(0, 0, 160, 160);
+    ctx.drawImage(cropState.img, cropState.x * k, cropState.y * k, cropState.img.width * cropState.scale * k, cropState.img.height * cropState.scale * k);
+    const url = out.toDataURL("image/jpeg", 0.84);
+    setAvatar(projectId, url);
+    ui.modal = null;
+    toast("Аватар сохранён");
+    render();
+  }
+
+  /* ---------------- render helpers ---------------- */
+  function avatarHTML(p, sizeCls) {
+    const cls = "avatar" + (sizeCls ? " " + sizeCls : "");
+    if (p.avatar) return '<div class="' + cls + '" style="background:#222"><img alt="" src="' + p.avatar + '"></div>';
+    const bg = p.color || hashHue(p.name || "");
+    return '<div class="' + cls + '" style="background:' + bg + '">' + esc(initials(p.name)) + "</div>";
+  }
+  function lastOf(metric) {
+    const pts = metricPoints(metric);
+    return pts.length ? pts[pts.length - 1] : null;
+  }
+  function prevOf(metric) {
+    const pts = metricPoints(metric);
+    return pts.length > 1 ? pts[pts.length - 2] : null;
+  }
+  function projectSummary(p) {
+    const inst = installsMetric(p);
+    const views = viewsMetric(p);
+    const convR = rustoreConvMetric(p);
+    const convC = computedConversion(p);
+    const lastI = inst && lastOf(inst);
+    const prevI = inst && prevOf(inst);
+    const lastV = views && lastOf(views);
+    const lastC = (convR && lastOf(convR)) || (convC && lastOf(convC));
+    const sparkM = inst || views || Object.values(p.metrics || [])[0];
+    const sparkVals = sparkM ? metricPoints(sparkM).map((x) => x.value) : [];
+    const sparkColor = sparkM ? metricColor(sparkM.name, 0) : PALETTE[0];
+    return { inst, views, lastI, prevI, lastV, lastC, sparkVals, sparkColor, sparkM, convR, convC };
+  }
+
+  function logoSVG() {
+    return '<div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17V9m4.5 8V7m4.5 10v-5m4.5 5V5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>';
+  }
+
+  /* ---------------- screens ---------------- */
+  function renderHome() {
+    const cards = db.projects.map((p) => {
+      const s = projectSummary(p);
+      const kpis = [];
+      if (s.lastI) kpis.push("Уст. <b>" + formatNum(s.lastI.value) + "</b>");
+      if (s.lastV) kpis.push("Просм. <b>" + formatNum(s.lastV.value) + "</b>");
+      if (s.lastC) kpis.push("Конв. <b>" + formatNum(s.lastC.value, "ratio") + "</b>");
+      if (!kpis.length) kpis.push("Нет данных");
+      return '<button class="pcard" data-act="open" data-id="' + esc(p.id) + '">' +
+        avatarHTML(p) +
+        '<div class="meta"><div class="name">' + esc(p.name) + '</div><div class="kpis">' + kpis.map(function(k){return '<span>'+k+'</span>';}).join("") + "</div></div>" +
+        '<div class="spark">' + sparkSVG(s.sparkVals, s.sparkColor) + "</div></button>";
+    }).join("");
+    const empty = !db.projects.length ? `
+      <div class="empty">
+        <div class="ill">${logoSVG()}</div>
+        <h2>Пока нет проектов</h2>
+        <p>Создайте проект, загрузите Excel или CSV из консоли RuStore — появятся графики и аналитика.</p>
+      </div>` : "";
+    return `
+      <div class="page no-nav">
+        <div class="top">
+          <div class="brand">${logoSVG()}
+            <div><h1>RuStore Статистика</h1><div class="sub">Офлайн · проекты и графики</div></div>
+          </div>
+        </div>
+        <div class="home-actions">
+          <button class="btn btn-primary" data-act="new-project">${ICONS.plus} Создать</button>
+          <button class="btn btn-ghost" data-act="demo">Загрузить демо</button>
+          <button class="btn btn-ghost" data-act="compare" ${db.projects.length < 2 ? "disabled style=opacity:.45" : ""}>${ICONS.cmp} Сравнить</button>
+          <button class="btn btn-ghost" data-act="backup-menu">Копия данных</button>
+        </div>
+        ${empty}
+        <div class="plist">${cards}</div>
+      </div>`;
+  }
+
+  function metricNames(p) { return Object.keys(p.metrics || {}); }
+
+  function sliceRange(pts, from, to) {
+    if (!pts.length) return pts;
+    const a = Math.max(0, Math.min(from, pts.length - 1));
+    const b = Math.max(a, Math.min(to, pts.length - 1));
+    return pts.slice(a, b + 1);
+  }
+
+  function renderOverview(p) {
+    const names = metricNames(p);
+    const s = projectSummary(p);
+    const kpis = [];
+    if (s.lastI) {
+      const d = formatDelta(s.lastI.value, s.prevI ? s.prevI.value : null);
+      kpis.push('<div class="card kpi"><div class="lbl">Установки · последний период</div><div class="val">' + formatNum(s.lastI.value) + '</div><div class="delta ' + d.cls + '">' + esc(d.text) + "</div></div>");
+    }
+    if (s.lastV) {
+      const prev = prevOf(s.views);
+      const d = formatDelta(s.lastV.value, prev ? prev.value : null);
+      kpis.push('<div class="card kpi"><div class="lbl">Просмотры · последний период</div><div class="val">' + formatNum(s.lastV.value) + '</div><div class="delta ' + d.cls + '">' + esc(d.text) + "</div></div>");
+    }
+    if (s.lastC) {
+      kpis.push('<div class="card kpi"><div class="lbl">Конверсия</div><div class="val">' + formatNum(s.lastC.value, "ratio") + '</div><div class="delta flat">последний период</div></div>');
+    }
+    if (s.inst) {
+      const a = analyze(s.inst);
+      kpis.push('<div class="card kpi"><div class="lbl">Установки · ' + (a.kind === "ratio" ? "среднее" : "всего") + '</div><div class="val">' + formatNum(a.kind === "ratio" ? a.avg : a.total) + '</div><div class="delta flat">' + a.n + " пер.</div></div>");
+    }
+    let banner = "";
+    if (ui.importNote) {
+      const lines = (ui.importNote.reports || []).map((r) => "«" + r.name + "»: " + r.periods + " пер." + (r.range ? ", " + r.range : "") + (r.overwritten ? " (обновлено " + r.overwritten + ")" : ""));
+      const errs = (ui.importNote.errors || []).map((e) => "Ошибка: " + e);
+      banner = '<div class="import-banner"><b>Импорт</b>' + [...lines, ...errs].map(esc).join("<br>") + "</div>";
+    }
+    const upload = '<button class="btn btn-primary btn-block" data-act="upload">' + ICONS.upload + " Загрузить Excel / CSV</button>";
+    let mini = "";
+    if (s.sparkM) {
+      mini = '<div class="section-title">Динамика · ' + esc(s.sparkM.name) + '</div><div class="card"><div class="chart-wrap" id="ovChart" data-chart="overview"></div></div>';
+    } else {
+      mini = '<div class="empty" style="padding:28px 8px"><h2>Нет статистики</h2><p>Загрузите выгрузку из консоли RuStore: просмотры, установки и другие метрики — по одной в файле или несколько столбцов.</p></div>';
+    }
+    return banner + '<div class="mb12">' + upload + "</div>" +
+      (kpis.length ? '<div class="grid-2">' + kpis.join("") + "</div>" : "") + mini +
+      (names.length ? '<div class="section-title">Метрики</div><div class="card">' + names.map((n, i) => {
+        const m = p.metrics[n];
+        const a = analyze(m);
+        const last = a.last ? formatNum(a.last.value, a.kind) : "—";
+        return '<div class="mrow"><span class="dot" style="background:' + metricColor(n, i) + '"></span><div class="info"><div class="n">' + esc(n) + '</div><div class="s">' + periodWord(a.n) + " · посл. " + last + (a.kind === "ratio" ? " · среднее " + formatNum(a.avg, "ratio") : " · сумма " + formatNum(a.total)) + "</div></div></div>";
+      }).join("") + "</div>" : "");
+  }
+
+  function renderCharts(p) {
+    const names = metricNames(p);
+    if (!names.length) return '<div class="empty"><h2>Сначала загрузите данные</h2><p>Графики появятся после импорта CSV или Excel.</p><button class="btn btn-primary" data-act="upload">Загрузить файл</button></div>';
+    if (!ui.charts.metric || !p.metrics[ui.charts.metric]) ui.charts.metric = names[0];
+    const chips = names.map((n) => '<button class="chip' + (ui.charts.metric === n ? " on" : "") + '" data-act="set-metric" data-name="' + esc(n) + '">' + esc(n) + "</button>").join("");
+    const overlayOpts = ['<option value="">Нет наложения</option>'].concat(
+      names.filter((n) => n !== ui.charts.metric).map((n) => '<option value="' + esc(n) + '"' + (ui.charts.overlay === n ? " selected" : "") + ">" + esc(n) + "</option>")
+    ).join("");
+    const pts = metricPoints(p.metrics[ui.charts.metric]);
+    const maxI = Math.max(0, pts.length - 1);
+    if (ui.charts.to > maxI) ui.charts.to = maxI;
+    if (ui.charts.from > ui.charts.to) ui.charts.from = 0;
+    const optsFrom = pts.map((pt, i) => '<option value="' + i + '"' + (ui.charts.from === i ? " selected" : "") + ">" + esc(shortRangeLabel(pt) || pt.label) + "</option>").join("");
+    const optsTo = pts.map((pt, i) => '<option value="' + i + '"' + (ui.charts.to === i ? " selected" : "") + ">" + esc(shortRangeLabel(pt) || pt.label) + "</option>").join("");
+    return `
+      <div class="chips">${chips}</div>
+      <div class="seg mb12">
+        <button class="${ui.charts.type === "area" ? "on" : ""}" data-act="chart-type" data-type="area">Линии</button>
+        <button class="${ui.charts.type === "bar" ? "on" : ""}" data-act="chart-type" data-type="bar">Столбцы</button>
+      </div>
+      <div class="card">
+        <div class="chart-wrap" id="mainChart" data-chart="main"></div>
+        <div class="legend" id="chartLegend"></div>
+      </div>
+      <div class="filters">
+        <div><label>С периода</label><select id="fltFrom">${optsFrom}</select></div>
+        <div><label>По период</label><select id="fltTo">${optsTo}</select></div>
+      </div>
+      <div class="card">
+        <label class="field"><span style="display:block;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:6px">Наложить метрику</span>
+          <select id="overlaySel">${overlayOpts}</select>
+        </label>
+        <div class="toggle${ui.charts.ma ? " on" : ""}" data-act="toggle-ma"><div>Скользящее среднее (3 пер.)</div><div class="sw"></div></div>
+        <div class="toggle${ui.charts.dual ? " on" : ""}" data-act="toggle-dual"><div>Две оси при наложении</div><div class="sw"></div></div>
+      </div>`;
+  }
+
+  function renderAnalytics(p) {
+    const names = metricNames(p);
+    if (!names.length) return '<div class="empty"><h2>Нет данных для аналитики</h2><p>Загрузите выгрузки метрик из RuStore.</p></div>';
+    if (!ui.charts.metric || !p.metrics[ui.charts.metric]) ui.charts.metric = names[0];
+    const chips = names.map((n) => '<button class="chip' + (ui.charts.metric === n ? " on" : "") + '" data-act="set-metric" data-name="' + esc(n) + '">' + esc(n) + "</button>").join("");
+    const m = p.metrics[ui.charts.metric];
+    const a = analyze(m);
+    const kind = a.kind;
+    const mainVal = kind === "ratio" ? formatNum(a.avg, "ratio") : formatNum(a.total);
+    const mainLbl = kind === "ratio" ? "Среднее (не сумма)" : "Всего за период";
+    const d = a.last && a.prev ? formatDelta(a.last.value, a.prev.value, kind) : null;
+    const cards = `
+      <div class="grid-2">
+        <div class="card kpi"><div class="lbl">${esc(mainLbl)}</div><div class="val">${mainVal}</div><div class="delta flat">${periodWord(a.n)}</div></div>
+        <div class="card kpi"><div class="lbl">Среднее</div><div class="val">${formatNum(a.avg, kind)}</div></div>
+        <div class="card kpi"><div class="lbl">Последний период</div><div class="val">${a.last ? formatNum(a.last.value, kind) : "—"}</div>${d ? '<div class="delta ' + d.cls + '">' + esc(d.text) + "</div>" : ""}</div>
+        <div class="card kpi"><div class="lbl">Прогноз</div><div class="val">${formatNum(a.forecast, kind)}</div><div class="delta flat">лин. регрессия</div></div>
+      </div>
+      <div class="grid-2 mt12">
+        <div class="card kpi"><div class="lbl">Лучший</div><div class="val" style="font-size:20px">${a.best ? formatNum(a.best.value, kind) : "—"}</div><div class="delta flat">${a.best ? esc(a.best.label) : ""}</div></div>
+        <div class="card kpi"><div class="lbl">Худший</div><div class="val" style="font-size:20px">${a.worst ? formatNum(a.worst.value, kind) : "—"}</div><div class="delta flat">${a.worst ? esc(a.worst.label) : ""}</div></div>
+      </div>`;
+    const ins = insightsFor(p, m, a).map((x) => '<div class="insight ' + x.kind + '">' + esc(x.text) + "</div>").join("");
+    let streak = "";
+    if (a.streak >= 2) {
+      streak = '<div class="insight ' + (a.streakDir > 0 ? "good" : "bad") + '">' + (a.streakDir > 0 ? "Серия роста: " : "Серия снижения: ") + a.streak + " " + plural(a.streak, "период", "периода", "периодов") + " подряд.</div>";
+    }
+    let anoms = "";
+    if (a.anomalies.length) {
+      anoms = '<div class="section-title">Аномалии</div><div class="card">' + a.anomalies.map((x) =>
+        '<div class="anom"><b>' + esc(x.point.label) + "</b> · " + formatNum(x.point.value, kind) + "<br><span class='muted'>" + esc(x.reasons.join(", ")) + "</span></div>"
+      ).join("") + "</div>";
+    }
+    let convBlock = "";
+    const calc = computedConversion(p);
+    const store = rustoreConvMetric(p);
+    if (calc || store) {
+      const cA = calc ? analyze(calc) : null;
+      const sA = store ? analyze(store) : null;
+      let cmp = "";
+      if (cA && sA) {
+        cmp = '<p class="small muted mt8">Средняя конверсия RuStore — ' + formatNum(sA.avg, "ratio") +
+          ", расчётная (установки / просмотры) — " + formatNum(cA.avg, "ratio") +
+          ". Разница может быть из‑за методики консоли.</p>";
+      } else if (cA) {
+        cmp = '<p class="small muted mt8">Расчётная конверсия = установки / просмотры страницы за тот же период. Среднее: ' + formatNum(cA.avg, "ratio") + ".</p>";
+      }
+      convBlock = '<div class="section-title">Конверсия в установку</div><div class="card"><div class="chart-wrap" id="convChart" data-chart="conv"></div>' + cmp + "</div>";
+    }
+    return '<div class="chips">' + chips + "</div>" + cards + '<div class="section-title">Выводы</div>' + ins + streak + anoms + convBlock;
+  }
+
+  function renderMore(p) {
+    const names = metricNames(p);
+    const rows = names.map((n, i) => {
+      const m = p.metrics[n];
+      const a = analyze(m);
+      return '<div class="mrow"><span class="dot" style="background:' + metricColor(n, i) + '"></span><div class="info"><div class="n">' + esc(n) + '</div><div class="s">' + a.n + " пер.</div></div>" +
+        '<div class="acts"><button data-act="ren-metric" data-name="' + esc(n) + '" aria-label="Переименовать">' + ICONS.edit + '</button>' +
+        '<button class="danger" data-act="del-metric" data-name="' + esc(n) + '" aria-label="Удалить">' + ICONS.trash + "</button></div></div>";
+    }).join("") || '<div class="muted small">Метрик пока нет</div>';
+    return `
+      <button class="btn btn-ghost btn-block mb12" data-act="upload">${ICONS.upload} Загрузить ещё файлы</button>
+      <div class="section-title">Метрики</div>
+      <div class="card">${rows}</div>
+      <div class="section-title">Проект</div>
+      <div class="card">
+        <button class="btn btn-ghost btn-block" data-act="rename-project">${ICONS.edit} Переименовать</button>
+        <button class="btn btn-ghost btn-block mt8" data-act="pick-avatar">${ICONS.cam} Сменить аватар</button>
+        <button class="btn btn-ghost btn-block mt8" data-act="export-csv">${ICONS.share} Экспорт CSV</button>
+      </div>
+      <div class="section-title">Опасная зона</div>
+      <button class="btn btn-danger btn-block" data-act="delete-project">${ICONS.trash} Удалить проект</button>
+    `;
+  }
+
+  function renderProject() {
+    const p = getProject(ui.projectId);
+    if (!p) return '<div class="page"><div class="top"><button class="back-btn" data-act="home">' + ICONS.back + "</button><h1>Проект не найден</h1></div></div>";
+    let body = "";
+    if (ui.tab === "overview") body = renderOverview(p);
+    else if (ui.tab === "charts") body = renderCharts(p);
+    else if (ui.tab === "analytics") body = renderAnalytics(p);
+    else body = renderMore(p);
+    const nav = [
+      ["overview", ICONS.home, "Обзор"],
+      ["charts", ICONS.chart, "Графики"],
+      ["analytics", ICONS.anal, "Аналитика"],
+      ["more", ICONS.more, "Ещё"]
+    ].map(([id, ic, lb]) => '<button class="' + (ui.tab === id ? "on" : "") + '" data-act="tab" data-tab="' + id + '">' + ic + "<span>" + lb + "</span></button>").join("");
+    return `
+      <div class="page">
+        <div class="top">
+          <button class="back-btn" data-act="home" aria-label="Назад">${ICONS.back}</button>
+          <div class="phead" style="margin:0;flex:1;min-width:0">
+            <div data-act="pick-avatar">${avatarHTML(p)}<span class="cam" style="display:none"></span></div>
+            <div style="min-width:0"><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</h1>
+              <div class="hint">${metricNames(p).length ? metricNames(p).length + " " + plural(metricNames(p).length, "метрика", "метрики", "метрик") : "нет данных"}</div></div>
+          </div>
+        </div>
+        ${body}
+      </div>
+      <nav class="bnav">${nav}</nav>`;
+  }
+
+  function renderCompare() {
+    const allNames = new Set();
+    db.projects.forEach((p) => metricNames(p).forEach((n) => allNames.add(n)));
+    const names = [...allNames];
+    if (!ui.compareMetric || !names.includes(ui.compareMetric)) ui.compareMetric = names[0] || null;
+    const chips = names.map((n) => '<button class="chip' + (ui.compareMetric === n ? " on" : "") + '" data-act="cmp-metric" data-name="' + esc(n) + '">' + esc(n) + "</button>").join("");
+    const used = db.projects.filter((p) => p.metrics[ui.compareMetric]);
+    const legend = used.map((p, i) => '<div class="compare-item"><span class="swatch" style="background:' + (p.color || PALETTE[i]) + '"></span>' + esc(p.name) + "</div>").join("");
+    return `
+      <div class="page no-nav">
+        <div class="top">
+          <button class="back-btn" data-act="home">${ICONS.back}</button>
+          <h1>Сравнение</h1>
+        </div>
+        ${names.length ? '<div class="chips">' + chips + '</div><div class="card"><div class="chart-wrap" id="cmpChart" data-chart="compare"></div>' + legend + "</div>" : '<div class="empty"><h2>Нечего сравнивать</h2><p>Загрузите одинаковые метрики в разные проекты.</p></div>'}
+        ${used.length < 2 && names.length ? '<p class="small muted mt12">Этой метрики нет как минимум в двух проектах.</p>' : ""}
+      </div>`;
+  }
+
+  /* ---------------- modals / toast ---------------- */
+  function renderModal() {
+    const m = ui.modal;
+    if (!m) return "";
+    if (m.type === "prompt") {
+      return '<div class="overlay" data-act="close-modal"><div class="sheet" data-stop="1"><div class="grab"></div><h2>' + esc(m.title) + "</h2>" +
+        (m.hint ? '<div class="hint">' + esc(m.hint) + "</div>" : "") +
+        '<div class="field"><label>' + esc(m.label || "Название") + '</label><input id="modalInput" value="' + esc(m.value || "") + '" maxlength="80"></div>' +
+        '<button class="btn btn-primary btn-block" data-act="prompt-ok">Сохранить</button>' +
+        '<button class="btn btn-ghost btn-block" data-act="close-modal">Отмена</button></div></div>';
+    }
+    if (m.type === "confirm") {
+      return '<div class="overlay" data-act="close-modal"><div class="sheet" data-stop="1"><div class="grab"></div><h2>' + esc(m.title) + "</h2>" +
+        '<div class="hint">' + esc(m.text || "") + "</div>" +
+        '<button class="btn ' + (m.danger ? "btn-danger" : "btn-primary") + ' btn-block" data-act="confirm-ok">' + esc(m.ok || "ОК") + "</button>" +
+        '<button class="btn btn-ghost btn-block" data-act="close-modal">Отмена</button></div></div>';
+    }
+    if (m.type === "backup") {
+      return '<div class="overlay" data-act="close-modal"><div class="sheet" data-stop="1"><div class="grab"></div><h2>Копия данных</h2>' +
+        '<div class="hint">Экспорт сохраняет все проекты и аватарки в JSON. Импорт заменит текущие данные.</div>' +
+        '<button class="btn btn-primary btn-block" data-act="export-backup">Скачать / поделиться копией</button>' +
+        '<button class="btn btn-ghost btn-block" data-act="import-backup">Импортировать JSON</button>' +
+        '<button class="btn btn-ghost btn-block" data-act="close-modal">Закрыть</button></div></div>';
+    }
+    if (m.type === "crop") {
+      const max = Math.max(cropState.min * 3, cropState.min + 0.01);
+      return '<div class="overlay"><div class="sheet" data-stop="1"><div class="grab"></div><h2>Аватар</h2>' +
+        '<div class="hint">Перетащите снимок и подберите масштаб</div>' +
+        '<div class="crop-stage" id="cropStage"><canvas id="cropCanvas"></canvas></div>' +
+        '<input id="cropZoom" type="range" min="' + cropState.min + '" max="' + max + '" step="0.01" value="' + cropState.scale + '">' +
+        '<button class="btn btn-primary btn-block" data-act="crop-ok">Сохранить</button>' +
+        '<button class="btn btn-ghost btn-block" data-act="close-modal">Отмена</button></div></div>';
+    }
+    return "";
+  }
+
+  function mountCharts() {
+    const p = ui.screen === "project" ? getProject(ui.projectId) : null;
+    const ov = document.getElementById("ovChart");
+    if (ov && p) {
+      const s = projectSummary(p);
+      const m = s.sparkM;
+      if (m) {
+        const pts = metricPoints(m);
+        const a = analyze(m);
+        renderChartSVG(ov, [{ name: m.name, color: metricColor(m.name, 0), points: pts, kind: m.kind, forecast: a.forecast }], { type: "area" });
+        bindChartPointer(ov);
+      }
+    }
+    const main = document.getElementById("mainChart");
+    if (main && p && ui.charts.metric && p.metrics[ui.charts.metric]) {
+      const m = p.metrics[ui.charts.metric];
+      const all = metricPoints(m);
+      const pts = sliceRange(all, ui.charts.from, ui.charts.to);
+      const series = [{ name: m.name, color: metricColor(m.name, 0), points: pts, kind: m.kind, ma: ui.charts.ma, forecast: analyze({ ...m, points: pts }).forecast }];
+      if (ui.charts.overlay && p.metrics[ui.charts.overlay]) {
+        const o = p.metrics[ui.charts.overlay];
+        const map = new Map(metricPoints(o).map((x) => [x.periodKey, x]));
+        const opts = pts.map((pt) => map.get(pt.periodKey) || { ...pt, value: 0 });
+        // only include if we have real values for those keys? show 0 if missing might be misleading.
+        // Better: use aligned periods, skip missing as null - chart doesn't support null well.
+        // Use only matching keys that exist, but x-axis should stay the same. Use 0? No.
+        // I'll keep the point only if present; if length mismatches, interpolate no - use same labels and value 0 hidden?
+        // Align by periodKey, if missing omit from overlay by using the same length with last? Use value null and skip in path.
+        // Simpler: filter overlay to matching period keys, and if all match use them; if some missing, still plot with gaps by splitting... too heavy.
+        // I'll map missing to null and break the line... for simplicity plot 0 only if the metric exists for that period, else skip point positions - actually different x.
+        // Best: overlay points aligned, if missing don't draw a vertex - path would jump. Use same xs, skip segments.
+        // For MVP: require same period keys, use 0 for missing (not ideal) OR only plot intersection.
+        const aligned = pts.map((pt) => {
+          const hit = map.get(pt.periodKey);
+          return hit ? { ...pt, value: hit.value } : { ...pt, value: null };
+        });
+        // Filter chart renderer doesn't handle null. Fill with neighboring? I'll update render to skip nulls by not including them... 
+        // Quick fix: if any null, still use intersection only for both series (common periods).
+        const common = pts.filter((pt) => map.has(pt.periodKey));
+        if (common.length) {
+          series[0].points = common;
+          series.push({ name: o.name, color: metricColor(o.name, 1), points: common.map((pt) => map.get(pt.periodKey)), kind: o.kind, ma: ui.charts.ma });
+        }
+      }
+      renderChartSVG(main, series, { type: ui.charts.type, dual: ui.charts.dual && series.length > 1 });
+      bindChartPointer(main);
+      const leg = document.getElementById("chartLegend");
+      if (leg) leg.innerHTML = series.map((s) => "<i style='background:" + s.color + "'></i>" + esc(s.name)).join("");
+    }
+    const conv = document.getElementById("convChart");
+    if (conv && p) {
+      const calc = computedConversion(p);
+      const store = rustoreConvMetric(p);
+      const series = [];
+      if (store) series.push({ name: store.name, color: metricColor(store.name, 3), points: metricPoints(store), kind: "ratio" });
+      if (calc) series.push({ name: calc.name, color: metricColor(calc.name, 5), points: metricPoints(calc), kind: "ratio" });
+      if (series.length) {
+        renderChartSVG(conv, series, { type: "area", dual: false });
+        bindChartPointer(conv);
+      }
+    }
+    const cmp = document.getElementById("cmpChart");
+    if (cmp && ui.compareMetric) {
+      const series = [];
+      db.projects.forEach((pr, i) => {
+        const m = pr.metrics[ui.compareMetric];
+        if (!m) return;
+        series.push({ name: pr.name, color: pr.color || PALETTE[i % PALETTE.length], points: metricPoints(m), kind: m.kind, dash: series.length > 0 });
+      });
+      if (series.length) {
+        // align to union of period keys
+        const keys = [];
+        const seen = new Set();
+        series.forEach((s) => s.points.forEach((pt) => {
+          if (!seen.has(pt.periodKey)) { seen.add(pt.periodKey); keys.push(pt); }
+        }));
+        keys.sort((a, b) => a.start.localeCompare(b.start));
+        const aligned = series.map((s) => {
+          const map = new Map(s.points.map((x) => [x.periodKey, x]));
+          return { ...s, points: keys.map((k) => map.get(k.periodKey) || { ...k, value: 0 }) };
+        });
+        renderChartSVG(cmp, aligned, { type: "area", dual: false });
+        bindChartPointer(cmp);
+      } else {
+        cmp.innerHTML = '<div style="height:100%;display:grid;place-items:center;color:var(--faint);font-size:13px">Нет проектов с этой метрикой</div>';
+      }
+    }
+  }
+
+  function render() {
+    const root = document.getElementById("app");
+    let html = "";
+    if (ui.screen === "home") html = renderHome();
+    else if (ui.screen === "compare") html = renderCompare();
+    else html = renderProject();
+    html += renderModal();
+    if (ui.toast) html += '<div class="toast">' + esc(ui.toast) + "</div>";
+    root.innerHTML = html;
+    afterRender();
+  }
+
+  function afterRender() {
+    const input = document.getElementById("modalInput");
+    if (input) { input.focus(); input.select(); input.addEventListener("keydown", (e) => { if (e.key === "Enter") confirmPrompt(); }); }
+    const from = document.getElementById("fltFrom");
+    const to = document.getElementById("fltTo");
+    if (from) from.addEventListener("change", () => { ui.charts.from = +from.value; render(); });
+    if (to) to.addEventListener("change", () => { ui.charts.to = +to.value; render(); });
+    const ovl = document.getElementById("overlaySel");
+    if (ovl) ovl.addEventListener("change", () => { ui.charts.overlay = ovl.value; render(); });
+    if (ui.modal && ui.modal.type === "crop") {
+      bindCrop();
+      drawCrop();
+    }
+    requestAnimationFrame(mountCharts);
+  }
+
+  function confirmPrompt() {
+    const m = ui.modal;
+    if (!m || m.type !== "prompt") return;
+    const val = (document.getElementById("modalInput") || {}).value;
+    const fn = m.fn;
+    ui.modal = null;
+    if (fn) fn(val);
+    render();
+  }
+
+  /* ---------------- events ---------------- */
+  function onAction(act, el, ev) {
+    const p = ui.projectId ? getProject(ui.projectId) : null;
+    if (act === "home") return goHome();
+    if (act === "open") return openProject(el.dataset.id);
+    if (act === "tab") { ui.tab = el.dataset.tab; ui.toast = null; setHash(); render(); return; }
+    if (act === "new-project") {
+      ui.modal = { type: "prompt", title: "Новый проект", label: "Название", value: "", hint: "Например, имя приложения в RuStore", fn: (name) => {
+        const np = createProject(name);
+        openProject(np.id);
+      }};
+      render();
+      return;
+    }
+    if (act === "demo") return loadDemo();
+    if (act === "compare") { if (db.projects.length >= 1) openCompare(); return; }
+    if (act === "backup-menu") { ui.modal = { type: "backup" }; render(); return; }
+    if (act === "export-backup") { ui.modal = null; exportBackup(); render(); return; }
+    if (act === "import-backup") { ui.modal = null; render(); $("#fileBackup").click(); return; }
+    if (act === "close-modal") { ui.modal = null; render(); return; }
+    if (act === "prompt-ok") return confirmPrompt();
+    if (act === "confirm-ok") {
+      const fn = ui.modal && ui.modal.fn;
+      ui.modal = null;
+      if (fn) fn();
+      else render();
+      return;
+    }
+    if (act === "upload") { if (p) $("#fileData").click(); return; }
+    if (act === "set-metric") { ui.charts.metric = el.dataset.name; if (ui.charts.overlay === ui.charts.metric) ui.charts.overlay = ""; render(); return; }
+    if (act === "chart-type") { ui.charts.type = el.dataset.type; render(); return; }
+    if (act === "toggle-ma") { ui.charts.ma = !ui.charts.ma; render(); return; }
+    if (act === "toggle-dual") { ui.charts.dual = !ui.charts.dual; render(); return; }
+    if (act === "cmp-metric") { ui.compareMetric = el.dataset.name; render(); return; }
+    if (act === "rename-project" && p) {
+      ui.modal = { type: "prompt", title: "Переименовать", label: "Название", value: p.name, fn: (name) => { renameProject(p.id, name); } };
+      render(); return;
+    }
+    if (act === "delete-project" && p) {
+      ui.modal = { type: "confirm", title: "Удалить проект?", text: "«" + p.name + "» и все его метрики будут удалены. Это нельзя отменить.", ok: "Удалить", danger: true, fn: () => { deleteProject(p.id); toast("Проект удалён"); } };
+      render(); return;
+    }
+    if (act === "pick-avatar" && p) { $("#fileAvatar").dataset.pid = p.id; $("#fileAvatar").click(); return; }
+    if (act === "export-csv" && p) return exportProjectCSV(p);
+    if (act === "ren-metric" && p) {
+      const old = el.dataset.name;
+      ui.modal = { type: "prompt", title: "Переименовать метрику", label: "Название", value: old, fn: (name) => { renameMetric(p, old, name); } };
+      render(); return;
+    }
+    if (act === "del-metric" && p) {
+      const name = el.dataset.name;
+      ui.modal = { type: "confirm", title: "Удалить метрику?", text: "«" + name + "» будет удалена из проекта.", ok: "Удалить", danger: true, fn: () => { deleteMetric(p, name); toast("Метрика удалена"); render(); } };
+      render(); return;
+    }
+    if (act === "crop-ok") { commitCrop(ui.modal.projectId); return; }
+  }
+
+  function initEvents() {
+    const root = document.getElementById("app");
+    root.addEventListener("click", (ev) => {
+      const stop = ev.target.closest("[data-stop]");
+      const actEl = ev.target.closest("[data-act]");
+      if (actEl && actEl.dataset.act === "close-modal" && ev.target !== actEl && ev.currentTarget !== actEl) {
+        // click on overlay background only
+        if (ev.target !== actEl) return;
+      }
+      if (stop && (!actEl || !stop.contains(actEl) || actEl.dataset.act === "close-modal")) {
+        if (!actEl || actEl.dataset.act === "close-modal") ev.stopPropagation();
+      }
+      if (!actEl) return;
+      ev.preventDefault();
+      onAction(actEl.dataset.act, actEl, ev);
+    });
+    // overlay click (backdrop)
+    root.addEventListener("click", (ev) => {
+      if (ev.target.classList && ev.target.classList.contains("overlay") && ev.target.dataset.act === "close-modal") {
+        ui.modal = null; render();
+      }
+    });
+    $("#fileData").addEventListener("change", (e) => {
+      const p = getProject(ui.projectId);
+      const files = [...(e.target.files || [])];
+      e.target.value = "";
+      if (p && files.length) handleFiles(p, files);
+    });
+    $("#fileAvatar").addEventListener("change", (e) => {
+      const files = [...(e.target.files || [])];
+      const pid = e.target.dataset.pid || ui.projectId;
+      e.target.value = "";
+      if (files[0] && pid) openCrop(files[0], pid);
+    });
+    $("#fileBackup").addEventListener("change", (e) => {
+      const files = [...(e.target.files || [])];
+      e.target.value = "";
+      if (files[0]) importBackupFile(files[0]);
+    });
+    window.addEventListener("hashchange", () => { parseHash(); render(); });
+    window.addEventListener("resize", () => { mountCharts(); });
+  }
+
+  function boot() {
+    loadDb();
+    parseHash();
+    if (ui.screen === "project" && !getProject(ui.projectId)) { ui.screen = "home"; ui.projectId = null; }
+    render();
+    initEvents();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+  </script>
+</body>
+</html>

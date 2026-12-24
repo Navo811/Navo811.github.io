@@ -418,8 +418,7 @@
   document.getElementById("exportLogsBtn").addEventListener("click", () => {
     const rows = [["Дата", "Время", "ID трека", "Название", "Жанр", "Пресет", "ID точки"]];
     logs.forEach(l => rows.push([l.date, l.time, l.trackId, l.title, l.genre, l.preset, l.venueId]));
-    const csv = "﻿" + rows.map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(",")).join("
-");
+    const csv = "\uFEFF" + rows.map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

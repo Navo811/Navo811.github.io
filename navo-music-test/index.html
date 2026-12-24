@@ -3,229 +3,318 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0F" />
   <title>Navo — Легальная фоновая музыка для бизнеса</title>
-  <meta name="description" content="Navo — фоновая музыка для заведений без отчислений в РАО и ВОИС. 30 пресетов бизнеса, 18 жанров, логи воспроизведения." />
+  <meta name="description" content="Navo — фоновая музыка для заведений без отчислений в РАО и ВОИС. 30 пресетов бизнеса, 18 жанров, эквалайзер, логи воспроизведения." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
+  <div class="app" id="app">
     <header class="topbar">
-      <div class="topbar-row">
-        <div class="brand">
-          <div class="brand-mark"><span>N</span></div>
-          <div>
-            <div class="brand-title">Navo <span class="badge-test">TEST RUN</span></div>
-            <div class="brand-sub">Фоновая музыка без РАО / ВОИС</div>
-          </div>
+      <div class="brand">
+        <div class="brand-mark"><span>N</span></div>
+        <div class="brand-text">
+          <div class="brand-title">Navo <span class="badge-test">TEST</span></div>
+          <div class="brand-sub" id="topbarScreen">Главная</div>
         </div>
-        <button id="venueBtn" class="venue-pill" title="Настроить ID точки">
-          <span class="dot-live"></span>
-          <span id="venueLabel">NAVO-POINT-01</span>
-        </button>
       </div>
-
-      <!-- Search + Tabs -->
-      <div class="controls-row">
-        <div class="search-wrap">
-          <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="M20 20l-3.5-3.5"></path>
-          </svg>
-          <input id="searchInput" type="search" placeholder="Поиск по 30 заведениям и 18 жанрам..." autocomplete="off" />
-          <button id="clearSearch" class="clear-btn hidden" aria-label="Очистить">×</button>
-        </div>
-
-        <nav class="tabs" role="tablist">
-          <button class="tab active" data-tab="presets" role="tab" aria-selected="true">
-            Заведения <span class="tab-count">30</span>
-          </button>
-          <button class="tab" data-tab="genres" role="tab" aria-selected="false">
-            Жанры <span class="tab-count">18</span>
-          </button>
-          <button class="tab" data-tab="logs" role="tab" aria-selected="false">
-            Логи и РАО <span class="tab-count" id="logsCountBadge">0</span>
-          </button>
-        </nav>
-      </div>
+      <button id="venueBtn" class="venue-pill" title="Настроить ID точки">
+        <span class="dot-live"></span><span id="venueLabel">NAVO-POINT-01</span>
+      </button>
     </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Hero Banner -->
-      <section class="hero-card" id="heroCard">
-        <div class="hero-left">
-          <div class="hero-eyebrow">100% инструментальный каталог • ACE Music v1</div>
-          <h1 class="hero-title" id="heroTitle">Музыка зала готова к эфиру</h1>
-          <p class="hero-desc" id="heroDesc">Выберите пресет вашего заведения или конкретный жанр. Каждый запуск фиксируется в журнале для защиты при проверках РАО и ВОИС.</p>
-        </div>
-        <div class="hero-actions">
-          <button id="quickPlayBtn" class="btn-lime">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8 5v14l11-7z"/></svg>
-            Включить эфир
+    <main class="screens">
+      <!-- ===================== ГЛАВНАЯ ===================== -->
+      <section class="screen active" id="screen-home" data-screen="home">
+        <div class="hero-card">
+          <div class="hero-kicker">Легальный фон без РАО / ВОИС</div>
+          <h1 class="hero-title" id="heroTitle">Добрый день!</h1>
+          <p class="hero-desc" id="heroDesc">Выберите заведение — и эфир запустится сам, с плавными переходами между треками.</p>
+          <button class="btn-lime btn-big" id="quickStartBtn">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M8 5v14l11-7z"/></svg>
+            <span id="quickStartLabel">Запустить эфир</span>
+          </button>
+          <button class="venue-select" id="venueSelectBtn">
+            <span class="venue-select-icon" id="currentVenueIcon">☕</span>
+            <span class="venue-select-text">
+              <small>Текущая точка</small>
+              <b id="currentVenueName">Кофейня</b>
+            </span>
+            <span class="venue-select-change">Сменить ›</span>
           </button>
         </div>
-      </section>
 
-      <!-- Tab: Presets (30) -->
-      <section id="tab-presets" class="tab-panel active">
+        <button class="fav-banner hidden" id="favBanner">
+          <span class="fav-banner-icon">♥</span>
+          <span class="fav-banner-text"><b>Любимые треки</b><small id="favBannerCount">0 треков</small></span>
+          <span class="fav-banner-play">▶</span>
+        </button>
+
         <div class="section-head">
-          <h2>Пресеты для бизнеса</h2>
-          <span class="muted" id="presetsShown">30 категорий</span>
+          <h2>Популярные заведения</h2>
+          <button class="link-btn" data-goto-catalog="venues">Все 30 ›</button>
         </div>
-        <div id="presetsGrid" class="presets-grid"></div>
-      </section>
+        <div class="venue-grid" id="homeVenueGrid"></div>
 
-      <!-- Tab: Genres (18) -->
-      <section id="tab-genres" class="tab-panel">
         <div class="section-head">
-          <h2>Каталог жанров</h2>
-          <span class="muted" id="genresShown">18 инструментальных треков</span>
+          <h2>Жанры</h2>
+          <button class="link-btn" data-goto-catalog="genres">Все 18 ›</button>
         </div>
-        <div id="genresList" class="genres-list"></div>
+        <div class="chips-scroll" id="homeGenreChips"></div>
       </section>
 
-      <!-- Tab: Logs & RAO -->
-      <section id="tab-logs" class="tab-panel">
-        <div class="docs-grid">
-          <div class="doc-card purple-tint">
-            <div class="doc-kicker">Юридический пакет</div>
-            <h3>Форма уведомления РАО</h3>
-            <p>Заполненный официальный бланк полного отказа с перечнем всех 18 треков (100% инструментал).</p>
-            <div class="doc-actions">
-              <a class="btn-lime-sm" href="./docs/RAO_Notification_18_Tracks.docx" download>Скачать .docx</a>
-              <a class="btn-ghost-sm" href="./docs/catalog_registry.csv" download>Реестр .csv</a>
-            </div>
+      <!-- ===================== КАТАЛОГ ===================== -->
+      <section class="screen" id="screen-catalog" data-screen="catalog">
+        <h1 class="screen-title">Музыка зала</h1>
+        <div class="search-wrap">
+          <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input id="searchInput" type="search" placeholder="Поиск заведения, жанра или трека..." autocomplete="off" />
+          <button id="clearSearch" class="clear-btn hidden" aria-label="Очистить">×</button>
+        </div>
+        <div class="segmented" id="catalogSegments" role="tablist">
+          <button class="seg active" data-seg="venues">Заведения <span>30</span></button>
+          <button class="seg" data-seg="genres">Жанры <span>18</span></button>
+          <button class="seg" data-seg="favorites">Любимые <span id="favSegCount">0</span></button>
+        </div>
+        <div class="catalog-list" id="catalogList"></div>
+      </section>
+
+      <!-- ===================== ПЛЕЕР ===================== -->
+      <section class="screen" id="screen-player" data-screen="player">
+        <div class="player-screen-head">
+          <span class="player-kicker">Сейчас играет</span>
+          <span class="player-source" id="playerSource">—</span>
+        </div>
+
+        <div class="cover-wrap" id="coverWrap">
+          <div class="cover" id="playerCover">
+            <span class="cover-emoji" id="coverEmoji">🎵</span>
+            <div class="cover-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           </div>
+        </div>
 
-          <div class="doc-card">
-            <div class="doc-kicker">Журнал точки</div>
-            <h3>Лог воспроизведения</h3>
-            <p>Автоматически записывает дату, время, ID трека, название, жанр и ID точки при каждом запуске.</p>
-            <div class="doc-actions">
-              <button id="exportLogsBtn" class="btn-lime-sm">Скачать выписку (CSV)</button>
-              <button id="clearLogsBtn" class="btn-ghost-sm">Очистить</button>
-            </div>
+        <div class="now-meta">
+          <div class="now-title" id="nowTitle">Выберите музыку</div>
+          <div class="now-sub"><span id="nowGenre">Каталог Navo</span><span class="dot-sep">•</span><span id="nowPreset">—</span></div>
+        </div>
+
+        <div class="reaction-row">
+          <button class="react-btn" id="dislikeBtn" aria-label="Дизлайк">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+            <span>Дизлайк</span>
+          </button>
+          <button class="react-btn" id="likeBtn" aria-label="Лайк">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span id="likeBtnLabel">Лайк</span>
+          </button>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div><div class="progress-knob" id="progressKnob"></div></div>
+            <input type="range" id="seekRange" min="0" max="1000" value="0" step="1" aria-label="Перемотка" />
+          </div>
+          <div class="time-row"><span id="timeCur">0:00</span><span id="fadeHint" class="fade-hint"></span><span id="timeDur">0:00</span></div>
+        </div>
+
+        <div class="transport">
+          <button class="icon-btn toggle-btn" id="shuffleBtn" aria-label="Перемешать" title="Перемешать">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button class="icon-btn big-btn" id="prevBtn" aria-label="Предыдущий">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="30" height="30"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button class="play-btn" id="playBtn" aria-label="Воспроизвести">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" width="34" height="34"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" fill="currentColor" width="34" height="34"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          </button>
+          <button class="icon-btn big-btn" id="nextBtn" aria-label="Следующий">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="30" height="30"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button class="icon-btn toggle-btn" id="repeatBtn" aria-label="Повтор" title="Повтор">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span class="repeat-one hidden" id="repeatOneBadge">1</span>
+          </button>
+        </div>
+
+        <div class="player-tools">
+          <button class="tool-btn" id="eqOpenBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Эквалайзер</span><small id="eqToolLabel">Баланс (Кафе)</small>
+          </button>
+          <div class="tool-btn volume-tool">
+            <button class="vol-icon" id="muteBtn" aria-label="Звук">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            </button>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Громкость" />
           </div>
         </div>
 
-        <div class="section-head mt-24">
-          <h2>Журнал воспроизведения</h2>
-          <span class="muted" id="logSummary">0 записей</span>
+        <div class="queue-block">
+          <div class="section-head">
+            <h2>Плейлист <small id="queueCount"></small></h2>
+            <span class="muted-sm" id="queueName"></span>
+          </div>
+          <div class="queue-list" id="queueList"></div>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Дата и время</th>
-                <th>ID</th>
-                <th>Трек</th>
-                <th>Жанр</th>
-                <th>Пресет / Точка</th>
-              </tr>
-            </thead>
-            <tbody id="logsTableBody">
-              <tr><td colspan="5" class="empty-cell">Запустите любой трек — здесь появится запись для отчёта.</td></tr>
-            </tbody>
-          </table>
+      </section>
+
+      <!-- ===================== ЛОГИ ===================== -->
+      <section class="screen" id="screen-logs" data-screen="logs">
+        <h1 class="screen-title">Журнал воспроизведения</h1>
+        <p class="screen-sub">Каждый запущенный трек записывается автоматически — это выписка для проверки.</p>
+        <div class="stat-grid">
+          <button class="stat-card" id="logsVenueBtn">
+            <small>ID точки</small><b id="logsVenueId">NAVO-POINT-01</b><span class="stat-edit">изменить</span>
+          </button>
+          <div class="stat-card"><small>За сессию</small><b id="sessionCount">0</b></div>
+          <div class="stat-card"><small>Всего записей</small><b id="totalCount">0</b></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-lime" id="exportLogsBtn">Скачать выписку CSV</button>
+          <button class="btn-ghost" id="clearLogsBtn">Очистить</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </section>
+
+      <!-- ===================== ДОКУМЕНТЫ ===================== -->
+      <section class="screen" id="screen-docs" data-screen="docs">
+        <h1 class="screen-title">Документы</h1>
+        <p class="screen-sub">Всё, что нужно показать при проверке РАО / ВОИС.</p>
+
+        <a class="doc-card" href="https://raw.githubusercontent.com/Navo811/navo-music-test/main/docs/RAO_Notification_18_Tracks.docx" download>
+          <span class="doc-icon">📄</span>
+          <span class="doc-text"><b>Уведомление РАО</b><small>Официальная форма, заполнена 18 треками · .docx</small></span>
+          <span class="doc-dl">Скачать</span>
+        </a>
+        <a class="doc-card" href="https://raw.githubusercontent.com/Navo811/navo-music-test/main/docs/catalog_registry.csv" download>
+          <span class="doc-icon">📋</span>
+          <span class="doc-text"><b>Реестр каталога</b><small>ID, названия, жанры, длительность · .csv</small></span>
+          <span class="doc-dl">Скачать</span>
+        </a>
+        <button class="doc-card" id="docsExportLogs">
+          <span class="doc-icon">🧾</span>
+          <span class="doc-text"><b>Выписка из журнала</b><small>Что играло в точке · .csv</small></span>
+          <span class="doc-dl">Скачать</span>
+        </button>
+
+        <div class="info-card">
+          <h3>Памятка для персонала при проверке</h3>
+          <ol class="memo-list">
+            <li>Спокойно сообщите, что в зале играет музыка из сервиса <b>Navo</b> — собственный каталог инструментальной музыки.</li>
+            <li>Покажите договор / оферту Navo и уведомление РАО (файл выше).</li>
+            <li>Покажите реестр каталога и, если попросят, выписку из журнала воспроизведения точки.</li>
+            <li>Не подписывайте акты и не давайте объяснений «на словах» сверх документов — предложите проверяющему связаться с Navo.</li>
+            <li>Запишите дату, время проверки и ФИО проверяющих, сообщите в поддержку Navo.</li>
+          </ol>
         </div>
 
-        <div class="section-head mt-24">
-          <h2>Реестр каталога (18 треков)</h2>
-          <span class="muted">Модель acemusic1.0 • Права 100%</span>
+        <div class="info-card">
+          <h3>Статус каталога</h3>
+          <div class="status-grid">
+            <div><small>Треков</small><b>18</b></div>
+            <div><small>Пресетов заведений</small><b>30</b></div>
+            <div><small>Генерация</small><b>ACE Music v1</b></div>
+            <div><small>Права</small><b>Коммерческие</b></div>
+          </div>
+          <p class="muted-sm">Все треки — инструментальные, без вокала. Тестовый прогон: длительность ~2 мин; в боевом каталоге — полные композиции 3–4 мин.</p>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Название</th>
-                <th>Жанр</th>
-                <th>Длит.</th>
-                <th>Task ID (ACE Music)</th>
-              </tr>
-            </thead>
-            <tbody id="registryTableBody"></tbody>
-          </table>
+
+        <div class="info-card">
+          <div class="section-head tight"><h3>Реестр треков</h3></div>
+          <div class="registry-list" id="registryList"></div>
+        </div>
+
+        <div class="info-card">
+          <h3>Оценки треков</h3>
+          <p class="muted-sm" id="ratingsSummary">Лайков: 0 · Дизлайков: 0</p>
+          <div class="btn-row">
+            <button class="btn-ghost" id="resetDislikesBtn">Сбросить дизлайки</button>
+            <button class="btn-ghost" id="resetLikesBtn">Сбросить лайки</button>
+          </div>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Sticky Mini-Player -->
-    <footer class="player-bar" id="playerBar">
-      <div class="progress-wrap" id="progressWrap">
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
+    <!-- Мини-плеер -->
+    <div class="mini-player hidden" id="miniPlayer">
+      <div class="mini-progress"><div id="miniProgressFill"></div></div>
+      <button class="mini-main" id="miniOpen" aria-label="Открыть плеер">
+        <span class="mini-cover" id="miniCover">🎵</span>
+        <span class="mini-text"><b id="miniTitle">—</b><small id="miniSub">—</small></span>
+      </button>
+      <button class="mini-btn" id="miniLikeBtn" aria-label="Лайк">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button class="mini-btn mini-play" id="miniPlayBtn" aria-label="Воспроизвести">
+        <svg class="mini-play-icon" viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="mini-pause-icon hidden" viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+    </div>
 
-      <div class="player-inner">
-        <div class="player-meta">
-          <div class="player-cover" id="playerCover">
-            <span class="cover-eq"><span></span><span></span><span></span></span>
-          </div>
-          <div class="player-text">
-            <div class="player-title" id="playerTitle">Выберите пресет или жанр</div>
-            <div class="player-sub" id="playerSub">Navo • 18 инструментальных треков</div>
-          </div>
-        </div>
-
-        <div class="player-controls">
-          <button id="shuffleBtn" class="icon-btn" title="Перемешать" aria-label="Перемешать">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-              <polyline points="16 3 21 3 21 8"></polyline>
-              <line x1="4" y1="20" x2="21" y2="3"></line>
-              <polyline points="21 16 21 21 16 21"></polyline>
-              <line x1="15" y1="15" x2="21" y2="21"></line>
-              <line x1="4" y1="4" x2="9" y2="9"></line>
-            </svg>
-          </button>
-          <button id="prevBtn" class="icon-btn" title="Предыдущий" aria-label="Предыдущий">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-          </button>
-          <button id="playPauseBtn" class="play-fab" title="Воспроизвести / Пауза" aria-label="Воспроизвести">
-            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M8 5v14l11-7z"/></svg>
-            <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-          </button>
-          <button id="nextBtn" class="icon-btn" title="Следующий" aria-label="Следующий">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-          </button>
-        </div>
-
-        <div class="player-right">
-          <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
-          <div class="volume-wrap">
-            <button id="muteBtn" class="icon-btn" title="Звук" aria-label="Звук">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              </svg>
-            </button>
-            <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.85" aria-label="Громкость" />
-          </div>
-        </div>
-      </div>
-    </footer>
+    <!-- Нижнее меню -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Главная</span>
+      </button>
+      <button class="nav-item" data-tab="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Каталог</span>
+      </button>
+      <button class="nav-item nav-player" data-tab="player">
+        <span class="nav-player-disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>Плеер</span>
+      </button>
+      <button class="nav-item" data-tab="logs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Логи</span>
+      </button>
+      <button class="nav-item" data-tab="docs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Документы</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- Venue ID Modal -->
+  <!-- Шторка эквалайзера -->
+  <div class="sheet-backdrop hidden" id="eqSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3>🎛 Эквалайзер</h3>
+        <button class="icon-btn" id="eqCloseBtn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="eq-presets" id="eqPresets"></div>
+      <div class="eq-bands" id="eqBands"></div>
+      <label class="switch-row">
+        <span><b>Выравнивание громкости (Компрессор)</b><small>Мягко приглушает выпирающие ноты и пики</small></span>
+        <input type="checkbox" id="compressorToggle" checked /><span class="switch"></span>
+      </label>
+      <label class="switch-row">
+        <span><b>Плавные переходы</b><small>Fade-in 0,8 с в начале и fade-out 3 с в конце трека</small></span>
+        <input type="checkbox" id="fadeToggle" checked /><span class="switch"></span>
+      </label>
+      <p class="muted-sm" id="eqEngineStatus"></p>
+      <div class="sheet-foot"><button class="btn-lime btn-block" id="eqDoneBtn">Готово</button></div>
+    </div>
+  </div>
+
+  <!-- Модалка ID точки -->
   <div id="venueModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h3>Настройка точки</h3>
-      <p class="muted">Этот идентификатор будет попадать в журнал воспроизведения и CSV-выписку для РАО/ВОИС.</p>
+      <p class="muted">Этот идентификатор попадает в журнал воспроизведения и CSV-выписку для РАО/ВОИС.</p>
       <input id="venueInput" type="text" placeholder="Например: COFFEE-MSK-01" />
       <div class="modal-actions">
-        <button id="venueCancel" class="btn-ghost-sm">Отмена</button>
-        <button id="venueSave" class="btn-lime-sm">Сохранить</button>
+        <button id="venueCancel" class="btn-ghost">Отмена</button>
+        <button id="venueSave" class="btn-lime">Сохранить</button>
       </div>
     </div>
   </div>
 
-  <audio id="audioEl" preload="metadata"></audio>
-  <script src="./tracks-data.js?v=2"></script>
-  <script src="./app.js?v=2"></script>
+  <div class="toast hidden" id="toast"></div>
+
+  <audio id="audioEl" preload="metadata" crossorigin="anonymous"></audio>
+  <script src="./tracks-data.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

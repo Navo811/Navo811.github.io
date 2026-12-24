@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Navo — Легальная фоновая музыка для бизнеса</title>
+  <meta name="description" content="Navo — фоновая музыка для заведений без отчислений в РАО и ВОИС. 30 пресетов бизнеса, 18 жанров, логи воспроизведения." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-mark"><span>N</span></div>
+          <div>
+            <div class="brand-title">Navo <span class="badge-test">TEST RUN</span></div>
+            <div class="brand-sub">Фоновая музыка без РАО / ВОИС</div>
+          </div>
+        </div>
+        <button id="venueBtn" class="venue-pill" title="Настроить ID точки">
+          <span class="dot-live"></span>
+          <span id="venueLabel">NAVO-POINT-01</span>
+        </button>
+      </div>
+
+      <!-- Search + Tabs -->
+      <div class="controls-row">
+        <div class="search-wrap">
+          <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Поиск по 30 заведениям и 18 жанрам..." autocomplete="off" />
+          <button id="clearSearch" class="clear-btn hidden" aria-label="Очистить">×</button>
+        </div>
+
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="presets" role="tab" aria-selected="true">
+            Заведения <span class="tab-count">30</span>
+          </button>
+          <button class="tab" data-tab="genres" role="tab" aria-selected="false">
+            Жанры <span class="tab-count">18</span>
+          </button>
+          <button class="tab" data-tab="logs" role="tab" aria-selected="false">
+            Логи и РАО <span class="tab-count" id="logsCountBadge">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero Banner -->
+      <section class="hero-card" id="heroCard">
+        <div class="hero-left">
+          <div class="hero-eyebrow">100% инструментальный каталог • ACE Music v1</div>
+          <h1 class="hero-title" id="heroTitle">Музыка зала готова к эфиру</h1>
+          <p class="hero-desc" id="heroDesc">Выберите пресет вашего заведения или конкретный жанр. Каждый запуск фиксируется в журнале для защиты при проверках РАО и ВОИС.</p>
+        </div>
+        <div class="hero-actions">
+          <button id="quickPlayBtn" class="btn-lime">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8 5v14l11-7z"/></svg>
+            Включить эфир
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab: Presets (30) -->
+      <section id="tab-presets" class="tab-panel active">
+        <div class="section-head">
+          <h2>Пресеты для бизнеса</h2>
+          <span class="muted" id="presetsShown">30 категорий</span>
+        </div>
+        <div id="presetsGrid" class="presets-grid"></div>
+      </section>
+
+      <!-- Tab: Genres (18) -->
+      <section id="tab-genres" class="tab-panel">
+        <div class="section-head">
+          <h2>Каталог жанров</h2>
+          <span class="muted" id="genresShown">18 инструментальных треков</span>
+        </div>
+        <div id="genresList" class="genres-list"></div>
+      </section>
+
+      <!-- Tab: Logs & RAO -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="docs-grid">
+          <div class="doc-card purple-tint">
+            <div class="doc-kicker">Юридический пакет</div>
+            <h3>Форма уведомления РАО</h3>
+            <p>Заполненный официальный бланк полного отказа с перечнем всех 18 треков (100% инструментал).</p>
+            <div class="doc-actions">
+              <a class="btn-lime-sm" href="https://cdn.jsdelivr.net/gh/Navo811/navo-music-test@main/docs/RAO_Notification_18_Tracks.docx" download>Скачать .docx</a>
+              <a class="btn-ghost-sm" href="./docs/catalog_registry.csv" download>Реестр .csv</a>
+            </div>
+          </div>
+
+          <div class="doc-card">
+            <div class="doc-kicker">Журнал точки</div>
+            <h3>Лог воспроизведения</h3>
+            <p>Автоматически записывает дату, время, ID трека, название, жанр и ID точки при каждом запуске.</p>
+            <div class="doc-actions">
+              <button id="exportLogsBtn" class="btn-lime-sm">Скачать выписку (CSV)</button>
+              <button id="clearLogsBtn" class="btn-ghost-sm">Очистить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head mt-24">
+          <h2>Журнал воспроизведения</h2>
+          <span class="muted" id="logSummary">0 записей</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Дата и время</th>
+                <th>ID</th>
+                <th>Трек</th>
+                <th>Жанр</th>
+                <th>Пресет / Точка</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr><td colspan="5" class="empty-cell">Запустите любой трек — здесь появится запись для отчёта.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-head mt-24">
+          <h2>Реестр каталога (18 треков)</h2>
+          <span class="muted">Модель acemusic1.0 • Права 100%</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Жанр</th>
+                <th>Длит.</th>
+                <th>Task ID (ACE Music)</th>
+              </tr>
+            </thead>
+            <tbody id="registryTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Sticky Mini-Player -->
+    <footer class="player-bar" id="playerBar">
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="player-inner">
+        <div class="player-meta">
+          <div class="player-cover" id="playerCover">
+            <span class="cover-eq"><span></span><span></span><span></span></span>
+          </div>
+          <div class="player-text">
+            <div class="player-title" id="playerTitle">Выберите пресет или жанр</div>
+            <div class="player-sub" id="playerSub">Navo • 18 инструментальных треков</div>
+          </div>
+        </div>
+
+        <div class="player-controls">
+          <button id="shuffleBtn" class="icon-btn" title="Перемешать" aria-label="Перемешать">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+          <button id="prevBtn" class="icon-btn" title="Предыдущий" aria-label="Предыдущий">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button id="playPauseBtn" class="play-fab" title="Воспроизвести / Пауза" aria-label="Воспроизвести">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button id="nextBtn" class="icon-btn" title="Следующий" aria-label="Следующий">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+
+        <div class="player-right">
+          <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+          <div class="volume-wrap">
+            <button id="muteBtn" class="icon-btn" title="Звук" aria-label="Звук">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.85" aria-label="Громкость" />
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Venue ID Modal -->
+  <div id="venueModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Настройка точки</h3>
+      <p class="muted">Этот идентификатор будет попадать в журнал воспроизведения и CSV-выписку для РАО/ВОИС.</p>
+      <input id="venueInput" type="text" placeholder="Например: COFFEE-MSK-01" />
+      <div class="modal-actions">
+        <button id="venueCancel" class="btn-ghost-sm">Отмена</button>
+        <button id="venueSave" class="btn-lime-sm">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioEl" preload="metadata"></audio>
+  <script src="./tracks-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

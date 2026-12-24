@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <div class="app" id="app">
@@ -163,9 +163,34 @@
       </section>
 
       <!-- ===================== ЛОГИ ===================== -->
-      <section class="screen" id="screen-logs" data-screen="logs">
-        <h1 class="screen-title">Журнал воспроизведения</h1>
-        <p class="screen-sub">Каждый запущенный трек записывается автоматически — это выписка для проверки.</p>
+      <!-- ===================== ЭКВАЛАЙЗЕР ===================== -->
+      <section class="screen" id="screen-eq" data-screen="eq">
+        <h1 class="screen-title">Эквалайзер</h1>
+        <p class="screen-sub">Выберите пресет под заведение или настройте полосы вручную.</p>
+        <div class="eq-presets eq-presets-big" id="eqPresets"></div>
+        <div class="section-head"><h2>Полосы</h2><button class="link-btn" data-eq-preset="flat">Сбросить</button></div>
+        <div class="eq-bands-h" id="eqBands"></div>
+        <label class="switch-row">
+          <span><b>Выравнивание громкости (Компрессор)</b><small>Мягко приглушает выпирающие ноты и пики</small></span>
+          <input type="checkbox" id="compressorToggle" checked /><span class="switch"></span>
+        </label>
+        <label class="switch-row">
+          <span><b>Плавные переходы</b><small>Fade-in 0,8 с в начале и fade-out 3 с в конце трека</small></span>
+          <input type="checkbox" id="fadeToggle" checked /><span class="switch"></span>
+        </label>
+        <p class="muted-sm eq-status" id="eqEngineStatus"></p>
+      </section>
+
+      <section class="screen" id="screen-tech" data-screen="tech">
+        <h1 class="screen-title">Тех. раздел</h1>
+        <p class="screen-sub">Служебные инструменты: журнал эфира и документы для проверки.</p>
+        <div class="segmented" id="techSegments">
+          <button class="seg active" data-tech="logs">Логи</button>
+          <button class="seg" data-tech="docs">Документы</button>
+        </div>
+        <div class="tech-pane" id="techPaneLogs">
+        <h2 class="pane-title">Журнал воспроизведения</h2>
+                <p class="screen-sub">Каждый запущенный трек записывается автоматически — это выписка для проверки.</p>
         <div class="stat-grid">
           <button class="stat-card" id="logsVenueBtn">
             <small>ID точки</small><b id="logsVenueId">NAVO-POINT-01</b><span class="stat-edit">изменить</span>
@@ -178,11 +203,11 @@
           <button class="btn-ghost" id="clearLogsBtn">Очистить</button>
         </div>
         <div class="log-list" id="logList"></div>
-      </section>
+        </div>
 
-      <!-- ===================== ДОКУМЕНТЫ ===================== -->
-      <section class="screen" id="screen-docs" data-screen="docs">
-        <h1 class="screen-title">Документы</h1>
+        <!-- ===================== ДОКУМЕНТЫ ===================== -->
+        <div class="tech-pane hidden" id="techPaneDocs">
+        <h2 class="pane-title">Документы</h2>
         <p class="screen-sub">Всё, что нужно показать при проверке РАО / ВОИС.</p>
 
         <a class="doc-card" href="https://raw.githubusercontent.com/Navo811/navo-music-test/main/docs/RAO_Notification_18_Tracks.docx" download>
@@ -236,6 +261,7 @@
             <button class="btn-ghost" id="resetLikesBtn">Сбросить лайки</button>
           </div>
         </div>
+        </div>
       </section>
     </main>
 
@@ -266,36 +292,13 @@
       <button class="nav-item nav-player" data-tab="player">
         <span class="nav-player-disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>Плеер</span>
       </button>
-      <button class="nav-item" data-tab="logs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Логи</span>
+      <button class="nav-item" data-tab="eq">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Эквалайзер</span>
       </button>
-      <button class="nav-item" data-tab="docs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Документы</span>
+      <button class="nav-item" data-tab="tech">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Тех. раздел</span>
       </button>
     </nav>
-  </div>
-
-  <!-- Шторка эквалайзера -->
-  <div class="sheet-backdrop hidden" id="eqSheet" role="dialog" aria-modal="true">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <h3>🎛 Эквалайзер</h3>
-        <button class="icon-btn" id="eqCloseBtn" aria-label="Закрыть">✕</button>
-      </div>
-      <div class="eq-presets" id="eqPresets"></div>
-      <div class="eq-bands" id="eqBands"></div>
-      <label class="switch-row">
-        <span><b>Выравнивание громкости (Компрессор)</b><small>Мягко приглушает выпирающие ноты и пики</small></span>
-        <input type="checkbox" id="compressorToggle" checked /><span class="switch"></span>
-      </label>
-      <label class="switch-row">
-        <span><b>Плавные переходы</b><small>Fade-in 0,8 с в начале и fade-out 3 с в конце трека</small></span>
-        <input type="checkbox" id="fadeToggle" checked /><span class="switch"></span>
-      </label>
-      <p class="muted-sm" id="eqEngineStatus"></p>
-      <div class="sheet-foot"><button class="btn-lime btn-block" id="eqDoneBtn">Готово</button></div>
-    </div>
   </div>
 
   <!-- Модалка ID точки -->
@@ -314,7 +317,7 @@
   <div class="toast hidden" id="toast"></div>
 
   <audio id="audioEl" preload="metadata" crossorigin="anonymous"></audio>
-  <script src="./tracks-data.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./tracks-data.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

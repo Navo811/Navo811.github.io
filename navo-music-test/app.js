@@ -490,10 +490,21 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
+  // ===================== Тех. раздел: Логи | Документы =====================
+  let techPane = localStorage.getItem("navo_tech_pane") === "docs" ? "docs" : "logs";
+  function setTechPane(pane) {
+    techPane = pane === "docs" ? "docs" : "logs";
+    localStorage.setItem("navo_tech_pane", techPane);
+    document.querySelectorAll("[data-tech]").forEach(b => b.classList.toggle("active", b.dataset.tech === techPane));
+    $("techPaneLogs").classList.toggle("hidden", techPane !== "logs");
+    $("techPaneDocs").classList.toggle("hidden", techPane !== "docs");
+  }
+
   // ===================== Навигация =====================
-  const SCREENS = { home: "Главная", catalog: "Каталог", player: "Плеер", logs: "Логи", docs: "Документы" };
+  const SCREENS = { home: "Главная", catalog: "Каталог", player: "Плеер", eq: "Эквалайзер", tech: "Тех. раздел" };
   let activeScreen = "home";
   function showScreen(name) {
+    if (name === "logs" || name === "docs") { setTechPane(name); name = "tech"; }
     if (!SCREENS[name]) name = "home";
     activeScreen = name;
     document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.dataset.screen === name));
@@ -737,16 +748,16 @@
     const bands = $("eqBands");
     if (!bands.children.length) {
       bands.innerHTML = EQ_FREQS.map((f, i) =>
-        '<div class="eq-band"><span class="eq-val" id="eqVal' + i + '">0</span>' +
+        '<div class="eq-row"><span class="eq-freq">' + EQ_LABELS[i] + '</span>' +
         '<input type="range" min="-12" max="12" step="0.5" value="' + eq.gains[i] + '" data-band="' + i + '" aria-label="Полоса ' + EQ_LABELS[i] + '" />' +
-        '<span class="eq-freq">' + EQ_LABELS[i] + '</span></div>'
+        '<span class="eq-val" id="eqVal' + i + '">0</span></div>'
       ).join("");
     }
     EQ_FREQS.forEach((f, i) => {
       const inp = bands.querySelector('input[data-band="' + i + '"]');
       if (inp && Number(inp.value) !== eq.gains[i]) inp.value = eq.gains[i];
       const v = eq.gains[i];
-      $("eqVal" + i).textContent = (v > 0 ? "+" : "") + (Math.round(v * 10) / 10);
+      $("eqVal" + i).textContent = (v > 0 ? "+" : "") + (Math.round(v * 10) / 10) + " дБ";
     });
     $("compressorToggle").checked = !!eq.comp;
     $("fadeToggle").checked = !!fadeEnabled;
@@ -881,13 +892,7 @@
   });
 
   // Эквалайзер — шторка
-  const eqSheet = $("eqSheet");
-  function openEq() { resumeCtx(); renderEq(); eqSheet.classList.remove("hidden"); }
-  function closeEq() { eqSheet.classList.add("hidden"); }
-  $("eqOpenBtn").addEventListener("click", openEq);
-  $("eqCloseBtn").addEventListener("click", closeEq);
-  $("eqDoneBtn").addEventListener("click", closeEq);
-  eqSheet.addEventListener("click", (e) => { if (e.target === eqSheet) closeEq(); });
+  $("eqOpenBtn").addEventListener("click", () => { resumeCtx(); renderEq(); showScreen("eq"); });
   $("eqBands").addEventListener("input", (e) => {
     const inp = e.target.closest("input[data-band]");
     if (!inp) return;
@@ -950,6 +955,8 @@
   applyOutputGain(true);
   renderEq();
   renderAll();
+  setTechPane(techPane);
+  document.querySelectorAll("[data-tech]").forEach(b => b.addEventListener("click", () => setTechPane(b.dataset.tech)));
   const hash = (location.hash || "").replace("#", "");
   showScreen(SCREENS[hash] ? hash : "home");
 })();

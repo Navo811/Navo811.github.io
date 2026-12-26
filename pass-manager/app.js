@@ -66,6 +66,7 @@ const ICONS = {
   camera: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /> <circle cx="12" cy="13" r="3" /></svg>',
   smile: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>',
   zoom: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></svg>',
+  cloudupload: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8" /> <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="m8 17 4-4 4 4" /></svg>',
   chevron: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>',
   palette: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg>',
   move: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20" /> <path d="m15 19-3 3-3-3" /> <path d="m19 9 3 3-3 3" /> <path d="M2 12h20" /> <path d="m5 9-3 3 3 3" /> <path d="m9 5 3-3 3 3" /></svg>',
@@ -201,6 +202,7 @@ async function persist() {
   envelope.vault = await aesEncrypt(key, new TextEncoder().encode(JSON.stringify(data)));
   envelope.updatedAt = Date.now();
   saveEnvelope();
+  syncAutofillCache();
 }
 function scheduleSave() {
   clearTimeout(saveTimer);
@@ -209,7 +211,7 @@ function scheduleSave() {
 
 function defaultData(name) {
   return {
-    settings: { ownerName: name || "Виталий", view: "list", sort: "updated-desc", autoLockMin: 5 },
+    settings: { ownerName: name || "Виталий", view: "list", sort: "updated-desc", autoLockMin: 5, lastBackupAt: null, backupSnoozeUntil: null, backupReminderDays: 30 },
     items: [],
   };
 }
@@ -390,6 +392,13 @@ function strengthBar(st) {
 async function copyText(text, okMsg) {
   const value = String(text ?? "");
   try {
+    if (window.AndroidNative && typeof window.AndroidNative.copyText === "function") {
+      window.AndroidNative.copyText(value);
+      toast(okMsg || "Скопировано");
+      return true;
+    }
+  } catch {}
+  try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(value);
       toast(okMsg || "Скопировано");
@@ -413,6 +422,12 @@ async function copyText(text, okMsg) {
 }
 
 async function readClipboard() {
+  try {
+    if (window.AndroidNative && typeof window.AndroidNative.pasteText === "function") {
+      const t = window.AndroidNative.pasteText();
+      if (t !== null && t !== undefined) return String(t);
+    }
+  } catch {}
   try {
     if (navigator.clipboard && navigator.clipboard.readText && window.isSecureContext) {
       return await navigator.clipboard.readText();
@@ -533,11 +548,81 @@ function categoryTiles() {
   ).join("") + "</div>";
 }
 
+function backupReminderDays() {
+  const n = data && data.settings ? data.settings.backupReminderDays : 30;
+  return n == null ? 30 : Number(n);
+}
+function backupDue() {
+  if (!data) return false;
+  const days = backupReminderDays();
+  if (!days) return false;
+  const snooze = data.settings.backupSnoozeUntil ? Date.parse(data.settings.backupSnoozeUntil) : 0;
+  if (snooze && Date.now() < snooze) return false;
+  const last = data.settings.lastBackupAt ? Date.parse(data.settings.lastBackupAt) : 0;
+  if (!last) return true;
+  return (Date.now() - last) >= days * 86400000;
+}
+function fmtDay(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear();
+}
+function backupStripHtml() {
+  if (!data) return "";
+  const days = backupReminderDays();
+  const last = data.settings.lastBackupAt;
+  if (backupDue()) {
+    const text = last ? ("Копия не обновлялась > " + days + " дней") : "Сделайте первую резервную копию";
+    return '<div class="backup-strip due"><div class="backup-msg">' + icon("cloudupload") + '<span>' + esc(text) + '</span></div><div class="backup-actions"><button class="backup-save" data-backup-now="1">Сохранить копию</button><button class="backup-later" data-backup-later="1">Позже</button></div></div>';
+  }
+  if (last) {
+    const freq = days ? (days === 30 ? "раз в месяц" : ("раз в " + days + " дн.")) : "напоминание выключено";
+    return '<div class="backup-strip ok">' + icon("cloudupload") + '<span>Копия от ' + esc(fmtDay(last)) + " · " + freq + "</span></div>";
+  }
+  if (!days) return "";
+  return '<div class="backup-strip ok">' + icon("cloudupload") + '<span>Напоминание о копии отложено</span></div>';
+}
+async function markBackupDone() {
+  if (!data) return;
+  data.settings.lastBackupAt = new Date().toISOString();
+  data.settings.backupSnoozeUntil = null;
+  await persist();
+}
+async function exportEncryptedBackup() {
+  await persist();
+  const snap = {
+    format: "pm-vault-encrypted",
+    v: 1,
+    kdf: envelope.kdf,
+    master: envelope.master,
+    vault: envelope.vault,
+    exportedAt: new Date().toISOString(),
+  };
+  downloadFile("pass-manager-backup.vault.json", JSON.stringify(snap, null, 2));
+  await markBackupDone();
+  toast("Зашифрованная копия сохранена");
+}
+
+
+function backupReminderLabel() {
+  const d = backupReminderDays();
+  if (!d) return "Выключено";
+  if (d === 30) return "Раз в месяц";
+  if (d === 14) return "Раз в 2 недели";
+  return "Раз в " + d + " дней";
+}
+function openBackupFreq() {
+  const cur = backupReminderDays();
+  const opts = [[30, "Раз в месяц"], [14, "Раз в 2 недели"], [0, "Выключено"]];
+  openSheet("<h2>Напоминание о копии</h2>" + opts.map(([n, label]) => '<button class="choice' + (cur === n ? " active" : "") + '" data-backupdays="' + n + '">' + label + "</button>").join(""));
+}
+
 function renderHome() {
   const vs = vaultScore();
   const list = filteredItems("home");
   app.innerHTML = '<section class="screen">' + topbar() + searchRow() +
-    '<div class="hero"><div class="eyebrow">Индекс порядка</div><h2>' + esc(vs.label) + "</h2><p>" + (vs.total ? ("Записей: " + vs.total + (vs.weak ? " · слабых: " + vs.weak : " · слабых нет")) : "Добавьте записи, чтобы увидеть оценку") + '</p><button class="btn btn-orange" data-weak="1">' + icon("shield") + ' Требуют внимания</button><div class="hero-score"><div><b>' + vs.score + '%</b><span>порядок</span></div></div></div>' +
+    '<div class="hero"><div class="eyebrow">Индекс порядка</div><h2>' + esc(vs.label) + "</h2><p>" + (vs.total ? ("Записей: " + vs.total + (vs.weak ? " · слабых: " + vs.weak : " · слабых нет")) : "Добавьте записи, чтобы увидеть оценку") + '</p><button class="btn btn-orange" data-weak="1">' + icon("shield") + ' Требуют внимания</button><div class="hero-score"><div><b>' + vs.score + '%</b><span>порядок</span></div></div>' + backupStripHtml() + '</div>' +
     '<div class="section-head"><h3>Разделы</h3><button class="linkish" data-tab="vault">Все</button></div>' + categoryTiles() +
     '<div class="section-head"><h3>Записи</h3><span class="linkish">' + list.length + "</span></div>" +
     pillsHtml("home") + toolbarHtml() + renderCollection(list) + "</section>" + navHtml("home") + fabHtml();
@@ -582,9 +667,11 @@ function renderSettings() {
   app.innerHTML = '<section class="screen">' + topbar() + '<div class="section-head"><h3>Настройки</h3></div><div class="settings-list">' +
     setItem("user", "#E8F3FF", "#1E7BF5", "Профиль и приветствие", (data.settings.greeting || "Привет") + " · " + (data.settings.ownerName || "Виталий"), "profile") +
     setItem("palette", "#FFF1E7", "#F97316", "Маскировка приложения", loadLook().name, "disguise") +
+    (window.AndroidAutofill ? setItem("shield", "#E0F2FE", "#0284C7", "Автозаполнение Android", window.AndroidAutofill.isEnabled() ? "Включено · работает на сайтах и в приложениях" : "Выключено · нажмите, чтобы включить", "autofill") : "") +
     setItem("lock", "#FFF1E7", "#F97316", "Сменить код доступа", "Мастер-пароль. Записи будут перешифрованы", "chmaster") +
     setItem("key", "#EDE9FE", "#7C3AED", pinOn ? "Изменить короткий PIN" : "Задать короткий PIN", pinOn ? "PIN включён · смена через мастер-пароль" : "PIN выключен", "chpin") +
     (pinOn ? setItem("unlock", "#FEE2E2", "#EF4444", "Отключить короткий PIN", "Вход только по мастер-паролю", "offpin") : "") +
+    setItem("cloudupload", "#E0F2FE", "#0284C7", "Напоминание о копии", backupReminderLabel(), "backupfreq") +
     setItem("shield", "#DCFCE7", "#16A34A", "Автоблокировка", lock ? ("Через " + lock + " мин бездействия") : "Выключена", "autolock") +
     setItem("upload", "#E0F2FE", "#0284C7", "Импорт", "JSON, CSV или вставка текста", "import") +
     setItem("download", "#FEF9C3", "#D97706", "Экспорт", "Зашифрованная копия, JSON или CSV", "export") +
@@ -774,6 +861,8 @@ async function finishUnlock(raw) {
   state.tab = "home";
   state.authError = "";
   armIdle();
+  syncAutofillCache();
+  await consumePendingAutofill();
   render();
 }
 
@@ -816,6 +905,7 @@ async function createVault() {
   state.tab = "home";
   state.authError = "";
   armIdle();
+  syncAutofillCache();
   render();
   toast(demo ? "Готово, демо-записи добавлены" : "Готово");
 }
@@ -964,6 +1054,12 @@ async function pasteInto(id) {
 }
 
 function downloadFile(filename, text, mime) {
+  try {
+    if (window.AndroidNative && typeof window.AndroidNative.saveExportFile === "function") {
+      window.AndroidNative.saveExportFile(filename, mime || "application/json", String(text ?? ""));
+      return;
+    }
+  } catch {}
   const blob = new Blob([text], { type: mime || "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1173,6 +1269,12 @@ function shareTextFor(it, mode) {
   return lines.join("\n");
 }
 async function doShare(text, title) {
+  try {
+    if (window.AndroidNative && typeof window.AndroidNative.shareText === "function") {
+      window.AndroidNative.shareText(title || loadLook().name || "Запись", String(text ?? ""));
+      return;
+    }
+  } catch {}
   if (navigator.share) {
     try { await navigator.share({ title: title || "Пароль", text }); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
@@ -1312,6 +1414,7 @@ function openName() {
 function openWipe() {
   askMasterSheet("Удалить хранилище", "Все записи на этом устройстве будут удалены. Это нельзя отменить.", () => {
     localStorage.removeItem(STORE_KEY);
+    try { if (window.AndroidAutofill && typeof window.AndroidAutofill.syncEntries === "function") window.AndroidAutofill.syncEntries("[]"); } catch {}
     envelope = null;
     lockVault();
     toast("Хранилище удалено");
@@ -1436,6 +1539,23 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (t.dataset.cropSave) { await applyCropResult(); return; }
+
+
+  if (t.dataset.backupNow) { await exportEncryptedBackup(); if (state.screen === "main") render(); return; }
+  if (t.dataset.backupLater) {
+    data.settings.backupSnoozeUntil = new Date(Date.now() + 7 * 86400000).toISOString();
+    await persist();
+    render();
+    toast("Напомним через неделю");
+    return;
+  }
+  if (t.dataset.backupdays != null) {
+    data.settings.backupReminderDays = Number(t.dataset.backupdays);
+    await persist();
+    closeModal();
+    render();
+    return;
+  }
 
   if (t.dataset.setup) { await createVault(); return; }
   if (t.dataset.unlockMaster) { await unlockWithMaster(t.dataset.unlockMaster); return; }
@@ -1674,6 +1794,11 @@ document.addEventListener("click", async (e) => {
 
   if (t.dataset.set) {
     const a = t.dataset.set;
+    if (a === "backupfreq") { openBackupFreq(); return; }
+    if (a === "autofill") {
+      try { if (window.AndroidAutofill && typeof window.AndroidAutofill.openSystemSettings === "function") window.AndroidAutofill.openSystemSettings(); } catch {}
+      return;
+    }
     if (a === "name") openName();
     else if (a === "chmaster") openChangeMaster();
     else if (a === "chpin") openChangePin();
@@ -1698,26 +1823,17 @@ document.addEventListener("click", async (e) => {
   if (t.dataset.export) {
     const kind = t.dataset.export;
     if (kind === "enc") {
-      const snap = {
-        format: "pm-vault-encrypted",
-        v: 1,
-        kdf: envelope.kdf,
-        master: envelope.master,
-        vault: envelope.vault,
-        exportedAt: new Date().toISOString(),
-      };
-      await persist();
-      snap.master = envelope.master;
-      snap.vault = envelope.vault;
-      downloadFile("pass-manager-backup.vault.json", JSON.stringify(snap, null, 2));
+      await exportEncryptedBackup();
       closeModal();
-      toast("Зашифрованная копия сохранена");
+      if (state.screen === "main") render();
       return;
     }
     const warn = kind === "csv" ? toCsv(data.items) : JSON.stringify({ format: "pm-vault-plain", exportedAt: new Date().toISOString(), items: data.items }, null, 2);
     downloadFile(kind === "csv" ? "pass-manager.csv" : "pass-manager.json", warn, kind === "csv" ? "text/csv" : "application/json");
+    await markBackupDone();
     closeModal();
     toast("Файл сохранён. Он не зашифрован");
+    if (state.screen === "main") render();
     return;
   }
 });
@@ -1785,6 +1901,11 @@ function loadLook() {
 function saveLook(look) {
   localStorage.setItem(LOOK_KEY, JSON.stringify(look));
   applyLook();
+  try {
+    if (window.AndroidDisguise && typeof window.AndroidDisguise.setAppIconAndName === "function") {
+      window.AndroidDisguise.setAppIconAndName(look.preset || "notes", look.name || "Мои заметки");
+    }
+  } catch {}
 }
 function brandMark() {
   const look = loadLook();
@@ -1824,11 +1945,7 @@ function applyLook() {
   manifestBlobUrl = URL.createObjectURL(blob);
   const ml = document.querySelector('link[rel="manifest"]');
   if (ml) ml.href = manifestBlobUrl;
-  try {
-    if (window.AndroidDisguise && typeof window.AndroidDisguise.setAppIconAndName === "function") {
-      window.AndroidDisguise.setAppIconAndName(look.preset || "custom", name);
-    }
-  } catch {}
+
 }
 
 function ensureFileInput(id) {
@@ -2058,6 +2175,99 @@ document.addEventListener("input", (e) => {
     drawCropPreview();
   }
 });
+
+
+function syncAutofillCache() {
+  try {
+    if (!window.AndroidAutofill || typeof window.AndroidAutofill.syncEntries !== "function" || !data) return;
+    const entries = (data.items || [])
+      .filter((x) => x.type === "password" && x.password)
+      .map((x) => ({
+        id: x.id,
+        title: x.title || "Запись",
+        username: x.username || "",
+        password: x.password || "",
+        url: x.url || "",
+      }));
+    window.AndroidAutofill.syncEntries(JSON.stringify(entries));
+  } catch {}
+}
+
+async function consumePendingAutofill() {
+  try {
+    if (!window.AndroidAutofill || typeof window.AndroidAutofill.consumePendingSaves !== "function" || !data) return;
+    const raw = window.AndroidAutofill.consumePendingSaves();
+    if (!raw) return;
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list) || !list.length) return;
+    let added = 0;
+    const now = Date.now();
+    for (const entry of list) {
+      const pw = String(entry.password || "");
+      const user = String(entry.username || "");
+      const url = String(entry.url || "");
+      if (!pw && !user) continue;
+      const dup = (data.items || []).some(
+        (x) => x.type === "password" && x.username === user && x.password === pw && (x.url || "") === url
+      );
+      if (dup) continue;
+      const title = String(entry.title || "").trim() || url.replace(/^https?:\/\//, "").split("/")[0] || "Новая запись";
+      data.items.unshift({
+        id: uid(),
+        type: "password",
+        title,
+        category: "Другое",
+        username: user,
+        password: pw,
+        url,
+        comment: "Сохранено через автозаполнение Android",
+        body: "",
+        fields: [],
+        favorite: false,
+        createdAt: now,
+        updatedAt: now,
+        thumb: { kind: "preset", icon: "globe", color: "blue" },
+      });
+      added++;
+    }
+    if (added > 0) {
+      await persist();
+      toast("Добавлено из автозаполнения: " + added);
+    }
+  } catch {}
+}
+
+window.handleAndroidBack = function() {
+  if (modalRoot && modalRoot.innerHTML.trim()) {
+    closeModal();
+    return true;
+  }
+  if (state.screen === "editor") {
+    if (state.editor && !state.editor.isNew) state.screen = "detail";
+    else state.screen = "main";
+    state.editor = null;
+    render();
+    return true;
+  }
+  if (state.screen === "detail") {
+    state.screen = "main";
+    render();
+    return true;
+  }
+  if (state.screen === "main" && state.tab !== "home") {
+    state.tab = "home";
+    render();
+    return true;
+  }
+  return false;
+};
+
+window.__onAndroidResume = async function() {
+  if (data) {
+    await consumePendingAutofill();
+    if (state.screen === "main" && state.tab === "settings") render();
+  }
+};
 
 function boot() {
   applyLook();

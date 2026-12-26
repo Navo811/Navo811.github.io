@@ -516,18 +516,20 @@ function renderCollection(list) {
 }
 
 function categoryTiles() {
+  const all = (data && data.items) || [];
+  const count = (fn) => all.filter(fn).length;
   const tiles = [
-    ["passwords", "Записи", "files", "#E8F3FF", "#1E7BF5"],
-    ["notes", "Блокнот", "note", "#FFF1E7", "#F97316"],
-    ["favorites", "Избранное", "star", "#FEF9C3", "#D97706"],
-    ["weak", "Слабые", "shield", "#FEE2E2", "#EF4444"],
-    ["cat:Банк", "Банк", "bank", "#DCFCE7", "#16A34A"],
-    ["cat:Почта", "Почта", "mail", "#E0F2FE", "#0284C7"],
-    ["cat:Wi-Fi", "Wi-Fi", "wifi", "#EDE9FE", "#7C3AED"],
-    ["more", "Ещё", "grid", "#F1F5F9", "#475569"],
+    ["passwords", "Записи", "files", "sky", count((x) => x.type === "password")],
+    ["notes", "Блокнот", "note", "peach", count((x) => x.type === "note")],
+    ["favorites", "Избранное", "star", "gold", count((x) => x.favorite)],
+    ["weak", "Слабые", "shield", "rose", count((x) => x.type === "password" && strengthOf(x.password).score < 40)],
+    ["cat:Банк", "Банк", "bank", "mint", count((x) => x.category === "Банк")],
+    ["cat:Почта", "Почта", "mail", "ocean", count((x) => x.category === "Почта")],
+    ["cat:Wi-Fi", "Wi-Fi", "wifi", "violet", count((x) => x.category === "Wi-Fi")],
+    ["more", "Ещё", "grid", "slate", all.length],
   ];
-  return '<div class="cat-grid">' + tiles.map(([id, label, ic, bg, fg]) =>
-    '<button class="cat-tile" data-tile="' + id + '"><div class="cat-ico" style="background:' + bg + ";color:" + fg + '">' + icon(ic) + "</div><span>" + label + "</span></button>"
+  return '<div class="cat-grid">' + tiles.map(([id, label, ic, tone, n]) =>
+    '<button class="cat-tile tone-' + tone + '" data-tile="' + id + '"><span class="cat-count">' + n + '</span><div class="cat-ico">' + icon(ic) + '</div><span class="cat-label">' + label + '</span></button>' 
   ).join("") + "</div>";
 }
 

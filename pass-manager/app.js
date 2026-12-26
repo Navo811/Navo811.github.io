@@ -4,7 +4,8 @@
 const STORE_KEY = "pm.vault.v1";
 const ITER_MASTER = 210000;
 const ITER_PIN = 120000;
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
+const LOOK_KEY = "pm.look.v1";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const app = $("#app");
@@ -12,46 +13,62 @@ const toastEl = $("#toast");
 const modalRoot = $("#modal-root");
 
 const ICONS = {
-  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-  unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
-  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>',
-  sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
-  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11V10.5"/></svg>',
-  vault: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7M12 17v-1.8M8.8 12H7M17 12h-1.8"/></svg>',
-  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v6h6M9 13h6M9 17h4"/></svg>',
-  wand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 16 8"/><path d="M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 13l.7 1.4L21 15l-1.3.6L19 17l-.7-1.4L17 15l1.3-.6z"/></svg>',
-  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>',
-  paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>',
-  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-  eyeoff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-1.2"/><path d="M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 3.8M6.1 6.1C3.7 7.8 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.9-.8"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>',
-  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.6 14.5 9l5.9.6-4.4 3.9 1.3 5.8L12 16.8 6.7 19.3 8 13.5 3.6 9.6 9.5 9z"/></svg>',
-  staro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6 14.5 9l5.9.6-4.4 3.9 1.3 5.8L12 16.8 6.7 19.3 8 13.5 3.6 9.6 9.5 9z"/></svg>',
-  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8 15.7 6.4M8.2 13.2l7.5 4.4"/></svg>',
-  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>',
-  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>',
-  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></svg>',
-  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
-  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="M11.5 12.5 20 4M16 5l3 3"/></svg>',
-  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.8 2.5 13.2 0 16M12 4c-2.5 2.8-2.5 13.2 0 16"/></svg>',
-  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
-  bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18"/></svg>',
-  cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.2 11h10.3L20 7H7"/></svg>',
-  game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 13h4M10 11v4M16 12h.01M18 14h.01"/></svg>',
-  wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9a12 12 0 0 1 16 0M7 12.5a7.5 7.5 0 0 1 10 0M10 16a3 3 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>',
-  card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>',
-  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/></svg>',
-  work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg>',
-  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 18 4 21l4-2h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v11z"/></svg>',
-  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>',
-  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>',
-  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M8 9l4-4 4 4"/><path d="M5 19h14"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
-  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5L6 16z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
-  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 19c1.5-3.2 4-4.5 7-4.5S17.5 15.8 19 19"/></svg>',
-  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.2-5.5"/><path d="M20 5v5h-5"/></svg>',
+  lock: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>',
+  unlock: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 9.9-1" /></svg>',
+  search: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg>',
+  sliders: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4" /> <line x1="10" x2="3" y1="4" y2="4" /> <line x1="21" x2="12" y1="12" y2="12" /> <line x1="8" x2="3" y1="12" y2="12" /> <line x1="21" x2="16" y1="20" y2="20" /> <line x1="12" x2="3" y1="20" y2="20" /> <line x1="14" x2="14" y1="2" y2="6" /> <line x1="8" x2="8" y1="10" y2="14" /> <line x1="16" x2="16" y1="18" y2="22" /></svg>',
+  home: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>',
+  vault: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3a2 2 0 0 1-2-2V2" /> <path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" /> <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" /></svg>',
+  files: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3a2 2 0 0 1-2-2V2" /> <path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" /> <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" /></svg>',
+  note: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></svg>',
+  wand: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /> <path d="m14 7 3 3" /> <path d="M5 6v4" /> <path d="M19 14v4" /> <path d="M10 2v2" /> <path d="M7 8H3" /> <path d="M21 16h-4" /> <path d="M11 3H9" /></svg>',
+  settings: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></svg>',
+  copy: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>',
+  paste: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H9a1 1 0 0 0-1 1v2c0 .6.4 1 1 1h6c.6 0 1-.4 1-1V3c0-.6-.4-1-1-1Z" /> <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2M16 4h2a2 2 0 0 1 2 2v2M11 14h10" /> <path d="m17 10 4 4-4 4" /></svg>',
+  eye: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></svg>',
+  eyeoff: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></svg>',
+  plus: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>',
+  back: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>',
+  star: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></svg>',
+  staro: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></svg>',
+  share: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>',
+  edit: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg>',
+  trash: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></svg>',
+  list: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01" /> <path d="M3 18h.01" /> <path d="M3 6h.01" /> <path d="M8 12h13" /> <path d="M8 18h13" /> <path d="M8 6h13" /></svg>',
+  grid: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg>',
+  key: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>',
+  globe: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg>',
+  mail: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>',
+  bank: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></svg>',
+  cart: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1" /> <circle cx="19" cy="21" r="1" /> <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></svg>',
+  game: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></svg>',
+  wifi: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg>',
+  card: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /></svg>',
+  shield: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg>',
+  work: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></svg>',
+  chat: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg>',
+  image: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>',
+  download: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="7 10 12 15 17 10" /> <line x1="12" x2="12" y1="15" y2="3" /></svg>',
+  upload: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="17 8 12 3 7 8" /> <line x1="12" x2="12" y1="3" y2="15" /></svg>',
+  check: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>',
+  bell: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg>',
+  user: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg>',
+  refresh: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg>',
+  notes: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z" /> <path d="M15 3v4a2 2 0 0 0 2 2h4" /></svg>',
+  calculator: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></svg>',
+  calendar: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></svg>',
+  sun: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg>',
+  book: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>',
+  wallet: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>',
+  folder: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>',
+  compass: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" /></svg>',
+  crop: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14" /> <path d="M18 22V8a2 2 0 0 0-2-2H2" /></svg>',
+  camera: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /> <circle cx="12" cy="13" r="3" /></svg>',
+  smile: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>',
+  zoom: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></svg>',
+  chevron: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>',
+  palette: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg>',
+  move: '<svg class="lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20" /> <path d="m15 19-3 3-3-3" /> <path d="m19 9 3 3-3 3" /> <path d="M2 12h20" /> <path d="m5 9-3 3 3 3" /> <path d="m9 5 3-3 3 3" /></svg>',
 };
 
 const PRESET_ICONS = ["key", "globe", "mail", "bank", "cart", "game", "wifi", "card", "shield", "work", "chat", "note", "lock", "star", "user", "image"];
@@ -431,9 +448,9 @@ function fieldHtml(opts) {
 function navHtml(active) {
   const items = [
     ["home", "Главная", "home"],
-    ["vault", "Хранилище", "vault"],
-    ["notes", "Записная", "note"],
-    ["generator", "Генератор", "wand"],
+    ["vault", "Записи", "vault"],
+    ["notes", "Блокнот", "note"],
+    ["generator", "Подбор", "wand"],
     ["settings", "Настройки", "settings"],
   ];
   return '<nav class="bottom-nav">' + items.map(([id, label, ic]) =>
@@ -441,19 +458,29 @@ function navHtml(active) {
   ).join("") + "</nav>";
 }
 
+function avatarHtml(cls) {
+  const st = (data && data.settings) || {};
+  const av = st.avatar;
+  const name = st.ownerName || "Виталий";
+  const letter = esc((name.trim().charAt(0) || "В").toUpperCase());
+  const klass = "avatar " + (cls || "");
+  if (av && av.kind === "image" && av.data) return '<div class="' + klass + '"><img alt="" src="' + av.data + '"></div>';
+  if (av && av.kind === "icon") return '<div class="' + klass + '" style="background:' + (COLORS[av.color] || COLORS.blue) + '">' + icon(av.icon || "user") + "</div>";
+  return '<div class="' + klass + '">' + letter + "</div>";
+}
 function topbar() {
   const name = (data && data.settings.ownerName) || "Виталий";
-  const letter = esc(name.trim().charAt(0).toUpperCase() || "В");
-  return '<header class="topbar"><div class="who"><div class="avatar">' + letter + '</div><div><div class="hello">Привет 👋</div><div class="name">' + esc(name) + '</div></div></div><div class="top-actions"><button class="icon-btn" data-lock="1" aria-label="Заблокировать">' + icon("lock") + '</button><button class="icon-btn" data-go-import="1" aria-label="Импорт и настройки">' + icon("upload") + "</button></div></header>";
+  const hello = (data && data.settings.greeting) || "Привет";
+  return '<header class="topbar"><button class="who" data-profile="1" type="button">' + avatarHtml() + '<div><div class="hello">' + esc(hello) + '</div><div class="name">' + esc(name) + '</div></div></button><div class="top-actions"><button class="icon-btn" data-lock="1" aria-label="Заблокировать">' + icon("lock") + '</button><button class="icon-btn" data-disguise="1" aria-label="Маскировка приложения">' + icon("palette") + "</button></div></header>";
 }
 
 function searchRow() {
-  return '<div class="search-row"><label class="search">' + icon("search") + '<input id="search" type="search" placeholder="Поиск по хранилищу..." value="' + esc(state.query) + '"></label><button class="square-btn" data-sort="1" aria-label="Сортировка">' + icon("sliders") + "</button></div>";
+  return '<div class="search-row"><label class="search">' + icon("search") + '<input id="search" type="search" placeholder="Поиск по записям..." value="' + esc(state.query) + '"></label><button class="square-btn" data-sort="1" aria-label="Сортировка">' + icon("sliders") + "</button></div>";
 }
 
 function pillsHtml(scope) {
   const pills = [["all", "Все"]];
-  if (scope === "home") pills.push(["passwords", "Пароли"], ["notes", "Заметки"]);
+  if (scope === "home") pills.push(["passwords", "Записи"], ["notes", "Блокнот"]);
   pills.push(["favorites", "Избранное"], ["weak", "Слабые"]);
   const cats = scope === "notes" ? NOTE_CATS : scope === "vault" ? PASS_CATS : [...new Set([...PASS_CATS, ...NOTE_CATS])];
   return '<div class="pills">' + pills.map(([id, label]) => '<button class="pill' + (state.filter === id && !state.category ? " active" : "") + '" data-filter="' + id + '">' + label + "</button>").join("") +
@@ -470,15 +497,15 @@ function listCard(it) {
   const st = itemStrength(it);
   const sub = it.type === "note" ? (it.body || "Пустая заметка") : (it.username || it.url || "Без логина");
   return '<article class="card item-list" data-open="' + it.id + '"><div class="item-top">' + thumbHtml(it) +
-    '<div class="item-meta"><div class="item-title">' + (it.favorite ? '<span class="fav-star">★ </span>' : "") + esc(it.title || "Без названия") + '</div><div class="item-sub">' + esc(sub) + "</div></div>" +
-    '<span class="tag' + (it.type === "note" ? " blue" : "") + '">' + esc(it.category || (it.type === "note" ? "Заметка" : "Пароль")) + "</span></div>" +
+    '<div class="item-meta"><div class="item-title">' + (it.favorite ? '<span class="fav-star">' + icon("star") + "</span>" : "") + esc(it.title || "Без названия") + '</div><div class="item-sub">' + esc(sub) + "</div></div>" +
+    '<span class="tag' + (it.type === "note" ? " blue" : "") + '">' + esc(it.category || (it.type === "note" ? "Блокнот" : "Запись")) + "</span></div>" +
     (st ? strengthBar(st) : '<div class="note-preview">' + esc((it.body || "").slice(0, 140)) + "</div>") +
     '<div class="dates">Изменено: ' + fmtDate(it.updatedAt) + " · Создано: " + fmtDate(it.createdAt) + "</div>" +
     '<div class="item-actions"><button class="mini" data-open="' + it.id + '">' + icon("eye") + ' Открыть</button><button class="mini primary" data-copyitem="' + it.id + '">' + icon("copy") + " Копировать</button></div></article>";
 }
 function gridCard(it) {
   const st = itemStrength(it);
-  return '<article class="tile" data-open="' + it.id + '">' + thumbHtml(it) + '<div class="tile-body"><div class="item-title">' + (it.favorite ? '<span class="fav-star">★ </span>' : "") + esc(it.title || "Без названия") + '</div><span class="tag' + (it.type === "note" ? " blue" : "") + '" style="align-self:flex-start;max-width:100%">' + esc(it.category || (it.type === "note" ? "Заметка" : "Пароль")) + "</span>" +
+  return '<article class="tile" data-open="' + it.id + '">' + thumbHtml(it) + '<div class="tile-body"><div class="item-title">' + (it.favorite ? '<span class="fav-star">' + icon("star") + "</span>" : "") + esc(it.title || "Без названия") + '</div><span class="tag' + (it.type === "note" ? " blue" : "") + '" style="align-self:flex-start;max-width:100%">' + esc(it.category || (it.type === "note" ? "Блокнот" : "Запись")) + "</span>" +
     (st ? strengthBar(st) : '<div class="dates">' + esc((it.body || "").slice(0, 48)) + "</div>") +
     '<div class="dates">' + fmtDate(it.updatedAt) + "</div></div></article>";
 }
@@ -490,8 +517,8 @@ function renderCollection(list) {
 
 function categoryTiles() {
   const tiles = [
-    ["passwords", "Пароли", "key", "#E8F3FF", "#1E7BF5"],
-    ["notes", "Заметки", "note", "#FFF1E7", "#F97316"],
+    ["passwords", "Записи", "files", "#E8F3FF", "#1E7BF5"],
+    ["notes", "Блокнот", "note", "#FFF1E7", "#F97316"],
     ["favorites", "Избранное", "star", "#FEF9C3", "#D97706"],
     ["weak", "Слабые", "shield", "#FEE2E2", "#EF4444"],
     ["cat:Банк", "Банк", "bank", "#DCFCE7", "#16A34A"],
@@ -508,7 +535,7 @@ function renderHome() {
   const vs = vaultScore();
   const list = filteredItems("home");
   app.innerHTML = '<section class="screen">' + topbar() + searchRow() +
-    '<div class="hero"><div class="eyebrow">Защита хранилища</div><h2>' + esc(vs.label) + "</h2><p>" + (vs.total ? ("Паролей: " + vs.total + (vs.weak ? " · слабых: " + vs.weak : " · слабых нет")) : "Добавьте пароли, чтобы увидеть оценку") + '</p><button class="btn btn-orange" data-weak="1">' + icon("shield") + ' Слабые пароли</button><div class="hero-score"><div><b>' + vs.score + '%</b><span>надёжность</span></div></div></div>' +
+    '<div class="hero"><div class="eyebrow">Индекс порядка</div><h2>' + esc(vs.label) + "</h2><p>" + (vs.total ? ("Записей: " + vs.total + (vs.weak ? " · слабых: " + vs.weak : " · слабых нет")) : "Добавьте записи, чтобы увидеть оценку") + '</p><button class="btn btn-orange" data-weak="1">' + icon("shield") + ' Требуют внимания</button><div class="hero-score"><div><b>' + vs.score + '%</b><span>порядок</span></div></div></div>' +
     '<div class="section-head"><h3>Разделы</h3><button class="linkish" data-tab="vault">Все</button></div>' + categoryTiles() +
     '<div class="section-head"><h3>Записи</h3><span class="linkish">' + list.length + "</span></div>" +
     pillsHtml("home") + toolbarHtml() + renderCollection(list) + "</section>" + navHtml("home") + fabHtml();
@@ -519,13 +546,13 @@ function fabHtml() {
 function renderVault() {
   const list = filteredItems("vault");
   app.innerHTML = '<section class="screen">' + topbar() + searchRow() +
-    '<div class="section-head"><h3>Хранилище</h3><span class="linkish">' + list.length + "</span></div>" +
+    '<div class="section-head"><h3>Записи</h3><span class="linkish">' + list.length + "</span></div>" +
     pillsHtml("vault") + toolbarHtml() + renderCollection(list) + "</section>" + navHtml("vault") + fabHtml();
 }
 function renderNotes() {
   const list = filteredItems("notes");
   app.innerHTML = '<section class="screen">' + topbar() + searchRow() +
-    '<div class="section-head"><h3>Записная книжка</h3><span class="linkish">' + list.length + "</span></div>" +
+    '<div class="section-head"><h3>Блокнот</h3><span class="linkish">' + list.length + "</span></div>" +
     pillsHtml("notes") + toolbarHtml() + renderCollection(list) + "</section>" + navHtml("notes") + fabHtml();
 }
 
@@ -543,16 +570,17 @@ function genControls(prefix) {
 }
 function renderGenerator() {
   if (!state.gen.value) state.gen.value = generatePassword(state.gen);
-  app.innerHTML = '<section class="screen">' + topbar() + '<div class="section-head"><h3>Генератор паролей</h3></div>' + genControls("gen") +
-    '<div class="row-btns"><button class="btn btn-orange btn-block" data-genapplynew="1">' + icon("plus") + " Создать запись с этим паролем</button></div></section>" + navHtml("generator");
+  app.innerHTML = '<section class="screen">' + topbar() + '<div class="section-head"><h3>Подбор</h3></div>' + genControls("gen") +
+    '<div class="row-btns"><button class="btn btn-orange btn-block" data-genapplynew="1">' + icon("plus") + " Создать запись с этим значением</button></div></section>" + navHtml("generator");
 }
 
 function renderSettings() {
   const pinOn = !!(envelope && envelope.pin);
   const lock = (data && data.settings.autoLockMin) ?? 5;
   app.innerHTML = '<section class="screen">' + topbar() + '<div class="section-head"><h3>Настройки</h3></div><div class="settings-list">' +
-    setItem("user", "#E8F3FF", "#1E7BF5", "Имя в приветствии", data.settings.ownerName || "Виталий", "name") +
-    setItem("lock", "#FFF1E7", "#F97316", "Сменить мастер-пароль", "Хранилище будет перешифровано", "chmaster") +
+    setItem("user", "#E8F3FF", "#1E7BF5", "Профиль и приветствие", (data.settings.greeting || "Привет") + " · " + (data.settings.ownerName || "Виталий"), "profile") +
+    setItem("palette", "#FFF1E7", "#F97316", "Маскировка приложения", loadLook().name, "disguise") +
+    setItem("lock", "#FFF1E7", "#F97316", "Сменить код доступа", "Мастер-пароль. Записи будут перешифрованы", "chmaster") +
     setItem("key", "#EDE9FE", "#7C3AED", pinOn ? "Изменить короткий PIN" : "Задать короткий PIN", pinOn ? "PIN включён · смена через мастер-пароль" : "PIN выключен", "chpin") +
     (pinOn ? setItem("unlock", "#FEE2E2", "#EF4444", "Отключить короткий PIN", "Вход только по мастер-паролю", "offpin") : "") +
     setItem("shield", "#DCFCE7", "#16A34A", "Автоблокировка", lock ? ("Через " + lock + " мин бездействия") : "Выключена", "autolock") +
@@ -563,7 +591,7 @@ function renderSettings() {
     '</div><p class="hint center" style="margin-top:16px">Версия ' + APP_VERSION + " · данные шифруются AES-256-GCM и хранятся только на устройстве</p></section>" + navHtml("settings");
 }
 function setItem(ic, bg, fg, title, sub, act) {
-  return '<button class="set-item" data-set="' + act + '"><span class="set-ico" style="background:' + bg + ";color:" + fg + '">' + icon(ic) + "</span><span><b>" + esc(title) + "</b><small>" + esc(sub) + '</small></span><span class="chev">›</span></button>';
+  return '<button class="set-item" data-set="' + act + '"><span class="set-ico" style="background:' + bg + ";color:" + fg + '">' + icon(ic) + "</span><span><b>" + esc(title) + "</b><small>" + esc(sub) + '</small></span><span class="chev">' + icon('chevron') + '</span></button>';
 }
 
 function findItem(id) { return (data.items || []).find((x) => x.id === id); }
@@ -595,7 +623,7 @@ function renderDetail() {
   }
   app.innerHTML = '<section class="screen no-nav"><div class="detail-hero">' + thumbHtml(it, "lg") +
     '<div class="hero-nav"><button class="icon-btn" data-back="1" aria-label="Назад">' + icon("back") + '</button><div class="top-actions"><button class="icon-btn" data-fav="' + it.id + '" aria-label="Избранное">' + icon(it.favorite ? "star" : "staro") + '</button><button class="icon-btn" data-edit="' + it.id + '" aria-label="Изменить">' + icon("edit") + "</button></div></div></div>" +
-    '<div class="detail-body"><div class="detail-title-row"><h1>' + esc(it.title || "Без названия") + '</h1><span class="tag' + (it.type === "note" ? " blue" : "") + '">' + esc(it.category || (it.type === "note" ? "Заметка" : "Пароль")) + "</span></div>" +
+    '<div class="detail-body"><div class="detail-title-row"><h1>' + esc(it.title || "Без названия") + '</h1><span class="tag' + (it.type === "note" ? " blue" : "") + '">' + esc(it.category || (it.type === "note" ? "Блокнот" : "Запись")) + "</span></div>" +
     (it.username ? '<p class="muted" style="margin:6px 0 0">' + esc(it.username) + "</p>" : "") +
     (st ? '<div style="margin-top:10px">' + strengthBar(st) + "</div>" : "") +
     fields +
@@ -621,8 +649,8 @@ function renderEditor() {
   const it = ed.item;
   const cats = it.type === "note" ? NOTE_CATS : PASS_CATS;
   const st = strengthOf(it.password);
-  let html = '<section class="screen no-nav"><div class="page-title"><button class="back-btn" data-back="1">' + icon("back") + "</button><h1>" + (ed.isNew ? (it.type === "note" ? "Новая заметка" : "Новый пароль") : "Изменить") + '</h1><button class="icon-btn" data-favdraft="1">' + icon(it.favorite ? "star" : "staro") + "</button></div>";
-  html += '<div class="card"><div class="thumb-picker">' + thumbHtml(it).replace('class="thumb', 'class="thumb thumb-preview') + '<div><b>Превью и миниатюра</b><p class="hint" style="margin:4px 0 8px">Фото из галереи или готовая иконка</p><div class="row-btns" style="margin:0"><button class="btn btn-ghost" data-pickimg="1">' + icon("image") + ' Фото</button><button class="btn btn-ghost" data-presets="1">Иконки</button></div></div></div>';
+  let html = '<section class="screen no-nav"><div class="page-title"><button class="back-btn" data-back="1">' + icon("back") + "</button><h1>" + (ed.isNew ? (it.type === "note" ? "Новая заметка" : "Новая запись") : "Изменить") + '</h1><button class="icon-btn" data-favdraft="1">' + icon(it.favorite ? "star" : "staro") + "</button></div>";
+  html += '<div class="card"><div class="thumb-picker">' + thumbHtml(it).replace('class="thumb', 'class="thumb thumb-preview') + '<div><b>Превью и миниатюра</b><p class="hint" style="margin:4px 0 8px">Фото из галереи или готовая иконка</p><div class="row-btns" style="margin:0"><button class="btn btn-ghost" data-pickimg="1">' + icon("image") + ' Фото</button><button class="btn btn-ghost" data-presets="1">Иконки</button>' + (it.thumb && it.thumb.kind === "image" ? '<button class="btn btn-ghost" data-crop-thumb="1">' + icon("crop") + ' Кадр</button>' : '') + '</div></div></div>';
   html += fieldHtml({ id: "f-title", label: "Название", value: it.title, bind: "title", placeholder: "Например, Почта" });
   html += '<div class="field"><span>Категория</span><div class="pills">' + cats.map((c) => '<button type="button" class="pill' + (it.category === c ? " active" : "") + '" data-setcat="' + esc(c) + '">' + esc(c) + "</button>").join("") + "</div></div>";
   html += fieldHtml({ id: "f-cat", label: "Своя категория", value: it.category, bind: "category" });
@@ -653,27 +681,27 @@ function renderEditor() {
 }
 
 function renderSetup() {
-  app.innerHTML = '<section class="screen auth"><div class="brand-lock">' + icon("lock") + '</div><h1>Менеджер паролей</h1><p class="lead">Создайте мастер-пароль. Им шифруется всё хранилище на этом устройстве.</p><div class="auth-card">' +
+  app.innerHTML = '<section class="screen auth">' + brandMark() + '<h1>' + esc(loadLook().name) + '</h1><p class="lead">Задайте код доступа, чтобы открывать записи.</p><div class="auth-card">' +
     fieldHtml({ id: "su-name", label: "Ваше имя", value: "Виталий", bind: "setup-name" }) +
-    fieldHtml({ id: "su-master", label: "Мастер-пароль", value: "", bind: "setup-master", secret: true, placeholder: "Минимум 6 символов" }) +
+    fieldHtml({ id: "su-master", label: "Код доступа", value: "", bind: "setup-master", secret: true, placeholder: "Минимум 6 символов" }) +
     '<div id="su-strength"></div>' +
-    fieldHtml({ id: "su-master2", label: "Повторите мастер-пароль", value: "", bind: "setup-master2", secret: true }) +
+    fieldHtml({ id: "su-master2", label: "Повторите код доступа", value: "", bind: "setup-master2", secret: true }) +
     fieldHtml({ id: "su-pin", label: "Короткий PIN, 4–6 цифр (необязательно)", value: "", bind: "setup-pin", secret: true, inputType: "password", placeholder: "Например, 1234" }) +
     fieldHtml({ id: "su-pin2", label: "Повторите PIN", value: "", bind: "setup-pin2", secret: true }) +
     '<label class="check"><input id="su-demo" type="checkbox" checked> <span>Добавить демо-записи для проверки</span></label>' +
-    '<p class="hint">Мастер-пароль нельзя восстановить. Если его забыть, данные не открыть.</p>' +
+    '<p class="hint">Код доступа нельзя восстановить. Если его забыть, записи не открыть.</p>' +
     (state.authError ? '<p class="warn">' + esc(state.authError) + "</p>" : "") +
-    '<button class="btn btn-primary btn-block" data-setup="1">Создать хранилище</button></div></section>';
+    '<button class="btn btn-primary btn-block" data-setup="1">Продолжить</button></div></section>';
 }
 
 function renderMasterUnlock(opts = {}) {
-  const title = opts.title || "Введите мастер-пароль";
-  const lead = opts.lead || "Хранилище заблокировано";
-  app.innerHTML = '<section class="screen auth"><div class="brand-lock">' + icon("lock") + "</div><h1>" + esc(title) + '</h1><p class="lead">' + esc(lead) + '</p><div class="auth-card">' +
-    fieldHtml({ id: "un-master", label: "Мастер-пароль", value: "", secret: true }) +
+  const title = opts.title || "Введите код доступа";
+  const lead = opts.lead || loadLook().name;
+  app.innerHTML = '<section class="screen auth">' + brandMark() + '<h1>' + esc(title) + '</h1><p class="lead">' + esc(lead) + '</p><div class="auth-card">' +
+    fieldHtml({ id: "un-master", label: "Код доступа", value: "", secret: true }) +
     (state.authError ? '<p class="warn">' + esc(state.authError) + "</p>" : "") +
     '<button class="btn btn-primary btn-block" data-unlock-master="' + esc(opts.mode || "unlock") + '">Открыть</button>' +
-    (envelope && envelope.pin && !envelope.pinLocked && (opts.mode || "unlock") === "unlock" ? '<button class="text-link" data-pin-screen="1">Войти по короткому PIN</button>' : "") +
+    (envelope && envelope.pin && !envelope.pinLocked && (opts.mode || "unlock") === "unlock" ? '<button class="text-link" data-pin-screen="1">Войти по короткому коду</button>' : "") +
     "</div></section>";
   setTimeout(() => $("#un-master") && $("#un-master").focus(), 50);
 }
@@ -681,16 +709,16 @@ function renderMasterUnlock(opts = {}) {
 function renderPin() {
   const len = (envelope && envelope.pinLength) || 4;
   const dots = Math.max(len, state.pinBuf.length, 4);
-  let title = "Короткий пароль";
-  let lead = "Введите PIN";
+  let title = loadLook().name;
+  let lead = "Введите код";
   if (state.pinMode === "reset-new") { title = "Новый PIN"; lead = "Придумайте PIN из 4–6 цифр"; }
   if (state.pinMode === "reset-confirm") { title = "Повторите PIN"; lead = "Введите новый PIN ещё раз"; }
-  app.innerHTML = '<section class="screen auth"><div class="brand-lock">' + icon("key") + "</div><h1>" + title + '</h1><p class="lead">' + lead + "</p>" +
+  app.innerHTML = '<section class="screen auth">' + brandMark() + '<h1>' + title + '</h1><p class="lead">' + lead + "</p>" +
     '<div class="pin-dots' + (state.authError ? " shake" : "") + '">' + Array.from({ length: Math.min(6, dots) }, (_, i) => '<i class="' + (i < state.pinBuf.length ? "on" : "") + '"></i>').join("") + "</div>" +
     (state.authError ? '<p class="warn center">' + esc(state.authError) + "</p>" : "") +
     '<div class="pad">' + [1,2,3,4,5,6,7,8,9].map((n) => '<button data-digit="' + n + '">' + n + "</button>").join("") +
     '<button class="soft" data-pin-clear="1">Стереть</button><button data-digit="0">0</button><button class="soft" data-pin-ok="1">OK</button></div>' +
-    (state.pinMode === "unlock" ? '<button class="text-link" data-master-screen="1">Войти по мастер-паролю</button><button class="text-link" data-forgot-pin="1">Забыли PIN? Сбросить через мастер-пароль</button>' : '<button class="text-link" data-pin-cancel="1">Отмена</button>') +
+    (state.pinMode === "unlock" ? '<button class="text-link" data-master-screen="1">Войти по коду доступа</button><button class="text-link" data-forgot-pin="1">Забыли код? Сбросить через код доступа</button>' : '<button class="text-link" data-pin-cancel="1">Отмена</button>') +
     "</section>";
 }
 
@@ -787,7 +815,7 @@ async function createVault() {
   state.authError = "";
   armIdle();
   render();
-  toast(demo ? "Хранилище создано, демо-записи добавлены" : "Хранилище создано");
+  toast(demo ? "Готово, демо-записи добавлены" : "Готово");
 }
 
 async function unlockWithMaster(mode) {
@@ -1340,6 +1368,73 @@ document.addEventListener("click", async (e) => {
   if (t.hasAttribute("data-close") && (t.classList.contains("modal-back") ? e.target === t : true) && t.closest(".sheet")) { closeModal(); return; }
   if (t.dataset.close && t.tagName === "BUTTON") { closeModal(); return; }
 
+
+  if (t.dataset.profile || t.dataset.set === "profile" || t.dataset.set === "name") { openProfile(); return; }
+  if (t.dataset.disguise || t.dataset.set === "disguise") { openDisguise(); return; }
+  if (t.dataset.profileSave) {
+    syncProfileDraft();
+    data.settings.greeting = (state.profileDraft.greeting || "").trim() || "Привет";
+    data.settings.ownerName = (state.profileDraft.ownerName || "").trim() || "Виталий";
+    data.settings.avatar = state.profileDraft.avatar || { kind: "initials" };
+    await persist();
+    closeModal();
+    render();
+    toast("Профиль сохранён");
+    return;
+  }
+  if (t.dataset.avatarPhoto) { syncProfileDraft(); ensureFileInput("avatarfile").click(); return; }
+  if (t.dataset.avatarCrop) {
+    syncProfileDraft();
+    const av = state.profileDraft && state.profileDraft.avatar;
+    if (av && av.kind === "image") openCropper(av.source || av.data, "avatar", "circle");
+    return;
+  }
+  if (t.dataset.avatarInitials) { syncProfileDraft(); state.profileDraft.avatar = { kind: "initials" }; renderProfileSheet(); return; }
+  if (t.dataset.avatarIcon) { syncProfileDraft(); state.profileDraft.avatar = { kind: "icon", icon: t.dataset.avatarIcon, color: "blue" }; renderProfileSheet(); return; }
+  if (t.dataset.lookPreset) {
+    syncLookDraft();
+    const p = LOOK_PRESETS.find((x) => x.id === t.dataset.lookPreset);
+    if (p) { state.lookDraft.name = p.name; state.lookDraft.preset = p.id; state.lookDraft.icon = p.icon; state.lookDraft.color = p.color; state.lookDraft.customIcon = ""; }
+    renderDisguiseSheet();
+    return;
+  }
+  if (t.dataset.lookIcon) {
+    syncLookDraft();
+    const p = LOOK_PRESETS.find((x) => x.id === t.dataset.lookIcon);
+    if (p) { state.lookDraft.icon = p.icon; state.lookDraft.color = p.color; state.lookDraft.preset = p.id; state.lookDraft.customIcon = ""; }
+    renderDisguiseSheet();
+    return;
+  }
+  if (t.dataset.lookPhoto) { syncLookDraft(); ensureFileInput("lookfile").click(); return; }
+  if (t.dataset.lookCrop) {
+    syncLookDraft();
+    if (state.lookDraft && state.lookDraft.customIcon) openCropper(state.lookDraft.customSource || state.lookDraft.customIcon, "look", "square");
+    return;
+  }
+  if (t.dataset.lookSave) {
+    syncLookDraft();
+    const look = state.lookDraft || loadLook();
+    look.name = (look.name || "").trim() || "Мои заметки";
+    saveLook(look);
+    closeModal();
+    render();
+    toast("Вид приложения обновлён");
+    return;
+  }
+  if (t.dataset.cropThumb) {
+    syncEditorFromDom();
+    const th = state.editor && state.editor.item.thumb;
+    if (th && th.kind === "image") openCropper(th.source || th.data, "thumb", "square");
+    return;
+  }
+  if (t.dataset.cropCancel) {
+    if (crop.target === "avatar") renderProfileSheet();
+    else if (crop.target === "look") renderDisguiseSheet();
+    else closeModal();
+    return;
+  }
+  if (t.dataset.cropSave) { await applyCropResult(); return; }
+
   if (t.dataset.setup) { await createVault(); return; }
   if (t.dataset.unlockMaster) { await unlockWithMaster(t.dataset.unlockMaster); return; }
   if (t.dataset.pinScreen) { state.screen = "pin"; state.pinMode = "unlock"; state.authError = ""; state.pinBuf = ""; render(); return; }
@@ -1638,10 +1733,8 @@ document.addEventListener("change", async (e) => {
     try {
       syncEditorFromDom();
       const dataUrl = await compressImage(t.files[0]);
-      state.editor.item.thumb = { kind: "image", data: dataUrl };
       closeModal();
-      renderEditor();
-      toast("Миниатюра обновлена");
+      openCropper(dataUrl, "thumb", "square");
     } catch { toast("Не удалось прочитать изображение"); }
     return;
   }
@@ -1662,7 +1755,310 @@ document.addEventListener("visibilitychange", () => {
 });
 ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => armIdle(), { passive: true }));
 
+
+const LOOK_PRESETS = [
+  { id: "notes", name: "Заметки", icon: "notes", color: "blue" },
+  { id: "organizer", name: "Органайзер", icon: "folder", color: "teal" },
+  { id: "calculator", name: "Калькулятор", icon: "calculator", color: "slate" },
+  { id: "diary", name: "Дневник", icon: "book", color: "orange" },
+  { id: "calendar", name: "Календарь", icon: "calendar", color: "violet" },
+  { id: "weather", name: "Погода", icon: "sun", color: "amber" },
+  { id: "finance", name: "Финансы", icon: "wallet", color: "green" },
+  { id: "compass", name: "Компас", icon: "compass", color: "pink" },
+];
+const AVATAR_ICONS = ["user", "smile", "star", "notes", "book", "sun", "folder", "compass"];
+
+function defaultLook() {
+  return { name: "Мои заметки", preset: "notes", icon: "notes", color: "blue", customIcon: "" };
+}
+function loadLook() {
+  try {
+    const raw = localStorage.getItem(LOOK_KEY);
+    if (!raw) return defaultLook();
+    return Object.assign(defaultLook(), JSON.parse(raw));
+  } catch {
+    return defaultLook();
+  }
+}
+function saveLook(look) {
+  localStorage.setItem(LOOK_KEY, JSON.stringify(look));
+  applyLook();
+}
+function brandMark() {
+  const look = loadLook();
+  if (look.customIcon) return '<div class="brand-lock brand-img"><img alt="" src="' + look.customIcon + '"></div>';
+  return '<div class="brand-lock" style="background:' + (COLORS[look.color] || COLORS.blue) + '">' + icon(look.icon || "notes") + "</div>";
+}
+function lookIconDataUrl(look) {
+  if (look.customIcon) return look.customIcon;
+  const iconSvg = ICONS[look.icon] || ICONS.notes || "";
+  const inner = iconSvg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+  const grads = {
+    blue: ["#3B9EFF", "#1E7BF5"], orange: ["#FFB067", "#F97316"], violet: ["#A78BFA", "#7C3AED"],
+    green: ["#4ADE80", "#16A34A"], pink: ["#F9A8D4", "#EC4899"], teal: ["#5EEAD4", "#0D9488"],
+    slate: ["#94A3B8", "#475569"], amber: ["#FCD34D", "#D97706"],
+  };
+  const g = grads[look.color] || grads.blue;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g[0] + '"/><stop offset="1" stop-color="' + g[1] + '"/></linearGradient></defs><rect width="128" height="128" rx="32" fill="url(#g)"/><g transform="translate(32 32) scale(2.666)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + "</g></svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+let manifestBlobUrl = null;
+function applyLook() {
+  const look = loadLook();
+  const name = look.name || "Мои заметки";
+  document.title = name;
+  const href = lookIconDataUrl(look);
+  document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((link) => {
+    link.href = href;
+    link.type = look.customIcon ? "image/jpeg" : "image/svg+xml";
+  });
+  const manifest = {
+    name, short_name: name, lang: "ru", start_url: "./", display: "standalone",
+    background_color: "#F5F7FB", theme_color: "#F5F7FB",
+    icons: [{ src: href, sizes: "any", type: look.customIcon ? "image/jpeg" : "image/svg+xml", purpose: "any" }],
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+  if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+  manifestBlobUrl = URL.createObjectURL(blob);
+  const ml = document.querySelector('link[rel="manifest"]');
+  if (ml) ml.href = manifestBlobUrl;
+  try {
+    if (window.AndroidDisguise && typeof window.AndroidDisguise.setAppIconAndName === "function") {
+      window.AndroidDisguise.setAppIconAndName(look.preset || "custom", name);
+    }
+  } catch {}
+}
+
+function ensureFileInput(id) {
+  let inp = document.getElementById(id);
+  if (!inp) {
+    inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.id = id;
+    inp.className = "hidden-file";
+    document.body.appendChild(inp);
+  }
+  return inp;
+}
+
+const crop = { img: null, zoom: 1, ox: 0, oy: 0, target: "thumb", shape: "square", size: 280, dragging: false, px: 0, py: 0, sox: 0, soy: 0 };
+
+function cropMetrics() {
+  const S = crop.size;
+  const iw = crop.img.naturalWidth || crop.img.width;
+  const ih = crop.img.naturalHeight || crop.img.height;
+  const cover = Math.max(S / iw, S / ih);
+  const scale = cover * crop.zoom;
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const maxX = Math.max(0, (dw - S) / 2);
+  const maxY = Math.max(0, (dh - S) / 2);
+  crop.ox = Math.max(-maxX, Math.min(maxX, crop.ox));
+  crop.oy = Math.max(-maxY, Math.min(maxY, crop.oy));
+  return { S, dw, dh, dx: (S - dw) / 2 + crop.ox, dy: (S - dh) / 2 + crop.oy };
+}
+function paintCrop(canvas, size) {
+  if (!crop.img || !canvas) return;
+  const prev = crop.size;
+  crop.size = size;
+  const m = cropMetrics();
+  crop.size = prev;
+  const ctx = canvas.getContext("2d");
+  canvas.width = size;
+  canvas.height = size;
+  ctx.fillStyle = "#E8EEF6";
+  ctx.fillRect(0, 0, size, size);
+  const k = size / crop.size;
+  ctx.drawImage(crop.img, m.dx * k, m.dy * k, m.dw * k, m.dh * k);
+}
+function drawCropPreview() {
+  paintCrop(document.getElementById("crop-canvas"), crop.size);
+}
+function exportCrop() {
+  const out = document.createElement("canvas");
+  const size = 512;
+  const saved = crop.size;
+  crop.size = size;
+  const m = cropMetrics();
+  crop.size = saved;
+  out.width = size;
+  out.height = size;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(crop.img, m.dx, m.dy, m.dw, m.dh);
+  let url = out.toDataURL("image/webp", 0.86);
+  if (!url.startsWith("data:image/webp")) url = out.toDataURL("image/jpeg", 0.86);
+  return url;
+}
+function openCropper(src, target, shape) {
+  const img = new Image();
+  img.onload = () => {
+    crop.img = img;
+    crop.zoom = 1;
+    crop.ox = 0;
+    crop.oy = 0;
+    crop.target = target;
+    crop.shape = shape || "square";
+    crop.size = 280;
+    modalRoot.innerHTML = '<div class="modal-back" data-cropback="1"><div class="sheet" role="dialog"><div class="grab"></div><h2>Настроить миниатюру</h2><p class="hint">Перетащите фото и измените масштаб.</p><div class="crop-stage ' + (crop.shape === "circle" ? "circle" : "square") + '" id="crop-stage"><canvas id="crop-canvas" width="280" height="280"></canvas></div><label class="crop-zoom"><span>' + icon("zoom") + ' Масштаб</span><input id="crop-zoom" type="range" min="1" max="3" step="0.01" value="1"></label><div class="row-btns"><button class="btn btn-ghost" data-crop-cancel="1">Отмена</button><button class="btn btn-primary" data-crop-save="1">Сохранить</button></div></div></div>';
+    drawCropPreview();
+    bindCropStage();
+  };
+  img.onerror = () => toast("Не удалось открыть изображение");
+  img.src = src;
+}
+function bindCropStage() {
+  const stage = document.getElementById("crop-stage");
+  if (!stage) return;
+  stage.addEventListener("pointerdown", (e) => {
+    crop.dragging = true;
+    crop.px = e.clientX;
+    crop.py = e.clientY;
+    crop.sox = crop.ox;
+    crop.soy = crop.oy;
+    stage.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!crop.dragging) return;
+    crop.ox = crop.sox + (e.clientX - crop.px);
+    crop.oy = crop.soy + (e.clientY - crop.py);
+    drawCropPreview();
+  });
+  const end = () => { crop.dragging = false; };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+}
+
+function syncProfileDraft() {
+  if (!state.profileDraft) return;
+  const g = document.getElementById("pf-hello");
+  const n = document.getElementById("pf-name");
+  if (g) state.profileDraft.greeting = g.value;
+  if (n) state.profileDraft.ownerName = n.value;
+}
+function avatarPreviewHtml(av, name) {
+  const letter = esc(((name || "В").trim().charAt(0) || "В").toUpperCase());
+  if (av && av.kind === "image" && av.data) return '<div class="avatar xl"><img alt="" src="' + av.data + '"></div>';
+  if (av && av.kind === "icon") return '<div class="avatar xl" style="background:' + (COLORS[av.color] || COLORS.blue) + '">' + icon(av.icon || "user") + "</div>";
+  return '<div class="avatar xl">' + letter + "</div>";
+}
+function openProfile() {
+  if (!data) return;
+  state.profileDraft = {
+    greeting: data.settings.greeting || "Привет",
+    ownerName: data.settings.ownerName || "Виталий",
+    avatar: data.settings.avatar ? JSON.parse(JSON.stringify(data.settings.avatar)) : { kind: "initials" },
+  };
+  renderProfileSheet();
+}
+function renderProfileSheet() {
+  const d = state.profileDraft;
+  const av = d.avatar || { kind: "initials" };
+  openSheet("<h2>Профиль и приветствие</h2>" +
+    '<div class="profile-hero">' + avatarPreviewHtml(av, d.ownerName) + '<div class="stack"><button class="btn btn-ghost" data-avatar-photo="1">' + icon("image") + ' Фото</button>' +
+    (av.kind === "image" ? '<button class="btn btn-ghost" data-avatar-crop="1">' + icon("crop") + " Настроить миниатюру</button>" : "") +
+    '<button class="btn btn-ghost" data-avatar-initials="1">Инициалы</button></div></div>' +
+    '<p class="hint">Иконка аватарки</p><div class="preset-grid">' +
+    AVATAR_ICONS.map((ic) => '<button class="preset' + (av.kind === "icon" && av.icon === ic ? " sel" : "") + '" data-avatar-icon="' + ic + '" style="background:' + COLORS.blue + '">' + icon(ic) + "</button>").join("") +
+    "</div>" +
+    fieldHtml({ id: "pf-hello", label: "Приветствие", value: d.greeting, placeholder: "Привет" }) +
+    fieldHtml({ id: "pf-name", label: "Имя", value: d.ownerName, placeholder: "Виталий" }) +
+    '<div class="row-btns"><button class="btn btn-ghost" data-close="1">Отмена</button><button class="btn btn-primary" data-profile-save="1">Сохранить</button></div>');
+}
+
+function syncLookDraft() {
+  const inp = document.getElementById("look-name");
+  if (inp && state.lookDraft) state.lookDraft.name = inp.value;
+}
+function openDisguise() {
+  state.lookDraft = JSON.parse(JSON.stringify(loadLook()));
+  renderDisguiseSheet();
+}
+function renderDisguiseSheet() {
+  const look = state.lookDraft || loadLook();
+  const preview = look.customIcon
+    ? '<div class="app-badge"><img alt="" src="' + look.customIcon + '"></div>'
+    : '<div class="app-badge" style="background:' + (COLORS[look.color] || COLORS.blue) + '">' + icon(look.icon || "notes") + "</div>";
+  openSheet("<h2>Маскировка приложения</h2><p class=\"hint\">Название и иконка, которые видно на экране входа и во вкладке браузера.</p>" +
+    '<div class="profile-hero">' + preview + '<div><b>' + esc(look.name) + '</b><p class="hint">Текущий вид</p></div></div>' +
+    '<p class="hint">Название</p><div class="pills">' +
+    LOOK_PRESETS.map((p) => '<button class="pill' + (look.name === p.name && !look.customIcon ? " active" : "") + '" data-look-preset="' + p.id + '">' + esc(p.name) + "</button>").join("") +
+    "</div>" +
+    fieldHtml({ id: "look-name", label: "Своё название", value: look.name, placeholder: "Любое название" }) +
+    '<p class="hint">Иконка приложения</p><div class="preset-grid">' +
+    LOOK_PRESETS.map((p) => '<button class="preset' + (!look.customIcon && look.icon === p.icon ? " sel" : "") + '" data-look-icon="' + p.id + '" style="background:' + (COLORS[p.color] || COLORS.blue) + '">' + icon(p.icon) + "</button>").join("") +
+    "</div>" +
+    '<div class="row-btns"><button class="btn btn-ghost" data-look-photo="1">' + icon("image") + ' Своя иконка</button>' +
+    (look.customIcon ? '<button class="btn btn-ghost" data-look-crop="1">' + icon("crop") + " Настроить миниатюру</button>" : "") +
+    "</div>" +
+    '<div class="row-btns"><button class="btn btn-ghost" data-close="1">Закрыть</button><button class="btn btn-primary" data-look-save="1">Применить</button></div>');
+}
+
+async function fileToDataUrl(file) {
+  return compressImage(file);
+}
+
+async function applyCropResult() {
+  const url = exportCrop();
+  if (crop.target === "thumb") {
+    if (state.editor) {
+      state.editor.item.thumb = { kind: "image", data: url, source: crop.src || url };
+      closeModal();
+      renderEditor();
+      toast("Миниатюра обновлена");
+    }
+    return;
+  }
+  if (crop.target === "avatar") {
+    if (!state.profileDraft) state.profileDraft = { greeting: "Привет", ownerName: "Виталий", avatar: null };
+    state.profileDraft.avatar = { kind: "image", data: url, source: crop.src || url };
+    renderProfileSheet();
+    toast("Аватарка обновлена");
+    return;
+  }
+  if (crop.target === "look") {
+    if (!state.lookDraft) state.lookDraft = loadLook();
+    state.lookDraft.customIcon = url;
+    state.lookDraft.customSource = crop.src || url;
+    state.lookDraft.preset = "custom";
+    renderDisguiseSheet();
+    toast("Иконка обновлена");
+  }
+}
+
+
+document.addEventListener("change", async (e) => {
+  const t = e.target;
+  if (t && t.id === "avatarfile" && t.files && t.files[0]) {
+    try {
+      syncProfileDraft();
+      const dataUrl = await fileToDataUrl(t.files[0]);
+      openCropper(dataUrl, "avatar", "circle");
+    } catch { toast("Не удалось прочитать изображение"); }
+    t.value = "";
+    return;
+  }
+  if (t && t.id === "lookfile" && t.files && t.files[0]) {
+    try {
+      syncLookDraft();
+      const dataUrl = await fileToDataUrl(t.files[0]);
+      openCropper(dataUrl, "look", "square");
+    } catch { toast("Не удалось прочитать изображение"); }
+    t.value = "";
+  }
+});
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.id === "crop-zoom") {
+    crop.zoom = Number(e.target.value) || 1;
+    drawCropPreview();
+  }
+});
+
 function boot() {
+  applyLook();
   envelope = loadEnvelope();
   if (!envelope) state.screen = "setup";
   else if (envelope.pin && !envelope.pinLocked) { state.screen = "pin"; state.pinMode = "unlock"; }

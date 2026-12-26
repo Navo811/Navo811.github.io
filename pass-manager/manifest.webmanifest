@@ -1,6 +1,6 @@
 {
-  "name": "Менеджер паролей",
-  "short_name": "Пароли",
+  "name": "Мои заметки",
+  "short_name": "Заметки",
   "lang": "ru",
   "start_url": "./",
   "display": "standalone",

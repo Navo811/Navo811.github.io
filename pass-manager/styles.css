@@ -371,3 +371,63 @@ img { max-width: 100%; display: block; }
 .score-line { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; font-weight: 750; }
 ul.hints { margin: 6px 0 0; padding-left: 18px; color: #64748B; font-size: 12px; }
 .note-preview { color: #64748B; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+
+svg.lucide {
+  display: block;
+  flex: none;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+.icon-btn, .square-btn, .ib, .nav-ico, .cat-ico, .set-ico, .brand-lock, .back-btn, .fab, .thumb, .preset, .app-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-btn, .square-btn, .back-btn, .fab { display: grid; place-items: center; }
+.ib svg.lucide { width: 18px; height: 18px; }
+.nav-ico svg.lucide { width: 20px; height: 20px; }
+.cat-ico svg.lucide { width: 24px; height: 24px; }
+.set-ico svg.lucide { width: 22px; height: 22px; }
+.brand-lock svg.lucide { width: 34px; height: 34px; }
+.thumb svg.lucide { width: 26px; height: 26px; }
+.thumb.lg svg.lucide { width: 72px; height: 72px; }
+.tile .thumb svg.lucide { width: 40px; height: 40px; }
+.thumb-preview svg.lucide { width: 36px; height: 36px; }
+.preset svg.lucide { width: 26px; height: 26px; }
+.mini svg.lucide, .btn svg.lucide { width: 18px; height: 18px; }
+.fab svg.lucide { width: 28px; height: 28px; }
+.fav-star { display: inline-flex; vertical-align: -2px; color: #F59E0B; margin-right: 2px; }
+.fav-star svg.lucide { width: 14px; height: 14px; fill: currentColor; }
+.chev { display: inline-flex; align-items: center; }
+.chev svg.lucide { width: 18px; height: 18px; }
+button.who { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.avatar img, .brand-lock img, .app-badge img { width: 100%; height: 100%; object-fit: cover; }
+.avatar svg.lucide { width: 22px; height: 22px; color: #fff; }
+.avatar.xl { width: 84px; height: 84px; font-size: 30px; }
+.avatar.xl svg.lucide { width: 36px; height: 36px; }
+.brand-img { overflow: hidden; padding: 0; background: #fff; }
+.app-badge {
+  width: 72px; height: 72px; border-radius: 22px; color: #fff; overflow: hidden; flex: none;
+  box-shadow: 0 10px 22px rgba(30,123,245,0.22);
+}
+.app-badge svg.lucide { width: 34px; height: 34px; }
+.profile-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.crop-stage {
+  width: 280px; height: 280px; margin: 8px auto 12px; position: relative;
+  overflow: hidden; touch-action: none; background: #E8EEF6;
+  box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #1E7BF5;
+  cursor: grab;
+}
+.crop-stage.circle { border-radius: 50%; }
+.crop-stage.square { border-radius: 28px; }
+.crop-stage canvas { width: 100%; height: 100%; display: block; }
+.crop-zoom { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 13px; color: #475569; }
+.crop-zoom span { display: inline-flex; align-items: center; gap: 6px; }
+.crop-zoom svg.lucide { width: 16px; height: 16px; }
+.crop-zoom input { width: 100%; accent-color: #1E7BF5; }
+
+.thumb-picker .row-btns { flex-wrap: wrap; }
+.thumb-picker .btn { flex: 1 1 auto; min-width: 0; padding: 8px 10px; }
